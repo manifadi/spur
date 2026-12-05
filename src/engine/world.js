@@ -96,9 +96,15 @@ const NEXT_ORDER = { due: 0, current: 1, done: 2, locked: 3 };
  * Die Orte mit ihren Leveln aus dem Pfad (buildPath-Knoten) und dem Level, das ein Tippen
  * startet: erst Fälliges, dann das aktuelle, dann ein erledigtes zum Nochmal-Hören.
  */
-export function placesWithNodes(world, nodes) {
+export function placesWithNodes(world, nodes, { perPlace = false } = {}) {
   return world.places.map((place) => {
-    const own = nodes.filter((n) => placeOfLesson(world, n.lesson)?.id === place.id);
+    let own = nodes.filter((n) => placeOfLesson(world, n.lesson)?.id === place.id);
+    // perPlace (Viertel): Jeder Ort schaltet seine Gespräche selbst der Reihe nach frei,
+    // unabhängig davon, wo das Kapitel im Pfad steht. Das erste offene wird „aktuell“.
+    if (perPlace && !own.some((n) => n.status === 'current')) {
+      const first = [...own].sort((a, b) => a.n - b.n).find((n) => n.status === 'locked');
+      if (first) own = own.map((n) => (n === first ? { ...n, status: 'current' } : n));
+    }
     const next = [...own].sort((a, b) => NEXT_ORDER[a.status] - NEXT_ORDER[b.status] || a.n - b.n)[0] || null;
     const done = own.filter((n) => n.status === 'done' || n.status === 'due').length;
     return { place, nodes: own, next: next && next.status !== 'locked' ? next : null, done, total: own.length };

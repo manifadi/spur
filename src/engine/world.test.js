@@ -80,3 +80,18 @@ test('reunionWhen', () => {
   assert.equal(reunionWhen(16), 'In 16 Tagen');
   assert.equal(reunionWhen(30), 'In einem Monat');
 });
+
+test('placesWithNodes perPlace: jeder Ort schaltet sein erstes offenes Gespräch selbst frei', () => {
+  const lesson = (id, who) => ({ id, items: [{ characterId: who }] });
+  const nodes = [
+    { n: 5, status: 'locked', lesson: lesson('x2', 'emre') },
+    { n: 4, status: 'locked', lesson: lesson('x1', 'emre') },
+    { n: 6, status: 'locked', lesson: lesson('y', 'frau-berger') },
+  ];
+  const strict = Object.fromEntries(placesWithNodes(world, nodes).map((p) => [p.place.id, p]));
+  assert.equal(strict.flohmarkt.next, null);
+  const open = Object.fromEntries(placesWithNodes(world, nodes, { perPlace: true }).map((p) => [p.place.id, p]));
+  assert.equal(open.flohmarkt.next.lesson.id, 'x1');
+  assert.equal(open.flohmarkt.next.status, 'current');
+  assert.equal(open.treppenhaus.next.lesson.id, 'y');
+});

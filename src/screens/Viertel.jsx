@@ -92,8 +92,10 @@ function PlaceCard({ entry, onOpen }) {
 export function Viertel({ anim, onOpenNode }) {
   const { state, index } = useStore();
   const [settings, setSettings] = useState(false);
-  const nodes = buildPath(index, state).flatMap((g) => g.nodes);
-  const places = placesWithNodes(WORLD, nodes);
+  // Im Viertel gelten alle Kapitel (auch „Querbeet“), egal welches Training eingestellt ist,
+  // und jeder Ort schaltet seine Gespräche selbst frei (Plan 2.4 klärt die endgültige Regel).
+  const nodes = buildPath(index, { ...state, settings: { ...state.settings, track: 'both' } }).flatMap((g) => g.nodes);
+  const places = placesWithNodes(WORLD, nodes, { perPlace: true });
   // Offene Orte zuerst (Fälliges, dann Neues), Gesperrtes ans Ende.
   const rank = (e) => (e.next ? { due: 0, current: 1, done: 2 }[e.next.status] : 3);
   const sorted = [...places].sort((a, b) => rank(a) - rank(b));

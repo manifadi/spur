@@ -29,9 +29,10 @@ aktualisiert und committet.
 - **Nächster Schritt:** 1.5 am Handy abhaken (Checkliste bei 1.5), danach Phase 1½ (R.1)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
-  - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
-    wenn in den Einstellungen „Training: Beides“ gewählt ist. Mit „Zuhören“ steht er auf
-    „Bald“. Spätestens in 2.4 (Freischaltung) klären.
+  - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
+    nach frei, alle Kapitel zählen, egal welches Training eingestellt ist (`perPlace` in
+    `placesWithNodes`). Vorher stand der Flohmarkt auf „Bald“, weil „Querbeet“ im Pfad ganz
+    hinten hängt und erst nach allen Zuhören-Kapiteln drankäme. Endgültige Regel in 2.4.
 
 ---
 
@@ -136,9 +137,8 @@ nur eine neue Hülle.
   liefern 206, die Mundbewegung kann die Dateien dekodieren. Offline-Cache: 664 Einträge,
   31 MB, davon 633 Audios. Vorschau des Builds: `spur-build` in `.claude/launch.json`.
   *Offen, nur am Handy:* Checkliste unten abhaken, dann 1.5 schließen.
-  - [ ] Einstellungen → ganz unten: „Stand“ zeigt den neuesten Commit
-  - [ ] Schalter „Neues Viertel (Beta)“ an, „Training: Beides“ (sonst steht der Flohmarkt auf
-    „Bald“)
+  - [x] Einstellungen → ganz unten: „Stand“ zeigt den neuesten Commit
+  - [x] Schalter „Neues Viertel (Beta)“ an, Flohmarkt steht auf „Weiter“ (Training egal)
   - [ ] Flohmarkt: Play antippen → Ton kommt, Emre bewegt den Mund passend
   - [ ] Zwischenfragen: ✓/✗ und Kacheln reagieren, Töne bei richtig/falsch hörbar
   - [ ] Am Ende: Ergebnis → „Morgen siehst du Emre wieder“
