@@ -22,9 +22,9 @@ const BARS = 5;
  * clock:      Ref { time, file } der laufenden Wiedergabe (aus useSpeech)
  * mood:       Mimik der Figur auf der Bühne, wenn sie nicht spricht ('freut' | 'neugierig' | null)
  * itemId:     Teil, dessen Audios vorab für die Mundbewegung vermessen werden
- * height:     Höhe der Bühne (CSS-Wert), Bildausschnitt passt sich an
+ * height:     Höhe der Bühne (CSS-Wert) – oder per style/flex wachsen lassen; der Ausschnitt passt sich an
  */
-export function Scene({ place, cast, activeName, clock, mood = null, itemId, height = 300 }) {
+export function Scene({ place, cast, activeName, clock, mood = null, itemId, height, className = '', style }) {
   const { scene } = place;
   const star = pickStar(cast);
   const starChar = star && WORLD.byId.get(star.id);
@@ -87,7 +87,7 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
   const top = Math.min(0, Math.max(h - plateH, -(s.y * plateH) + h * 0.1));
 
   return (
-    <div ref={boxRef} className="scene" style={{ height }} aria-label={`${place.name}${star ? `, ${star.name}` : ''}`} role="img">
+    <div ref={boxRef} className={`scene ${className}`} style={{ height, ...style }} aria-label={`${place.name}${star ? `, ${star.name}` : ''}`} role="img">
       {w > 0 && (
         <div className="scene-plate" style={{ top, height: plateH }}>
           <img className="scene-layer scene-back" src={asset(scene.back)} alt="" draggable={false} />

@@ -10,15 +10,15 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. Phase 0 fertig, 1.1 fertig. Die Hör-Lektion zeigt bei Orten mit
-  Bildern (bisher nur Flohmarkt) die Szene (`src/world/Scene.jsx`) statt der Kreise: drei
-  Ebenen, Emre bewegt den Mund zur echten Aufnahme (`src/lib/lipsync.js` berechnet die
-  Lautstärke aus der MP3, ohne WebAudio-Wiedergabe, iOS-sicher), Sophie spricht aus dem Off
-  mit Sprechblase, bei Zwischenfragen schaut Emre neugierig, danach freut er sich.
+- **Zuletzt:** 2026-12-05. Phase 0 fertig, 1.1 und 1.2 fertig. Hör-Lektion an Orten mit
+  Bildern (bisher Flohmarkt) im Duolingo-Radio-Aufbau: Szene oben randlos (`src/world/Scene.jsx`,
+  Mund zur echten Aufnahme über `src/lib/lipsync.js`), weißes Panel darunter mit „Hör Emre und
+  Sophie zu“, Play-Knopf und einem Punkt pro Satz. Zwischenfragen erscheinen im Panel statt im
+  Sheet; die Szene bleibt sichtbar, Emre schaut neugierig und grinst bei richtiger Antwort.
   Plan um **Phase 1½ (Redesign aller übrigen Screens)** ergänzt. Testen: `/testlevel` im
   Dev-Server, erstes Level ist der Flohmarkt.
-- **Nächster Schritt:** 1.2 (Radio-Lektion im Duolingo-Layout: Szene oben, Fragen im Panel
-  unten, damit die Zwischenfrage die Szene nicht mehr verdeckt)
+- **Nächster Schritt:** 1.3 (Fragetypen „Stimmt das?“ und „Wähle 2“, Zwischenfragen mit Kacheln
+  statt Freitext)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
@@ -97,12 +97,11 @@ nur eine neue Hülle.
 - [x] **1.1 `Scene`-Komponente** (`src/world/Scene.jsx`): drei Ebenen, leichte Parallaxe,
   Figur mit Mimik-Wechsel, Mundbewegung über die Lautstärke des echten Audios, Sprechblasen.
   Übernommen aus dem Prototyp. *Fertig, wenn* Emre in der App hinter den Kisten steht und spricht.
-- [ ] **1.2 Radio-Lektion** (`src/world/Talk.jsx`): Kopfzeile (X, Fortschritt, Serie, Herzen),
-  Abspiel-Panel, Fragen mittendrin (Stimmt das? / Eine Antwort / Wähle 2), Feedback-Leiste.
-  Nutzt die vorhandene Engine (`game.js`, `answer.js`, `srs.js`): Zwischenfragen kommen aus
-  `popQuiz`, die Fragen danach aus den Teilen des Levels. Bestehende DS-Bausteine
-  (`ds/feedback.jsx`, `ds/Button.jsx`) wiederverwenden statt neu bauen. *Fertig, wenn* das
-  Flohmarkt-Level q1-flohmarkt komplett spielbar ist und Federn/Intervalle gespeichert werden.
+- [x] **1.2 Radio-Lektion**: in `ListenOnly` (`src/screens/Lesson.jsx`) statt eigener Datei, damit
+  Wiedergabe, Zwischenfragen und Engine unverändert bleiben. Orte mit `scene` bekommen den
+  Radio-Aufbau (Klassen `.radio*` in `app.css`), alle anderen den bisherigen Screen. Die
+  Zwischenfrage ist noch Freitext; Kacheln und neue Fragetypen kommen in 1.3, der Look der
+  Fragen nach dem Hören in R.1.
 - [ ] **1.3 Fragetypen ergänzen**, die es im Inhalt noch nicht gibt: „Stimmt das?“ und
   „Wähle 2“ als Felder im Kapitel-JSON, Content-Check erweitern.
 - [ ] **1.4 Abschluss-Screen** mit Miro, Federn, Genauigkeit, „In einer Woche triffst du Emre

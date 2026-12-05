@@ -14,7 +14,7 @@ import { dayKey, daysBetween } from '../engine/dates.js';
 import { readSeconds } from '../engine/content.js';
 import { speakSegments, stopSpeaking } from '../lib/tts.js';
 import { dialogSpeakers, deviceSegments, answerSegments, personByName, segmentWeights } from '../lib/voice.js';
-import { hasAudio, playItem } from '../lib/audio.js';
+import { hasAudio, playItem, audioFiles } from '../lib/audio.js';
 import { Scene } from '../world/Scene.jsx';
 import { sceneOf } from '../engine/world.js';
 import { WORLD } from '../lib/voice.js';
@@ -155,12 +155,13 @@ function useSpeech(item, auto = false, onQuiz = null) {
   const quiz = (n, resume) => (quizRef.current ? quizRef.current(n, resume) : resume());
   const [error, setError] = useState(false);
   const [who, setWho] = useState(null);
+  const [seg, setSeg] = useState(-1); // laufender Abschnitt (für die Punkte unter dem Play-Knopf)
   const stop = useRef(() => {});
-  const done = () => { setPlaying(false); setWho(null); clock.current = { time: 0, file: null }; };
+  const done = () => { setPlaying(false); setWho(null); setSeg(-1); clock.current = { time: 0, file: null }; };
   const viaDevice = (manual, only) => {
     const segs = deviceSegments(item);
     stop.current = speakSegments(only ? segs.filter((_, i) => only.includes(i)) : segs, {
-      onSegment: (w) => setWho(w),
+      onSegment: (w, i) => { setWho(w); setSeg(i); },
       onProgress,
       onQuiz: quiz,
       onEnd: done,
@@ -179,7 +180,7 @@ function useSpeech(item, auto = false, onQuiz = null) {
     if (!hasAudio(item.id)) return viaDevice(manual, only);
     stop.current = playItem(item.id, {
       only,
-      onSegment: (w) => setWho(w),
+      onSegment: (w, i) => { setWho(w); setSeg(i); },
       onProgress,
       onQuiz: quiz,
       onEnd: done,
@@ -194,7 +195,7 @@ function useSpeech(item, auto = false, onQuiz = null) {
     if (auto) start(false);
     return () => { stop.current(); stopSpeaking(); };
   }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { playing, error, who, progress, clock, toggle, start, stop: stopNow, retry: () => start(true) };
+  return { playing, error, who, seg, progress, clock, toggle, start, stop: stopNow, retry: () => start(true) };
 }
 
 function TtsError({ onRetry, onShowText }) {
@@ -288,7 +289,7 @@ const QUIZ_RESULT = {
   poor: { state: 'wrong', icon: 'rotate-ccw', color: 'var(--spur-coral-shade)', title: 'Nicht ganz.', btn: 'wrong', wait: 3200 },
 };
 
-function QuizBody({ quiz, sound, onDone }) {
+function QuizBody({ quiz, sound, onDone, onGrade }) {
   const [answer, setAnswer] = useState('');
   const [grade, setGrade] = useState(null);
   const box = useRef(null);
@@ -308,6 +309,7 @@ function QuizBody({ quiz, sound, onDone }) {
     const g = skip ? 'poor' : gradeListen(answer, quiz.answers).grade;
     document.activeElement?.blur?.();
     setGrade(g);
+    onGrade?.(g);
     if (sound) sounds[g]?.();
     if (g === 'good' && navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore */ }
   };
@@ -375,10 +377,12 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
   const quizzes = sourceOnly ? [] : card.item.popQuiz || [];
   const maxPlays = sourceOnly ? Infinity : MAX_PLAYS;
   const [pop, setPop] = useState(null); // { n, resume } während eine Zwischenfrage offen ist
+  const [popGrade, setPopGrade] = useState(null); // Ergebnis der offenen Zwischenfrage (für Emres Mimik)
   const answered = useRef(new Set()); // beim zweiten Hören nicht nochmal fragen
   const speech = useSpeech(card.item, false, (n, resume) => {
     if (!quizzes[n] || answered.current.has(n)) { resume(); return; }
     if (sound) sounds.pop();
+    setPopGrade(null);
     setPop({ n, resume });
   });
   const closeQuiz = () => {
@@ -409,10 +413,69 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
   const size = speakers.length > 2 ? 64 : speakers.length === 2 ? 80 : 96;
   // Ort mit Bildern (z. B. Flohmarkt): Szene statt Kreise mit Initialen.
   const stage = sceneOf(WORLD, card.item)?.scene ? sceneOf(WORLD, card.item) : null;
-  const sceneH = 'min(300px, 36dvh)';
   const lead = sourceOnly
     ? 'Keine Fragen, keine Wertung. So oft du magst.'
     : `${quizzes.length > 1 ? `Zwischendurch kommen ${numWord(quizzes.length)} kurze Fragen.` : quizzes.length ? 'Zwischendurch kommt eine kurze Frage.' : 'Die Fragen kommen danach.'} Den Text siehst du nicht — nur die Stimmen zählen.`;
+  if (stage) {
+    // Duolingo-Radio: Szene oben randlos, weißes Panel darunter. Zwischenfragen erscheinen im
+    // Panel, die Szene bleibt sichtbar (Figur schaut neugierig).
+    const names = speakers.map((sp) => sp.name);
+    const title = sourceOnly ? 'Einfach zuhören.' : `Hör ${names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names.at(-1)}` : names[0]} zu`;
+    const nSegs = audioFiles(card.item.id).length || deviceSegments(card.item).length;
+    const playsLine = sourceOnly ? (plays === 0 ? 'Antippen zum Abspielen.' : 'Nochmal? Einfach antippen.')
+      : speech.playing ? `${activeName || 'Jemand'} spricht …` : plays === 0 ? `Du kannst es ${MAX_PLAYS}× hören.` : left > 0 ? `Noch ${left}× hören` : 'Beide Wiedergaben genutzt.';
+    return (
+      <div className="radio">
+        <Scene className="radio-scene" place={stage.place} cast={speakers} activeName={activeName} clock={speech.clock} itemId={card.item.id}
+          mood={pop ? (popGrade === 'good' ? 'freut' : 'neugierig') : heard && !speech.playing ? 'freut' : null} />
+        <div className="radio-panel">
+          {pop ? (
+            <div key="quiz" className="a-fade stack" style={{ gap: 6 }}>
+              <span className="overline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--track-listen-shade)' }}>
+                <Icon name="zap" size={15} />Kurze Zwischenfrage
+              </span>
+              <QuizBody key={pop.n} quiz={quizzes[pop.n]} sound={sound} onDone={closeQuiz} onGrade={setPopGrade} />
+            </div>
+          ) : (
+            <div key="listen" className="a-fade stack" style={{ gap: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <PartLine entry={entry} card={card} tone="listen" />
+                {!sourceOnly && quizzes.length > 0 && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)', flex: '0 0 auto' }}>
+                    <Icon name="zap" size={14} />{quizzes.length === 1 ? '1 Zwischenfrage' : `${quizzes.length} Zwischenfragen`}
+                  </span>
+                )}
+              </div>
+              <h2 style={{ font: 'var(--type-title)', color: 'var(--text-ink)' }}>{title}</h2>
+              <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>
+                {sourceOnly ? 'Keine Fragen, keine Wertung.' : 'Der Text bleibt verdeckt. Merk dir, was erzählt wird.'}
+              </p>
+              {speech.error && !showText && <div className="a-fade" style={{ marginTop: 8 }}><TtsError onRetry={() => { speech.retry(); }} onShowText={() => { setShowText(true); setHeard(true); }} /></div>}
+              {showText && <Card tone="listen" padding={14} elevated={false} className="a-fade" style={{ marginTop: 8 }}><DialogText item={card.item} /></Card>}
+              <div className="stack" style={{ alignItems: 'center', gap: 6, marginTop: 10 }}>
+                <span aria-live="polite" style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)', minHeight: 18 }}>{playsLine}</span>
+                <PlayButton playing={speech.playing} paused={!!pop} disabled={!speech.playing && left <= 0} again={plays > 0}
+                  progress={speech.progress} showRing={plays > 0} onClick={play} size={76} />
+                <span aria-hidden="true" className="radio-dots">
+                  {Array.from({ length: nSegs }, (_, i) => (
+                    <i key={i} className={speech.seg > i || (heard && !speech.playing) ? 'done' : speech.seg === i ? 'cur' : ''} />
+                  ))}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        {!pop && (
+          <div className="lesson-cta">
+            {sourceOnly
+              ? <Button full onClick={() => { speech.stop(); onNext(); }}>Fertig</Button>
+              : <Button full disabled={!heard || speech.playing} onClick={() => { speech.stop(); onNext(); }}>Weiter zu den Fragen</Button>}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
       <div style={{ ...body, gap: 0 }}>
@@ -430,10 +493,7 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
             <h2 style={{ font: 'var(--type-title)' }}>{sourceOnly ? 'Einfach zuhören.' : 'Hör genau hin.'}</h2>
             <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', maxWidth: 310 }}>{lead}</p>
           </div>
-          {stage ? (
-            <Scene place={stage.place} cast={speakers} activeName={activeName} clock={speech.clock} itemId={card.item.id}
-              mood={pop ? 'neugierig' : heard && !speech.playing ? 'freut' : null} height={sceneH} />
-          ) : speakers.length ? (
+          {speakers.length ? (
             <div style={{ display: 'flex', justifyContent: 'center', gap: speakers.length > 2 ? 4 : 14, flexWrap: 'wrap' }}>
               {speakers.map((sp) => <SpeakerAvatar key={sp.id} speaker={sp} size={size} active={activeName === sp.name} dim={!!activeName && activeName !== sp.name} />)}
             </div>
