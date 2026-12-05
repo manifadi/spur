@@ -1,11 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+// Build-Stempel für die Einstellungen: zeigt am Handy, welche Version läuft.
+const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+  || (() => { try { return execSync('git rev-parse --short HEAD').toString().trim(); } catch { return 'lokal'; } })();
+const built = new Date().toLocaleString('de-AT', { timeZone: 'Europe/Vienna', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 // Alles lokal: Schrift, Icons und Inhalte werden mitgebündelt und vom
 // Service Worker vorgeladen. Es gibt keine Requests an fremde Server.
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify(`${built} (${commit})`) },
   plugins: [
     react(),
     VitePWA({

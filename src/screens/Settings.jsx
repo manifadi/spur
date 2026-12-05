@@ -158,7 +158,7 @@ export function SettingsSheet({ open, onClose }) {
           <Icon name="rotate-ccw" />
           Fortschritt zurücksetzen
         </button>
-        <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)', paddingTop: 10 }}>spur 1.0 · Alles bleibt auf diesem Gerät.</span>
+        <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)', paddingTop: 10 }}>spur 1.0 · Stand {__BUILD__} · Alles bleibt auf diesem Gerät.</span>
       </div>
     </Sheet>
   );
