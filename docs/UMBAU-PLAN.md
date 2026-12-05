@@ -10,10 +10,12 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. Probeszene Flohmarkt mit Emre fertig als HTML-Prototyp
-  (`design-explorations/szene-emre.html`), noch nicht in der echten App.
-- **Nächster Schritt:** 0.1
-- **Offen/blockiert:** nichts
+- **Zuletzt:** 2026-12-05. Schritt 0.1: Prototypen, Emre-Bilder, Plan und Freistell-Skript
+  committet. Push auf `main` → Vercel baut automatisch (Production), dauert ~1 Minute. In den
+  Einstellungen steht unten jetzt „Stand <Datum, Uhrzeit> (<Commit>)“.
+- **Nächster Schritt:** 0.1 abschließen (am Handy den Stand in den Einstellungen prüfen), dann 0.2
+- **Offen/blockiert:** Die Vercel-Adressen pro Deploy sind mit Vercel-Login geschützt; welche
+  Adresse am Handy installiert ist, weiß nur der Nutzer. Hier eintragen: `____`
 
 ---
 
@@ -49,7 +51,7 @@ nur eine neue Hülle.
 
 ## Phase 0 · Fundament (1–2 Sitzungen)
 
-- [ ] **0.1 Aufräumen und sichern.** Prototypen, Assets und `scripts/cutout.swift` committen.
+- [~] **0.1 Aufräumen und sichern.** Prototypen, Assets und `scripts/cutout.swift` committen.
   Prüfen, dass Push auf `main` automatisch auf Vercel landet und die App am Handy (als PWA
   installiert) die neue Version zieht. *Fertig, wenn* eine sichtbare Mini-Änderung nach dem
   Push am Handy erscheint.
