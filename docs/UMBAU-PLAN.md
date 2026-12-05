@@ -10,7 +10,8 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. Phase 0 fertig, 1.1 und 1.2 fertig. Hör-Lektion an Orten mit
+- **Zuletzt:** 2026-12-05. **Phase 0 und Phase 1 fertig** (Flohmarkt am Handy gespielt).
+  Phase 1 im Überblick: Hör-Lektion an Orten mit
   Bildern (bisher Flohmarkt) im Duolingo-Radio-Aufbau: Szene oben randlos (`src/world/Scene.jsx`,
   Mund zur echten Aufnahme über `src/lib/lipsync.js`), weißes Panel darunter mit „Hör Emre und
   Sophie zu“, Play-Knopf und einem Punkt pro Satz. Zwischenfragen erscheinen im Panel statt im
@@ -25,8 +26,11 @@ aktualisiert und committet.
   Nach einer Runde mit Emre kommt ein eigener Wiedersehen-Screen: Emre mit Sprechblase,
   „Morgen siehst du Emre wieder“, die Woche als Punkte mit seinem Gesicht am Tag des
   Wiedersehens. Der Tag kommt aus der echten Wiederholungsplanung.
-  1.5 am Rechner vorbereitet: Miro als WebP, Töne auf iOS entsperrt, offline geprüft.
-- **Nächster Schritt:** 1.5 am Handy abhaken (Checkliste bei 1.5), danach Phase 1½ (R.1)
+  1.5: Miro als WebP, Töne auf iOS entsperrt, offline geprüft. Nach dem Handy-Test
+  nachgebessert: Abstand zum Home-Balken bei Zwischenfragen, Sophies Blase über dem Panel,
+  Emre wippt weich, Mundbilder bleiben mindestens 120 ms stehen.
+- **Nächster Schritt:** R.1 Fragen-Screens (Phase 1½): die Fragen *nach* dem Hören im neuen
+  Look. Ablauf: Duolingo-Screens auf pixlpin → HTML-Prototyp → abnicken → einbauen.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -127,7 +131,7 @@ nur eine neue Hülle.
   Streak → Tagesziel → Kapitel. Er erscheint nur, wenn eine Figur der Runde ein Porträt hat
   (bisher Emre). Der Tag ist die früheste Fälligkeit des Gesprächs (`reunionOf` in
   `world.js`, Text `reunionWhen` in `format.js`); ab 7 Tagen fallen die Wochenpunkte weg.
-- [ ] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
+- [x] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
   entsperrt Ton), Ladezeit prüfen. *Fertig, wenn* du die Szene unterwegs ohne WLAN spielen
   kannst (Offline-Cache).
   *Am Rechner erledigt:* Miro-Bilder als WebP (1,4 MB → 150 KB, Originale in
@@ -136,12 +140,13 @@ nur eine neue Hülle.
   neu geladen): App, Szene, Emre, Miro und Audio kommen aus dem Cache, Safari-Teilanfragen
   liefern 206, die Mundbewegung kann die Dateien dekodieren. Offline-Cache: 664 Einträge,
   31 MB, davon 633 Audios. Vorschau des Builds: `spur-build` in `.claude/launch.json`.
-  *Offen, nur am Handy:* Checkliste unten abhaken, dann 1.5 schließen.
+  *Am Handy:* gespielt und für gut befunden (2026-12-05). Den Flugmodus-Test einmal
+  nebenbei machen; am Rechner lief er schon.
   - [x] Einstellungen → ganz unten: „Stand“ zeigt den neuesten Commit
   - [x] Schalter „Neues Viertel (Beta)“ an, Flohmarkt steht auf „Weiter“ (Training egal)
-  - [ ] Flohmarkt: Play antippen → Ton kommt, Emre bewegt den Mund passend
-  - [ ] Zwischenfragen: ✓/✗ und Kacheln reagieren, Töne bei richtig/falsch hörbar
-  - [ ] Am Ende: Ergebnis → „Morgen siehst du Emre wieder“
+  - [x] Flohmarkt: Play antippen → Ton kommt, Emre bewegt den Mund passend
+  - [x] Zwischenfragen: ✓/✗ und Kacheln reagieren, Töne bei richtig/falsch hörbar
+  - [x] Am Ende: Ergebnis → „Morgen siehst du Emre wieder“
   - [ ] Flugmodus an, App neu öffnen, Flohmarkt nochmal hören: alles da
 
 ## Phase 1½ · Redesign aller übrigen Screens im neuen Look (4–6 Sitzungen)
@@ -273,6 +278,10 @@ sondern die, die im Gespräch vorkommen.
   Mund nach Lautstärke des echten Audios.
 - 2026-12-05 · Übungen im Stil von Duolingo Radio/Stories: Fragen mitten im Gespräch,
   Feedback-Leiste von unten, Herzen, Serie.
+- 2026-12-05 · Im Viertel schaltet jeder Ort seine Gespräche selbst frei (vorläufig, bis 2.4).
+- 2026-12-05 · Mundbilder: mindestens 120 ms stehen lassen, öffnen ab Lautstärke 0,3, schließen
+  unter 0,2 (`MOUTH_HOLD_MS` in `Scene.jsx`). Schnellerer Wechsel wirkte hektisch. Gilt für
+  alle künftigen Figuren.
 
 ## Ideen-Parkplatz
 

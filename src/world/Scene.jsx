@@ -14,6 +14,12 @@ import { loadEnvelope, levelAt } from '../lib/lipsync.js';
 const asset = (f) => `${import.meta.env.BASE_URL}assets/${f}`;
 const MOODS = ['spricht', 'freut', 'neugierig'];
 const BARS = 5;
+// Mund auf/zu: Ein Bild bleibt mindestens so lange stehen, sonst flackert der Wechsel bei
+// schneller Sprache (bei 60 Hz wäre sonst jeder Frame ein Wechsel). Gilt für alle Figuren.
+const MOUTH_HOLD_MS = 120;
+// Hysterese: öffnen ab OPEN, schließen erst unter CLOSE, damit Werte an der Schwelle nicht zappeln.
+const MOUTH_OPEN = 0.3;
+const MOUTH_CLOSE = 0.2;
 
 /**
  * place:      Ort aus world.json (mit scene)
@@ -53,6 +59,8 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
     let raf = 0;
     // Wippen beim Sprechen: weich der Lautstärke nach statt an/aus (an/aus ließ Emre um 2 px springen).
     let lift = 0;
+    let open = false;
+    let changedAt = 0;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const tick = () => {
       const id = activeRef.current;
@@ -66,7 +74,11 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
       const talking = !!id && id === star?.id;
       lift += ((talking ? lvl : 0) - lift) * 0.18;
       if (charRef.current) {
-        charRef.current.classList.toggle('talk', talking && lvl > 0.28);
+        const now = performance.now();
+        const want = talking && (open ? lvl > MOUTH_CLOSE : lvl > MOUTH_OPEN);
+        // Verstummt die Figur ganz, schließt der Mund sofort; sonst erst nach der Haltezeit.
+        if (want !== open && (!talking || now - changedAt >= MOUTH_HOLD_MS)) { open = want; changedAt = now; }
+        charRef.current.classList.toggle('talk', open);
         if (!still) charRef.current.style.translate = `0 ${(-lift * 1.6).toFixed(2)}px`;
       }
       for (const [wid, bars] of waves.current) {
