@@ -128,7 +128,7 @@ Vorschlag, welche vorhandenen Figuren wohin gehören (die Level und Stimmen gibt
 |---|---|---|---|
 | Flohmarkt im Park (`flohmarkt`) | Emre, Sophie | 3 | Szene ✓, Emre ✓, Sophie fehlt |
 | Treppenhaus (`treppenhaus`) | Frau Berger | 6 | |
-| Büro (`buero`) | Thomas, Sandra, Jana, Tobias, Kolja, Ida | 18 | |
+| Büro (`buero`) | Thomas, Sandra, Jana, Tobias, Kolja, Ida | 15 | |
 | Café am Platz (`cafe`) | Mia, Paul, Aylin, Kim, Deniz, Carla, Jakob, Nele | 21 | |
 | Bei Marta (`bei-marta`) | Marta, Ben, Yusuf | 3 | |
 | Omas Garten (`omas-garten`) | Oma Ilse, Leon | 6 | |
