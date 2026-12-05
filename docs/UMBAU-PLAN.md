@@ -10,12 +10,11 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. Schritt 0.1: Prototypen, Emre-Bilder, Plan und Freistell-Skript
-  committet. Push auf `main` → Vercel baut automatisch (Production), dauert ~1 Minute. In den
-  Einstellungen steht unten jetzt „Stand <Datum, Uhrzeit> (<Commit>)“.
-- **Nächster Schritt:** 0.1 abschließen (am Handy den Stand in den Einstellungen prüfen), dann 0.2
-- **Offen/blockiert:** Die Vercel-Adressen pro Deploy sind mit Vercel-Login geschützt; welche
-  Adresse am Handy installiert ist, weiß nur der Nutzer. Hier eintragen: `____`
+- **Zuletzt:** 2026-12-05. 0.1 erledigt (Push auf `main` → Vercel baut automatisch, am Handy
+  bestätigt; Build-Stempel unten in den Einstellungen). 0.2 erledigt: Stilbibel mit allen
+  Gemini-Prompts, Download-Skript, Freistell- und Ebenen-Ablauf in `design-assets/STIL.md`.
+- **Nächster Schritt:** 0.3 (Asset-Skript, WebP)
+- **Offen/blockiert:** Welche Adresse am Handy installiert ist, hier eintragen: `____`
 
 ---
 
@@ -51,11 +50,11 @@ nur eine neue Hülle.
 
 ## Phase 0 · Fundament (1–2 Sitzungen)
 
-- [~] **0.1 Aufräumen und sichern.** Prototypen, Assets und `scripts/cutout.swift` committen.
+- [x] **0.1 Aufräumen und sichern.** Prototypen, Assets und `scripts/cutout.swift` committen.
   Prüfen, dass Push auf `main` automatisch auf Vercel landet und die App am Handy (als PWA
   installiert) die neue Version zieht. *Fertig, wenn* eine sichtbare Mini-Änderung nach dem
   Push am Handy erscheint.
-- [ ] **0.2 Stilbibel** `design-assets/STIL.md`: die exakten Gemini-Prompts für Figuren
+- [x] **0.2 Stilbibel** `design-assets/STIL.md`: die exakten Gemini-Prompts für Figuren
   (Stil C, flach/App-Stil), Orte, Mimik-Varianten (neutral, spricht, freut, neugierig),
   Bildgrößen, Hintergrund für sauberes Freistellen, Farbpalette. Dazu der Ablauf
   „Bild → Download → `swift scripts/cutout.swift` → WebP“ als Schritt-für-Schritt. *Fertig,
@@ -71,7 +70,7 @@ nur eine neue Hülle.
   "places": [{
     "id": "flohmarkt", "name": "Flohmarkt im Park", "map": { "x": 0.62, "y": 0.41 },
     "scene": { "back": "scenes/flohmarkt-hinten.webp", "front": "scenes/flohmarkt-vorne.webp",
-               "stand": { "x": 0.5, "y": 0.32, "w": 0.77 } },
+               "stand": { "x": 0.5, "y": 0.275, "w": 0.71 } },
     "people": ["emre", "sophie"]
   }]
   ```
