@@ -135,6 +135,21 @@ Breite und schreibt WebP nach `public/assets/people/<id>/` (Emre: ~40 KB pro Mim
 mit ⚠︎, wenn eine Datei über dem Budget liegt (Figur 120 KB, Szene 200 KB). Unveränderte
 Bilder überspringt es; `--force` macht alles neu. Die Originale bleiben in `design-assets/raw/`.
 
+**Farben angleichen (automatisch):** Gemini färbt bei jeder Bearbeitung das ganze Bild minimal
+um. Bei Emre war das Shirt in „spricht“ 2–4 Farbstufen dunkler, deshalb blinkte es beim
+Sprechen. Das Skript nimmt darum das **neutrale Bild als Master**:
+
+- Aus jeder Mimik übernimmt es nur das Gesicht. Gefunden wird es dort, wo sich die Bilder
+  unterscheiden, als weiche Ellipse in der oberen Bildhälfte.
+- Den Hautton des Gesichts verschiebt es auf den Master.
+- Alle Mimiken bekommen die Freistell-Maske des Masters
+  (`scripts/portrait-harmonize.mjs`).
+
+Außerhalb des Gesichts sind die Bilder danach pixelgleich. Die Ausgabe nennt pro Mimik Größe
+und Lage des Gesichts und die Farbkorrektur. Wenn dort „kein Unterschied gefunden“ steht oder
+das Gesicht ungewöhnlich groß ist, die Mimik neu erzeugen. Deshalb muss jede Figur ein
+`<id>-neutral.png` haben.
+
 ---
 
 ## 3. Ablauf für einen neuen Ort
@@ -218,6 +233,8 @@ also Mitte x und Breite relativ zur Bildbreite, Oberkante y relativ zur Bildhöh
 
 - **Stil driftet** (plötzlich Konturen, 3D-Schattierung, zu realistisch): Satz anhängen:
   `Keep the exact flat style of the attached reference: no outlines, no gradients, no 3D shading.`
+- **Shirt oder Haut blinken beim Sprechen:** sollte nicht mehr vorkommen, das Skript gleicht an
+  (siehe Schritt 2D). Prüfen: `npm run assets:scene -- <id> --force` und die Ausgabe lesen.
 - **Gesicht ändert sich bei Mimiken:** Mimik immer vom neutralen Bild aus anfordern, siehe
   Schritt 2B.
 - **Gemini sagt „unusual traffic“ oder zeigt ein CAPTCHA:** Das CAPTCHA löst immer der

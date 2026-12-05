@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { harmonizePortraits } from './portrait-harmonize.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = join(root, 'design-assets/raw');
@@ -79,11 +80,24 @@ for (const dir of readdirSync(raw, { withFileTypes: true })) {
   }
 
   if (!wanted(dir.name)) continue;
-  for (const f of files) {
-    const src = join(raw, dir.name, f);
-    const out = join(pub, 'people', dir.name, f.replace(/\.png$/, '.webp'));
-    if (!fresh(src, out)) await write(cutout(src), out, PERSON);
+  // Figuren: neutral ist der Master; die anderen Mimiken übernehmen nur ihr Gesicht und die
+  // Freistell-Maske von neutral (scripts/portrait-harmonize.mjs). Ändert sich ein Bild, wird
+  // die ganze Figur neu gebaut.
+  const id = dir.name;
+  const src = (f) => join(raw, id, f);
+  const out = (f) => join(pub, 'people', id, f.replace(/\.png$/, '.webp'));
+  const master = files.find((f) => f.endsWith('-neutral.png'));
+  if (!master) {
+    for (const f of files) if (!fresh(src(f), out(f))) await write(cutout(src(f)), out(f), PERSON);
+    continue;
   }
+  const newest = Math.max(...files.map((f) => statSync(src(f)).mtimeMs));
+  if (!force && files.every((f) => existsSync(out(f)) && statSync(out(f)).mtimeMs > newest)) continue;
+  const variants = Object.fromEntries(files.filter((f) => f !== master).map((f) => [f, src(f)]));
+  const { images, notes } = await harmonizePortraits(src(master), cutout(src(master)), variants);
+  await write(images.neutral, out(master), PERSON);
+  for (const f of Object.keys(variants)) await write(images[f], out(f), PERSON);
+  report.push(...notes.map((n) => `  ${id}/${n}`));
 }
 
 console.log(report.length ? report.join('\n') : 'Alles aktuell, nichts zu tun.');

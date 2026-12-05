@@ -17,6 +17,8 @@ aktualisiert und committet.
   Sheet; die Szene bleibt sichtbar, Emre schaut neugierig und grinst bei richtiger Antwort.
   Plan um **Phase 1½ (Redesign aller übrigen Screens)** ergänzt. Testen: `/testlevel` im
   Dev-Server, erstes Level ist der Flohmarkt.
+  Emres Mimiken farblich angeglichen (Shirt blinkte beim Sprechen); das Asset-Skript macht
+  das jetzt für jede Figur automatisch.
 - **Nächster Schritt:** 1.3 (Fragetypen „Stimmt das?“ und „Wähle 2“, Zwischenfragen mit Kacheln
   statt Freitext)
 - **Offen/blockiert:**
