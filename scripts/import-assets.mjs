@@ -26,15 +26,18 @@ const walk = (dir) => {
   }
 };
 walk(from);
-// Miro wird höchstens 130 px groß angezeigt: auf 480 px verkleinern (scharf bis @3x),
-// damit der Offline-Cache klein bleibt. Das Icon-Master bleibt unverändert.
+// Miro wird höchstens 130 px groß angezeigt: als WebP mit 400 px (scharf bis @3x), damit der
+// Offline-Cache klein bleibt (~18 KB statt ~160 KB als PNG). Die PNG-Originale landen in
+// design-assets/mascot/. Das Icon-Master bleibt unverändert.
 const sharp = (await import('sharp')).default;
 for (const [name, dest] of Object.entries(WANT)) {
   if (!found[name]) { console.warn('fehlt:', name); continue; }
   mkdirSync(join(root, dest), { recursive: true });
-  const target = join(root, dest, name);
-  if (dest === 'design-assets') copyFileSync(found[name], target);
-  else await sharp(found[name]).resize(480, 480, { fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9, palette: false }).toFile(target);
+  if (dest === 'design-assets') { copyFileSync(found[name], join(root, dest, name)); console.log('ok  ', name, '→', dest); continue; }
+  mkdirSync(join(root, 'design-assets/mascot'), { recursive: true });
+  copyFileSync(found[name], join(root, 'design-assets/mascot', name));
+  const target = join(root, dest, name.replace(/\.png$/, '.webp'));
+  await sharp(found[name]).resize(400, 400, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 86, alphaQuality: 95, effort: 6 }).toFile(target);
   console.log('ok  ', name, '→', dest);
 }
 execSync('node scripts/icons.mjs', { cwd: root, stdio: 'inherit' });

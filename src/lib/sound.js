@@ -10,6 +10,26 @@ function audioCtx() {
   return ctx;
 }
 
+// iOS lässt einen AudioContext nur während einer Berührung starten. Manche Töne kommen aber
+// erst kurz danach (z. B. nach dem Bewerten einer Zwischenfrage im React-Effekt). Darum den
+// Kontext bei der ersten Berührung einmal anlegen und fortsetzen.
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    try {
+      const c = audioCtx();
+      // Ein stiller Puffer gilt in älteren Safari erst als "Ton gespielt".
+      const b = c.createBufferSource();
+      b.buffer = c.createBuffer(1, 1, 22050);
+      b.connect(c.destination);
+      b.start(0);
+    } catch { /* ohne Web Audio gibt es eben keine Töne */ }
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('touchend', unlock, true);
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('touchend', unlock, true);
+}
+
 /**
  * notes: [{ f, at, dur, vol?, type?, slide? }] – Frequenz in Hz, Start/Dauer in Sekunden.
  * slide: Zielfrequenz, zu der der Ton während seiner Dauer gleitet.

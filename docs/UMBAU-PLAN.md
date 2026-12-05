@@ -25,7 +25,8 @@ aktualisiert und committet.
   Nach einer Runde mit Emre kommt ein eigener Wiedersehen-Screen: Emre mit Sprechblase,
   „Morgen siehst du Emre wieder“, die Woche als Punkte mit seinem Gesicht am Tag des
   Wiedersehens. Der Tag kommt aus der echten Wiederholungsplanung.
-- **Nächster Schritt:** 1.5 (pushen und am Handy spielen: Bildgewichte, Ton auf iOS, offline)
+  1.5 am Rechner vorbereitet: Miro als WebP, Töne auf iOS entsperrt, offline geprüft.
+- **Nächster Schritt:** 1.5 am Handy abhaken (Checkliste bei 1.5), danach Phase 1½ (R.1)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
@@ -128,6 +129,20 @@ nur eine neue Hülle.
 - [ ] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
   entsperrt Ton), Ladezeit prüfen. *Fertig, wenn* du die Szene unterwegs ohne WLAN spielen
   kannst (Offline-Cache).
+  *Am Rechner erledigt:* Miro-Bilder als WebP (1,4 MB → 150 KB, Originale in
+  `design-assets/mascot/`, `npm run assets` schreibt jetzt WebP). Effekt-Töne werden bei der
+  ersten Berührung entsperrt (`sound.js`). Produktions-Build offline geprüft (Server gestoppt,
+  neu geladen): App, Szene, Emre, Miro und Audio kommen aus dem Cache, Safari-Teilanfragen
+  liefern 206, die Mundbewegung kann die Dateien dekodieren. Offline-Cache: 664 Einträge,
+  31 MB, davon 633 Audios. Vorschau des Builds: `spur-build` in `.claude/launch.json`.
+  *Offen, nur am Handy:* Checkliste unten abhaken, dann 1.5 schließen.
+  - [ ] Einstellungen → ganz unten: „Stand“ zeigt den neuesten Commit
+  - [ ] Schalter „Neues Viertel (Beta)“ an, „Training: Beides“ (sonst steht der Flohmarkt auf
+    „Bald“)
+  - [ ] Flohmarkt: Play antippen → Ton kommt, Emre bewegt den Mund passend
+  - [ ] Zwischenfragen: ✓/✗ und Kacheln reagieren, Töne bei richtig/falsch hörbar
+  - [ ] Am Ende: Ergebnis → „Morgen siehst du Emre wieder“
+  - [ ] Flugmodus an, App neu öffnen, Flohmarkt nochmal hören: alles da
 
 ## Phase 1½ · Redesign aller übrigen Screens im neuen Look (4–6 Sitzungen)
 

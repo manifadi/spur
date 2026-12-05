@@ -11,9 +11,9 @@ const POSES = {
   disappointed: 'enttäuscht', proud: 'stolz', sleepy: 'schläfrig', head: 'Kopf',
 };
 const FILES = {
-  neutral: 'miro-neutral.png', listening: 'miro-listening.png', cheering: 'miro-cheering.png',
-  disappointed: 'miro-disappointed.png', proud: 'miro-proud.png', sleepy: 'miro-sleepy.png',
-  head: 'miro-head-halfprofile.png',
+  neutral: 'miro-neutral.webp', listening: 'miro-listening.webp', cheering: 'miro-cheering.webp',
+  disappointed: 'miro-disappointed.webp', proud: 'miro-proud.webp', sleepy: 'miro-sleepy.webp',
+  head: 'miro-head-halfprofile.webp',
 };
 
 /** Miro, der Rabe. Antippen lässt ihn kurz hüpfen (Pop 1 → 1.28 → 1, 600 ms). */

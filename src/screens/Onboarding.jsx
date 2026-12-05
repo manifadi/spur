@@ -168,7 +168,7 @@ export function Onboarding({ onDone }) {
 
       {step === 3 && (
         <div className="phase-in" style={{ ...page, alignItems: 'center', justifyContent: 'safe center', textAlign: 'center', gap: 4 }}>
-          <img src="assets/illustrations/miro-sorting-cards.png" alt="Miro sortiert Karten" width={210} height={210}
+          <img src="assets/illustrations/miro-sorting-cards.webp" alt="Miro sortiert Karten" width={210} height={210}
             onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
             className="a-bob rm-static" style={{ width: 210, height: 210, objectFit: 'contain' }} />
           <h2 style={{ font: 'var(--type-title)', margin: '18px 0 6px', textWrap: 'pretty' }}>Dein Trainingspfad wird gebaut …</h2>
