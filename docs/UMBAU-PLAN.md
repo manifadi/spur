@@ -10,10 +10,12 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. 0.1–0.3 erledigt. Push auf `main` → Vercel baut automatisch
+- **Zuletzt:** 2026-12-05. 0.1–0.4 erledigt. Push auf `main` → Vercel baut automatisch
   (Build-Stempel unten in den Einstellungen). Stilbibel: `design-assets/STIL.md`. Bilder:
-  `npm run assets:scene` (Rohbild → freigestellt → WebP); Emre + Flohmarkt zusammen 255 KB.
-- **Nächster Schritt:** 0.4 (Datenformat für Orte und Szenen in `world.json`)
+  `npm run assets:scene`. Orte der Karte stehen in `world.json` unter `locations` (mit
+  `people`, optional `scene`), Figuren mit Bildern haben `portrait`. `npm run check:content`
+  prüft, dass alle Bilder da sind. Engine: `sceneOf`, `portraitOf` in `src/engine/world.js`.
+- **Nächster Schritt:** 0.5 (Schalter „Neues Viertel (Beta)“ in den Einstellungen)
 - **Offen/blockiert:** Welche Adresse am Handy installiert ist, hier eintragen: `____`
 
 ---
@@ -63,21 +65,22 @@ nur eine neue Hülle.
   stellt frei, verkleinert und schreibt WebP nach `public/assets/` (Figur ≤ 120 KB, Szene
   ≤ 200 KB). `sharp` ist schon da. *Fertig, wenn* Emre und Flohmarkt als WebP vorliegen und
   zusammen unter 1 MB wiegen.
-- [ ] **0.4 Datenformat für Orte und Szenen** festlegen, in `src/content/world.json`
-  ergänzen (nicht neu erfinden, die Figuren gibt es schon):
+- [x] **0.4 Datenformat für Orte und Szenen** in `src/content/world.json`. Die vorhandene
+  Liste `locations` wurde erweitert, nicht ersetzt. Orte mit `people` sind Orte der Karte, die
+  übrigen werden in Gesprächen nur erwähnt (`worldRefs`):
 
   ```json
-  "places": [{
-    "id": "flohmarkt", "name": "Flohmarkt im Park", "map": { "x": 0.62, "y": 0.41 },
+  { "id": "flohmarkt", "name": "Flohmarkt im Park", "people": ["emre", "sophie"],
     "scene": { "back": "scenes/flohmarkt-hinten.webp", "front": "scenes/flohmarkt-vorne.webp",
-               "stand": { "x": 0.5, "y": 0.275, "w": 0.71 } },
-    "people": ["emre", "sophie"]
-  }]
+               "stand": { "x": 0.5, "y": 0.275, "w": 0.71 } } }
   ```
 
-  Figuren bekommen `"portrait": "people/emre/"` (vier Mimiken darin). Der Content-Check
-  (`npm run check:content`) prüft, dass alle Dateien existieren. *Fertig, wenn* der Check grün
-  ist.
+  Regel: **Ein Gespräch spielt am Ort seiner Hauptfigur** (`characterId`). Figuren mit Bildern
+  bekommen `"portrait": ["neutral", "spricht", "freut", "neugierig"]`; die Dateien liegen nach
+  Konvention unter `public/assets/people/<id>/<id>-<mimik>.webp`. `stand` ist die Position der
+  Figur in der Szene: x = Mitte und w = Breite relativ zur Bildbreite, y = Oberkante relativ zur
+  Bildhöhe. Die Kartenposition (`map`) kommt erst in Phase 2. Der Content-Check meldet
+  Hauptfiguren ohne Ort, Figuren an zwei Orten und fehlende Bilder.
 - [ ] **0.5 Schalter „Neues Viertel (Beta)“** in den Einstellungen; an: Startseite ist die neue
   Welt, aus: alles wie bisher.
 
@@ -121,20 +124,24 @@ einsetzen, 4. Positionen (`stand`, Sprechblasen) einstellen, 5. am Handy spielen
 
 Vorschlag, welche vorhandenen Figuren wohin gehören (die Level und Stimmen gibt es schon):
 
-| Ort | Personen | Status |
-|---|---|---|
-| Flohmarkt im Park | Emre, Sophie | Bilder ✓ (Emre), Sophie fehlt |
-| Treppenhaus / Haus | Frau Berger | |
-| Büro | Thomas, Sandra, Jana, Tobias, Kolja, Ida | |
-| Café am Platz | Mia, Paul, Aylin, Kim, Deniz, Marta | |
-| Bei Freunden / WG | Ben, Yusuf, Carla, Jakob, Nele | |
-| Omas Wohnung | Oma Ilse, Leon, Tante Vera, Ole, Pia | |
-| Schule | Frau Demir, Herr Lindqvist, Frau Petrović | |
-| Werkstatt | Meister Kowalski, Frau Heller, Azubi Timo | |
-| Wohnungsbesichtigung | Frau Sommer, Jonte, Lea | |
-| Vereinsheim | Frau Albrecht, Herr Özdemir, Herr Kraus | |
+| Ort (`id`) | Personen | Gespräche | Status |
+|---|---|---|---|
+| Flohmarkt im Park (`flohmarkt`) | Emre, Sophie | 3 | Szene ✓, Emre ✓, Sophie fehlt |
+| Treppenhaus (`treppenhaus`) | Frau Berger | 6 | |
+| Büro (`buero`) | Thomas, Sandra, Jana, Tobias, Kolja, Ida | 18 | |
+| Café am Platz (`cafe`) | Mia, Paul, Aylin, Kim, Deniz, Carla, Jakob, Nele | 21 | |
+| Bei Marta (`bei-marta`) | Marta, Ben, Yusuf | 3 | |
+| Omas Garten (`omas-garten`) | Oma Ilse, Leon | 6 | |
+| Gasthof Krone (`gasthof-krone`) | Tante Vera, Ole, Pia | 3 | |
+| Schule (`schule`) | Frau Demir, Herr Lindqvist, Frau Petrović | 3 | |
+| Autowerkstatt (`werkstatt`) | Meister Kowalski, Frau Heller, Azubi Timo | 3 | |
+| Wohnungsbesichtigung (`neue-wohnung`) | Frau Sommer, Jonte, Lea | 3 | |
+| Sportplatz (`sportplatz`) | Frau Albrecht, Herr Özdemir, Herr Kraus | 3 | |
 
-Aufwand Bilder: 37 Personen × 4 Mimiken + 10 Orte × 2 Ebenen ≈ 170 Bilder. Bei ~20–30
+Büro und Café sind groß. Gut möglich, dass sie in Phase 2 in zwei Szenen geteilt werden, z. B.
+Büro und Kaffeeküche oder Café und Park.
+
+Aufwand Bilder: 37 Personen × 4 Mimiken + 11 Orte × 2 Ebenen ≈ 170 Bilder. Bei ~20–30
 brauchbaren Bildern pro Gemini-Sitzung sind das ~7 Sitzungen. Reihenfolge: zuerst die Orte, die
 früh freigeschaltet werden. Orte mit vielen Personen: nicht alle gleichzeitig in der Szene,
 sondern die, die im Gespräch vorkommen.
@@ -143,12 +150,13 @@ sondern die, die im Gespräch vorkommen.
 - [ ] 3.2 Treppenhaus
 - [ ] 3.3 Büro
 - [ ] 3.4 Café
-- [ ] 3.5 Freunde/WG
-- [ ] 3.6 Omas Wohnung
-- [ ] 3.7 Schule
-- [ ] 3.8 Werkstatt
-- [ ] 3.9 Wohnungsbesichtigung
-- [ ] 3.10 Vereinsheim
+- [ ] 3.5 Bei Marta
+- [ ] 3.6 Omas Garten
+- [ ] 3.7 Gasthof Krone
+- [ ] 3.8 Schule
+- [ ] 3.9 Autowerkstatt
+- [ ] 3.10 Wohnungsbesichtigung
+- [ ] 3.11 Sportplatz
 
 ## Phase 4 · Wiedersehen und Kontakte (2 Sitzungen)
 

@@ -6,7 +6,41 @@ export function buildWorld(world) {
   const byId = new Map(world.characters.map((c) => [c.id, c]));
   const byName = new Map(world.characters.map((c) => [c.name, c]));
   const locations = new Map((world.locations || []).map((l) => [l.id, l]));
-  return { ...world, byId, byName, locations };
+  // Orte auf der Karte („Miros Viertel“) sind die Orte mit Bewohnern (`people`).
+  // Die übrigen Orte werden in Gesprächen nur erwähnt (worldRefs).
+  const places = (world.locations || []).filter((l) => l.people?.length);
+  const homeOf = new Map(places.flatMap((p) => p.people.map((id) => [id, p])));
+  return { ...world, byId, byName, locations, places, homeOf };
+}
+
+export const MOODS = ['neutral', 'spricht', 'freut', 'neugierig', 'enttaeuscht'];
+
+/** Pfad zum Porträt einer Figur (relativ zu public/assets), null ohne Bild. Fehlt die Mimik: neutral. */
+export function portraitOf(character, mood = 'neutral') {
+  const have = character?.portrait;
+  if (!have?.length) return null;
+  const m = have.includes(mood) ? mood : have.includes('neutral') ? 'neutral' : have[0];
+  return `people/${character.id}/${character.id}-${m}.webp`;
+}
+
+/**
+ * Wo ein Gespräch spielt: am Ort der Hauptfigur (characterId). Liefert Ort, Szene (falls
+ * Bilder da sind) und die Sprecher in Reihenfolge; null, wenn die Figur keinen Ort hat.
+ */
+export function sceneOf(world, item) {
+  const place = world.homeOf.get(item.characterId);
+  if (!place) return null;
+  return { place, scene: place.scene || null, cast: speakersOf(world, item) };
+}
+
+/** Alle Dateien, die ein Ort und seine Bewohner brauchen (für den Content-Check). */
+export function assetsOf(world, place) {
+  const files = place.scene ? [place.scene.back, place.scene.front] : [];
+  for (const id of place.people) {
+    const c = world.byId.get(id);
+    for (const m of c?.portrait || []) files.push(portraitOf(c, m));
+  }
+  return files;
 }
 
 /** pitch/rate als Faktoren (1 = normal) für eine Figur, aus ihrem Archetyp. */

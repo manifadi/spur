@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildWorld, portraitOf, sceneOf, assetsOf } from './world.js';
+
+const world = buildWorld(JSON.parse(readFileSync(new URL('../content/world.json', import.meta.url), 'utf8')));
+
+test('Orte der Karte sind nur Orte mit Bewohnern', () => {
+  assert.ok(world.places.every((p) => p.people.length > 0));
+  assert.ok(world.locations.has('bahnhof'), 'erwähnte Orte bleiben für worldRefs erhalten');
+  assert.ok(!world.places.some((p) => p.id === 'bahnhof'));
+});
+
+test('jede Figur hat höchstens einen Ort', () => {
+  const all = world.places.flatMap((p) => p.people);
+  assert.equal(all.length, new Set(all).size);
+});
+
+test('portraitOf: Mimik, Rückfall auf neutral, null ohne Bild', () => {
+  const emre = world.byId.get('emre');
+  assert.equal(portraitOf(emre, 'freut'), 'people/emre/emre-freut.webp');
+  assert.equal(portraitOf(emre, 'enttaeuscht'), 'people/emre/emre-neutral.webp');
+  assert.equal(portraitOf(emre), 'people/emre/emre-neutral.webp');
+  assert.equal(portraitOf(world.byId.get('thomas'), 'freut'), null);
+  assert.equal(portraitOf(undefined), null);
+});
+
+test('sceneOf: Gespräch spielt am Ort der Hauptfigur', () => {
+  const item = { characterId: 'emre', lines: [{ who: 'Emre' }, { who: 'Sophie' }, { who: 'Emre' }] };
+  const s = sceneOf(world, item);
+  assert.equal(s.place.id, 'flohmarkt');
+  assert.equal(s.scene.front, 'scenes/flohmarkt-vorne.webp');
+  assert.deepEqual(s.cast.map((c) => c.id), ['emre', 'sophie']);
+  // Monolog an einem Ort ohne Bilder: Ort ja, Szene noch nicht
+  const m = sceneOf(world, { characterId: 'frau-berger', text: '…' });
+  assert.equal(m.place.id, 'treppenhaus');
+  assert.equal(m.scene, null);
+  assert.equal(sceneOf(world, { characterId: 'niemand', text: '' }), null);
+});
+
+test('assetsOf listet Szene und Porträts', () => {
+  const files = assetsOf(world, world.homeOf.get('emre'));
+  assert.ok(files.includes('scenes/flohmarkt-hinten.webp'));
+  assert.ok(files.includes('people/emre/emre-spricht.webp'));
+});
