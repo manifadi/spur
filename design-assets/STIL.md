@@ -125,16 +125,15 @@ Figuren-ID aus `src/content/world.json` (z. B. `frau-berger`).
 
 ```bash
 id=sophie
-mkdir -p design-assets/raw/$id public/assets/people/$id
+mkdir -p design-assets/raw/$id
 mv ~/Downloads/$id-*.png design-assets/raw/$id/
-for f in design-assets/raw/$id/*.png; do
-  swift scripts/cutout.swift "$f" "public/assets/people/$id/$(basename "$f")"
-done
+npm run assets:scene -- $id
 ```
 
-- **Originale** bleiben in `design-assets/raw/` (für spätere Änderungen).
-- **Freigestellte Bilder** kommen nach `public/assets/people/<id>/`.
-- Ab Schritt 0.3 macht `npm run assets:scene` daraus kleine WebP-Dateien.
+Das Skript (`scripts/scene-assets.mjs`) stellt mit Apple Vision frei, verkleinert auf 640 px
+Breite und schreibt WebP nach `public/assets/people/<id>/` (Emre: ~40 KB pro Mimik). Es meldet
+mit ⚠︎, wenn eine Datei über dem Budget liegt (Figur 120 KB, Szene 200 KB). Unveränderte
+Bilder überspringt es; `--force` macht alles neu. Die Originale bleiben in `design-assets/raw/`.
 
 ---
 
@@ -178,21 +177,20 @@ naturally with the continuing floor/ground in the same flat style. Nothing else 
 
 ```bash
 ort=cafe
-mkdir -p design-assets/raw/scenes public/assets/scenes
 mv ~/Downloads/$ort.png ~/Downloads/$ort-hinten.png design-assets/raw/scenes/
-# vorne: Vision stellt den Vordergrund aus der vollen Szene frei
-swift scripts/cutout.swift design-assets/raw/scenes/$ort.png public/assets/scenes/$ort-vorne.png
-# hinten: als JPEG, braucht keine Transparenz
-sips -s format jpeg -s formatOptions 82 design-assets/raw/scenes/$ort-hinten.png \
-  --out public/assets/scenes/$ort-hinten.jpg
+npm run assets:scene -- $ort
 ```
+
+Ergebnis: `public/assets/scenes/<ort>-hinten.webp` (Hintergrund) und
+`public/assets/scenes/<ort>-vorne.webp` (Vordergrund, von Vision aus der vollen Szene
+freigestellt).
 
 **Prüfen:** Vision erwischt manchmal zu viel, etwa einen Baum oder einen Schirm. Die Probe
 zeigt das Ergebnis auf Magenta:
 
 ```bash
 ffmpeg -loglevel error -y -f lavfi -i color=c=0xFF00FF:s=896x1200 \
-  -i public/assets/scenes/$ort-vorne.png -filter_complex "[0][1]overlay,scale=448:-1" \
+  -i public/assets/scenes/$ort-vorne.webp -filter_complex "[0][1]overlay,scale=448:-1" \
   -frames:v 1 /tmp/vorne-check.png
 ```
 
@@ -205,8 +203,8 @@ Probe als Bild, bevor es in die App kommt. Beim Flohmarkt passte Emre mit 640 px
 x = 128, y = 330:
 
 ```bash
-ffmpeg -loglevel error -y -i public/assets/scenes/$ort-hinten.jpg \
-  -i public/assets/people/<id>/<id>-neutral.png -i public/assets/scenes/$ort-vorne.png \
+ffmpeg -loglevel error -y -i public/assets/scenes/$ort-hinten.webp \
+  -i public/assets/people/<id>/<id>-neutral.webp -i public/assets/scenes/$ort-vorne.webp \
   -filter_complex "[1]scale=640:-1[e];[0][e]overlay=128:330[a];[a][2]overlay,scale=448:-1" \
   -frames:v 1 /tmp/ebenen-check.png
 ```

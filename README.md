@@ -37,6 +37,7 @@ npm run build          # Produktions-Build nach dist/
 npm run preview        # Build lokal ansehen (mit Service Worker)
 npm test               # Tests der Spaced-Repetition- und Spiel-Logik
 npm run check:content  # Inhalte prüfen (Schema + jede Musterlösung wird erkannt)
+npm run assets:scene   # Figuren/Orte aus design-assets/raw/ freistellen → WebP (nur Mac, siehe design-assets/STIL.md)
 ```
 
 `dist/` ist eine rein statische Seite. Für die Installation als App braucht sie HTTPS

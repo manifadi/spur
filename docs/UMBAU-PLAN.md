@@ -10,10 +10,10 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. 0.1 erledigt (Push auf `main` → Vercel baut automatisch, am Handy
-  bestätigt; Build-Stempel unten in den Einstellungen). 0.2 erledigt: Stilbibel mit allen
-  Gemini-Prompts, Download-Skript, Freistell- und Ebenen-Ablauf in `design-assets/STIL.md`.
-- **Nächster Schritt:** 0.3 (Asset-Skript, WebP)
+- **Zuletzt:** 2026-12-05. 0.1–0.3 erledigt. Push auf `main` → Vercel baut automatisch
+  (Build-Stempel unten in den Einstellungen). Stilbibel: `design-assets/STIL.md`. Bilder:
+  `npm run assets:scene` (Rohbild → freigestellt → WebP); Emre + Flohmarkt zusammen 255 KB.
+- **Nächster Schritt:** 0.4 (Datenformat für Orte und Szenen in `world.json`)
 - **Offen/blockiert:** Welche Adresse am Handy installiert ist, hier eintragen: `____`
 
 ---
@@ -59,7 +59,7 @@ nur eine neue Hülle.
   Bildgrößen, Hintergrund für sauberes Freistellen, Farbpalette. Dazu der Ablauf
   „Bild → Download → `swift scripts/cutout.swift` → WebP“ als Schritt-für-Schritt. *Fertig,
   wenn* jemand ohne dieses Gespräch eine neue Figur im gleichen Stil erzeugen kann.
-- [ ] **0.3 Asset-Skript** `npm run assets:scene`: nimmt Rohbilder aus `design-assets/raw/`,
+- [x] **0.3 Asset-Skript** `npm run assets:scene`: nimmt Rohbilder aus `design-assets/raw/`,
   stellt frei, verkleinert und schreibt WebP nach `public/assets/` (Figur ≤ 120 KB, Szene
   ≤ 200 KB). `sharp` ist schon da. *Fertig, wenn* Emre und Flohmarkt als WebP vorliegen und
   zusammen unter 1 MB wiegen.
