@@ -30,7 +30,7 @@ function takeGroups(groups, max) {
 /* ------------------------------------------------------------------------ */
 
 export function defaultSettings() {
-  return { track: 'both', frequency: 'daily', reminder: null, tts: true, sounds: true, theme: 'light', dailyGoal: 3 };
+  return { track: 'both', frequency: 'daily', reminder: null, tts: true, sounds: true, theme: 'light', dailyGoal: 3, viertel: false };
 }
 
 export function freshProgress() {

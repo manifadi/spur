@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildWorld, portraitOf, sceneOf, assetsOf } from './world.js';
+import { buildWorld, portraitOf, sceneOf, assetsOf, placeOfLesson, placesWithNodes } from './world.js';
 
 const world = buildWorld(JSON.parse(readFileSync(new URL('../content/world.json', import.meta.url), 'utf8')));
 
@@ -42,4 +42,21 @@ test('assetsOf listet Szene und Porträts', () => {
   const files = assetsOf(world, world.homeOf.get('emre'));
   assert.ok(files.includes('scenes/flohmarkt-hinten.webp'));
   assert.ok(files.includes('people/emre/emre-spricht.webp'));
+});
+
+test('placesWithNodes: Fälliges vor Aktuellem, Gesperrtes startet nichts', () => {
+  const lesson = (id, who) => ({ id, items: [{ characterId: who }] });
+  const nodes = [
+    { n: 0, status: 'done', lesson: lesson('a', 'emre') },
+    { n: 1, status: 'current', lesson: lesson('b', 'sophie') },
+    { n: 2, status: 'due', lesson: lesson('c', 'emre') },
+    { n: 3, status: 'locked', lesson: lesson('d', 'frau-berger') },
+    { n: 4, status: 'current', lesson: { id: 'lesen', items: [{ type: 'text' }] } },
+  ];
+  const by = Object.fromEntries(placesWithNodes(world, nodes).map((p) => [p.place.id, p]));
+  assert.equal(by.flohmarkt.next.lesson.id, 'c');
+  assert.equal(by.flohmarkt.total, 3);
+  assert.equal(by.flohmarkt.done, 2);
+  assert.equal(by.treppenhaus.next, null);
+  assert.equal(placeOfLesson(world, nodes[4].lesson), null);
 });

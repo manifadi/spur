@@ -81,3 +81,24 @@ export function initials(name) {
   const parts = name.replace(/^(Frau|Herr|Oma|Opa|Tante|Onkel|Meister|Azubi)\s+/, '').split(/\s+/);
   return parts.map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 }
+
+/** Ort eines Levels: der Ort der Hauptfigur seines ersten Gesprächs (Lese-Level: null). */
+export function placeOfLesson(world, lesson) {
+  const item = (lesson.items || []).find((it) => it.characterId);
+  return item ? world.homeOf.get(item.characterId) || null : null;
+}
+
+const NEXT_ORDER = { due: 0, current: 1, done: 2, locked: 3 };
+
+/**
+ * Die Orte mit ihren Leveln aus dem Pfad (buildPath-Knoten) und dem Level, das ein Tippen
+ * startet: erst Fälliges, dann das aktuelle, dann ein erledigtes zum Nochmal-Hören.
+ */
+export function placesWithNodes(world, nodes) {
+  return world.places.map((place) => {
+    const own = nodes.filter((n) => placeOfLesson(world, n.lesson)?.id === place.id);
+    const next = [...own].sort((a, b) => NEXT_ORDER[a.status] - NEXT_ORDER[b.status] || a.n - b.n)[0] || null;
+    const done = own.filter((n) => n.status === 'done' || n.status === 'due').length;
+    return { place, nodes: own, next: next && next.status !== 'locked' ? next : null, done, total: own.length };
+  });
+}

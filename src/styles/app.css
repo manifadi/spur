@@ -196,3 +196,10 @@ img{-webkit-user-drag:none}
   /* Drücken bleibt sichtbar, aber ohne Bewegung: nur die Kante verschwindet. */
   .btn:active:not(:disabled),.tile:active:not(:disabled),.path-node:active{transform:none}
 }
+
+/* Viertel (Beta): Orte als Karten mit dicker Unterkante wie die Knöpfe. */
+.place-card{display:block;width:100%;padding:0;border:2px solid var(--border-card);border-bottom-width:5px;border-radius:var(--radius-lg);
+  background:var(--surface-card);overflow:hidden;cursor:pointer;text-align:left;font:inherit;
+  transition:transform var(--dur-fast) var(--ease-out),border-bottom-width var(--dur-fast) var(--ease-out)}
+.place-card:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
+.place-card:disabled{cursor:default}

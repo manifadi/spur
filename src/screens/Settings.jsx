@@ -150,6 +150,10 @@ export function SettingsSheet({ open, onClose }) {
           <Switch checked={s.sounds} label="Töne" onChange={(v) => setSettings({ sounds: v })} />
         </div>
         <div style={{ ...row, cursor: 'default' }}>
+          <span style={rowLabel}>Neues Viertel (Beta)</span>
+          <Switch checked={!!s.viertel} label="Neues Viertel (Beta)" onChange={(v) => setSettings({ viertel: v })} />
+        </div>
+        <div style={{ ...row, cursor: 'default' }}>
           <span style={rowLabel}>Dark Mode</span>
           <Switch checked={isDark(s.theme)} label="Dark Mode" onChange={(v) => setSettings({ theme: v ? 'dark' : 'light' })} />
         </div>

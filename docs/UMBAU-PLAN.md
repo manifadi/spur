@@ -10,13 +10,18 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. 0.1–0.4 erledigt. Push auf `main` → Vercel baut automatisch
-  (Build-Stempel unten in den Einstellungen). Stilbibel: `design-assets/STIL.md`. Bilder:
-  `npm run assets:scene`. Orte der Karte stehen in `world.json` unter `locations` (mit
-  `people`, optional `scene`), Figuren mit Bildern haben `portrait`. `npm run check:content`
-  prüft, dass alle Bilder da sind. Engine: `sceneOf`, `portraitOf` in `src/engine/world.js`.
-- **Nächster Schritt:** 0.5 (Schalter „Neues Viertel (Beta)“ in den Einstellungen)
-- **Offen/blockiert:** Welche Adresse am Handy installiert ist, hier eintragen: `____`
+- **Zuletzt:** 2026-12-05. Phase 0 fertig (0.1–0.5). Push auf `main` → Vercel baut
+  automatisch (Build-Stempel unten in den Einstellungen). Stilbibel: `design-assets/STIL.md`.
+  Bilder: `npm run assets:scene`. Orte der Karte: `world.json` → `locations` mit `people`/`scene`,
+  Figuren mit `portrait`; `npm run check:content` prüft die Bilder. Schalter „Neues Viertel
+  (Beta)“ in den Einstellungen zeigt `src/screens/Viertel.jsx`: alle 11 Orte als Karten, ein
+  Tippen startet das passende Level mit der bisherigen Lektion.
+- **Nächster Schritt:** 1.1 (`Scene`-Komponente aus dem Prototyp)
+- **Offen/blockiert:**
+  - Welche Adresse am Handy installiert ist, hier eintragen: `____`
+  - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
+    wenn in den Einstellungen „Training: Beides“ gewählt ist. Mit „Zuhören“ steht er auf
+    „Bald“. Spätestens in 2.4 (Freischaltung) klären.
 
 ---
 
@@ -81,8 +86,9 @@ nur eine neue Hülle.
   Figur in der Szene: x = Mitte und w = Breite relativ zur Bildbreite, y = Oberkante relativ zur
   Bildhöhe. Die Kartenposition (`map`) kommt erst in Phase 2. Der Content-Check meldet
   Hauptfiguren ohne Ort, Figuren an zwei Orten und fehlende Bilder.
-- [ ] **0.5 Schalter „Neues Viertel (Beta)“** in den Einstellungen; an: Startseite ist die neue
-  Welt, aus: alles wie bisher.
+- [x] **0.5 Schalter „Neues Viertel (Beta)“** in den Einstellungen; an: Startseite ist die neue
+  Welt (vorerst Liste der Orte, `src/screens/Viertel.jsx`), aus: alles wie bisher. Die Zuordnung
+  Level → Ort macht `placesWithNodes` in `src/engine/world.js`.
 
 ## Phase 1 · Eine Szene in der echten App (2–3 Sitzungen) → erstes Spielen am Handy
 
