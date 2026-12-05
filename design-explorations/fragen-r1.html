@@ -71,7 +71,6 @@ h1{font-weight:900;font-size:22px;line-height:1.22;letter-spacing:-.01em;margin-
 /* Kacheln */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .tile{position:relative;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:22px 10px;font-weight:800;font-size:17px;text-align:center;transition:background .12s,border-color .12s,color .12s}
-.tile .k{position:absolute;left:10px;top:8px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);font-size:11px;font-weight:900;color:var(--subtle);display:grid;place-items:center}
 .tile:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
 .tile.sel{background:var(--dove-soft);border-color:#84D8FF;color:var(--dove-shade)}
 .tile.right{background:var(--green-soft);border-color:#7FDDB0;color:var(--green-ink)}
@@ -87,7 +86,8 @@ h1{font-weight:900;font-size:22px;line-height:1.22;letter-spacing:-.01em;margin-
 .slot.filled .n{background:var(--brand);color:#fff}
 .slot.right .n{background:var(--green)}.slot.wrong .n{background:var(--coral)}
 .bank{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.chip{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;text-align:left;animation:pop .22s var(--ease-out)}
+.chip{position:relative;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;text-align:left}
+.chip.flying{z-index:5;box-shadow:0 8px 18px -8px rgba(40,30,80,.35)}
 .chip.ghost{background:var(--line);border-color:var(--line);color:transparent;pointer-events:none;animation:none}
 .slot .chip{flex:1}
 .slot.right .chip{background:var(--green-soft);border-color:#7FDDB0;color:var(--green-ink)}
@@ -210,8 +210,8 @@ h1{font-weight:900;font-size:22px;line-height:1.22;letter-spacing:-.01em;margin-
 const $ = (id) => document.getElementById(id);
 const NOTES = {
   recall: 'Freitext bleibt (Erinnern ist das Training), aber die Figur fragt dich. Bei Zahlen kommt die Zahlentastatur. Tipp „1974“ oder etwas anderes.',
-  match: 'Große Kacheln im 2×2-Raster statt einer Liste. Emre reagiert mit Mimik.',
-  seq: 'Wie Duolingos Wortbank: Antippen schiebt nach oben, eine graue Lücke bleibt. Oben antippen legt zurück.',
+  match: 'Große Kacheln im 2×2-Raster statt einer Liste, ohne Nummern. Emre reagiert mit Mimik.',
+  seq: 'Wie Duolingos Wortbank: Antippen lässt die Karte kurz an ihren Platz gleiten, eine graue Lücke bleibt. Oben antippen legt zurück.',
   meet: 'Wie Duolingo Stories: Du antwortest Emre im Chat, er reagiert. Die Szene zeigt, wo ihr euch trefft.',
 };
 let screen = 'recall', step = 'answer', onNext = null;
@@ -253,13 +253,13 @@ function initMatch() {
   const g = $('gridM'); g.className = 'grid'; g.innerHTML = ''; setMood($('figM'), null);
   let sel = null;
   opts.forEach((o, i) => {
-    const b = document.createElement('button'); b.className = 'tile'; b.innerHTML = `<span class="k">${i + 1}</span>${o}`;
+    const b = document.createElement('button'); b.className = 'tile'; b.textContent = o;
     b.onclick = () => { [...g.children].forEach((c) => c.classList.remove('sel')); b.classList.add('sel'); sel = o; btn.disabled = false; };
     g.appendChild(b);
   });
   onNext = () => {
     const ok = sel === 'Regenschirme'; g.classList.add('locked');
-    [...g.children].forEach((c) => { const t = c.textContent.slice(1); if (t === 'Regenschirme') c.classList.add('right'); else if (t === sel) c.classList.add('wrong'); c.classList.remove('sel'); });
+    [...g.children].forEach((c) => { const t = c.textContent; if (t === 'Regenschirme') c.classList.add('right'); else if (t === sel) c.classList.add('wrong'); c.classList.remove('sel'); });
     setMood($('figM'), ok ? 'freut' : 'neugierig');
     showSheet(ok ? 'good' : 'poor', ok
       ? { title: 'Gemerkt!', quote: '„… die Fabrik hat Regenschirme hergestellt.“', next: 'Nächstes Mal: in 4 Tagen' }
@@ -273,20 +273,34 @@ function initSeq() {
   const bankOrder = [1, 2, 0];
   const placed = [null, null, null];
   const slots = $('slots'), bank = $('bank');
+  // FLIP: Lage aller Karten vor dem Umbau merken, danach von dort an den neuen Platz gleiten.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rects = () => new Map([...document.querySelectorAll('#seq .chip[data-k]:not(.ghost)')].map((c) => [c.dataset.k, c.getBoundingClientRect()]));
   const render = () => {
+    const before = rects();
     slots.innerHTML = ''; bank.innerHTML = '';
     placed.forEach((p, i) => {
       const s = document.createElement('div'); s.className = `slot${p != null ? ' filled' : ''}`; s.innerHTML = `<span class="n">${i + 1}</span>`;
-      if (p != null) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = right[p]; c.onclick = () => { if (step !== 'answer') return; placed[i] = null; compact(); render(); }; s.appendChild(c); }
+      if (p != null) { const c = document.createElement('button'); c.className = 'chip'; c.dataset.k = p; c.textContent = right[p]; c.onclick = () => { if (step !== 'answer') return; placed[i] = null; compact(); render(); }; s.appendChild(c); }
       slots.appendChild(s);
     });
     bankOrder.forEach((k) => {
       const used = placed.includes(k);
-      const c = document.createElement('button'); c.className = `chip${used ? ' ghost' : ''}`; c.textContent = right[k];
+      const c = document.createElement('button'); c.className = `chip${used ? ' ghost' : ''}`; c.dataset.k = k; c.textContent = right[k];
       c.onclick = () => { const i = placed.indexOf(null); if (i >= 0) { placed[i] = k; render(); } };
       bank.appendChild(c);
     });
     btn.disabled = placed.includes(null) || step !== 'answer';
+    if (still) return;
+    for (const c of document.querySelectorAll('#seq .chip[data-k]:not(.ghost)')) {
+      const a = before.get(c.dataset.k); if (!a) continue;
+      const b = c.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      c.classList.add('flying');
+      c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => c.classList.remove('flying');
+    }
   };
   const compact = () => { const f = placed.filter((x) => x != null); placed.fill(null); f.forEach((x, i) => { placed[i] = x; }); };
   render();
