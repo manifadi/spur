@@ -29,8 +29,15 @@ aktualisiert und committet.
   1.5: Miro als WebP, Töne auf iOS entsperrt, offline geprüft. Nach dem Handy-Test
   nachgebessert: Abstand zum Home-Balken bei Zwischenfragen, Sophies Blase über dem Panel,
   Emre wippt weich, Mundbilder bleiben mindestens 120 ms stehen.
-- **Nächster Schritt:** R.1 Fragen-Screens (Phase 1½): die Fragen *nach* dem Hören im neuen
-  Look. Ablauf: Duolingo-Screens auf pixlpin → HTML-Prototyp → abnicken → einbauen.
+  **R.1 fertig** (Prototyp `design-explorations/fragen-r1.html`): Die Fragen nach dem Hören
+  stellt jetzt eine Figur in einer Sprechblase (Emre mit Porträt, Sophie mit Initialen, sonst
+  Miro). Auswahl als 2×2-Kacheln, Reihenfolge als Wortbank mit Lücken (Karten gleiten an ihren
+  Platz), Wiedersehen als Chat mit Szene, Figur antwortet. Ergebnis als Leiste von unten über
+  der beantworteten Frage (Kreis mit weißem Zeichen); die Frage rollt hoch, damit die eigene
+  Antwort sichtbar bleibt. Neue Content-Felder `ask` und `reply` (bisher nur am Flohmarkt).
+  Testen: `/testlevel` → „Alles fällig“ → zweites Level „Figuren fragen“ (Flohmarkt Teil 2+3).
+- **Nächster Schritt:** R.2 Feier-Screens (Phase 1½). Ablauf wie bei R.1: Duolingo-Screens auf
+  pixlpin → HTML-Prototyp → abnicken → einbauen.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -170,8 +177,9 @@ Welcher Screen wo erneuert wird:
 | Startseite/Pfad (`Home.jsx`) | Phase 2 (Karte ersetzt sie) |
 | Lesen-Lektion (`Lesson.jsx`, Lese-Teil) | Phase 5.1 |
 
-- [ ] **R.1 Fragen-Screens.** Freitext wird, wo möglich, zu Kacheln/Wortbausteinen
-  (Duolingo tippt selten frei); Freitext bleibt für Namen und Zahlen. Figur reagiert mit Mimik.
+- [x] **R.1 Fragen-Screens.** Figur fragt in einer Sprechblase und reagiert mit Mimik,
+  Kacheln 2×2, Wortbank mit Lücken, Wiedersehen als Chat, Ergebnis-Leiste von unten.
+  Freitext bleibt (siehe Logbuch). Übrige Kapitel bekommen `ask`/`reply` in Phase 3.
 - [ ] **R.2 Feier-Screens.** Miro groß und animiert, Zahlen zählen hoch, ein Knopf, Ton.
 - [ ] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
 - [ ] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
@@ -282,6 +290,9 @@ sondern die, die im Gespräch vorkommen.
 - 2026-12-05 · Mundbilder: mindestens 120 ms stehen lassen, öffnen ab Lautstärke 0,3, schließen
   unter 0,2 (`MOUTH_HOLD_MS` in `Scene.jsx`). Schnellerer Wechsel wirkte hektisch. Gilt für
   alle künftigen Figuren.
+- 2026-12-05 · Fragen nach dem Hören: Freitext bleibt (Erinnern ist das Training), aber die
+  Figur stellt die Frage in eigenen Worten (`ask` in der Übung). Ohne `ask` fragt Miro.
+  Zahlen-Antworten öffnen die Zahlentastatur.
 
 ## Ideen-Parkplatz
 

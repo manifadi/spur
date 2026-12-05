@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { Button } from '../ds/Button.jsx';
 import { SpeakButton } from '../ds/IconButton.jsx';
 import { Badge, Card, TextField } from '../ds/core.jsx';
-import { FeedbackPanel, Mascot, Sheet, SpeechBubble } from '../ds/feedback.jsx';
+import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { LessonHeader } from '../ds/progress.jsx';
 import { IntervalStep } from './IntervalStep.jsx';
 import { gradeKeyPoints, gradeListen, gradeMatch, gradeSequence } from '../engine/answer.js';
@@ -16,7 +16,7 @@ import { speakSegments, stopSpeaking } from '../lib/tts.js';
 import { dialogSpeakers, deviceSegments, answerSegments, personByName, segmentWeights } from '../lib/voice.js';
 import { hasAudio, playItem, audioFiles } from '../lib/audio.js';
 import { Scene } from '../world/Scene.jsx';
-import { sceneOf, reunionOf } from '../engine/world.js';
+import { sceneOf, reunionOf, portraitOf } from '../engine/world.js';
 import { WORLD } from '../lib/voice.js';
 import { sounds } from '../lib/sound.js';
 import { daysAgoText, numWord } from '../lib/format.js';
@@ -686,160 +686,258 @@ function HelpListen({ card, used, onUse }) {
   );
 }
 
-/* ---- 1d Frage (Zuhören und Lesen, neu wie fällig) ------------------------- */
-function contextLine(entry, card, rec) {
-  const d = daysSinceFirst(rec);
-  const when = entry.mode === 'new' && !rec ? 'von eben' : d > 0 ? daysAgoText(d) : 'von heute';
-  if (card.track === 'read') return `Aus dem Text „${card.item.topic}“, ${d > 0 && !(entry.mode === 'new' && !rec) ? 'gelesen ' + daysAgoText(d) : 'gerade gelesen'}.`;
-  return `Aus dem Gespräch ${when}.`;
+const asset = (f) => `${import.meta.env.BASE_URL}assets/${f}`;
+const gradeOf = (r) => (r.override ? 'good' : r.grade);
+/** Mimik der fragenden Figur nach dem Prüfen: freut sich bei richtig, sonst neugierig. */
+const moodOf = (graded) => (!graded ? null : gradeOf(graded) === 'good' ? 'freut' : 'neugierig');
+
+/**
+ * Wer die Frage stellt (Vorlage: Duolingo „Translate this sentence“). Mit ex.ask fragt eine
+ * Figur in ihren eigenen Worten (mit Porträt als Ausschnitt, sonst als Initialen-Kreis), ohne
+ * fragt Miro mit dem normalen prompt.
+ */
+function Asker({ card, mood }) {
+  const ask = card.ex?.ask;
+  const c = ask && WORLD.byId.get(ask.by);
+  if (!c) {
+    const pose = mood === 'freut' ? 'cheering' : mood === 'neugierig' ? 'disappointed' : card.track === 'read' ? 'neutral' : 'listening';
+    return (
+      <div className="q-asker">
+        <span className="q-mascot"><Mascot pose={pose} size={80} /></span>
+        <div className="q-say"><h2>{card.question.prompt}</h2></div>
+      </div>
+    );
+  }
+  const person = personByName(c.name);
+  const hasFig = !!c.portrait?.length;
+  return (
+    <div className={`q-asker${hasFig ? ' has-fig' : ''}`}>
+      {hasFig ? (
+        <div className={`q-fig${mood ? ` mood-${mood}` : ''}`} aria-hidden="true">
+          <img src={asset(portraitOf(c, 'neutral'))} alt="" draggable={false} />
+          {['freut', 'neugierig'].filter((m) => c.portrait.includes(m)).map((m) => (
+            <img key={m} className={`q-face face-${m}`} src={asset(portraitOf(c, m))} alt="" draggable={false} />
+          ))}
+        </div>
+      ) : <span className="q-avatar"><PersonAvatar person={person} size={56} pulse={false} /></span>}
+      <div className="q-say">
+        <small style={{ color: person.tone?.shade || 'var(--text-muted)' }}>{c.name}</small>
+        <h2>{ask.text}</h2>
+      </div>
+    </div>
+  );
 }
 
-function RecallQuestion({ entry, card, rec, answer, setAnswer, onCheck, onSkip, help, showLock }) {
-  const read = card.track === 'read';
+/* ---- 1d Frage (Freitext): die Figur fragt, du antwortest frei ---------------- */
+function RecallQuestion({ entry, card, answer, setAnswer, onCheck, onSkip, help, graded }) {
+  const q = card.question;
+  // Reine Zahlen-Antworten: Zahlentastatur.
+  const numeric = q.answers.every((g) => g.some((a) => /^\d+([.,]\d+)?$/.test(a)));
+  const ref = useRef(null);
+  // Das Feld wächst mit dem Text; meist reicht eine Zeile.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [answer]);
+  const grade = graded && gradeOf(graded);
+  const state = !graded ? '' : grade === 'good' ? ' right' : grade === 'partial' ? ' partial' : ' wrong';
   return (
     <>
-      <div style={{ ...body, gap: 18 }}>
+      <div className="q-body" style={{ ...body, gap: 18 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        {/* Wie bei Duolingo: Die Figur stellt die Frage in einer Sprechblase. */}
-        <div className="kb-shrink stack" style={{ gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-            <Mascot pose={read ? 'neutral' : 'listening'} size={72} className="kb-mascot" />
-            <SpeechBubble tail="left" style={{ flex: 1, marginBottom: 6, padding: '12px 16px' }}>
-              <h2 style={{ font: 'var(--type-headline)', fontWeight: 800, textWrap: 'pretty' }}>{card.question.prompt}</h2>
-            </SpeechBubble>
-          </div>
-          <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>{contextLine(entry, card, rec)}</p>
-        </div>
+        <Asker card={card} mood={moodOf(graded)} />
         <DevHint ex={card.ex} kind="recall" />
-        {help || (showLock && <LockHint>{read ? 'Das Buch bleibt zu — antworte aus dem Kopf.' : 'Der Originaltext bleibt aus — das ist der Sinn der Sache.'}</LockHint>)}
-        <TextField value={answer} onChange={(e) => setAnswer(e.target.value)} rows={3} placeholder="Schreib auf, woran du dich erinnerst …" hint="Stichworte reichen." enterKeyHint="done"
-          // Enter prüft (kurze Antworten), Umschalt+Enter macht eine neue Zeile.
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (answer.trim()) onCheck(); } }} />
+        {!graded && help}
+        <label className={`q-field${state}`}>
+          <textarea ref={ref} rows={1} value={graded?.skipped ? '' : answer} disabled={!!graded} aria-label="Deine Antwort"
+            onChange={(e) => setAnswer(e.target.value)} inputMode={numeric ? 'numeric' : 'text'}
+            autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done"
+            placeholder={graded?.skipped ? 'Weiß ich nicht mehr.' : numeric ? 'Zahl' : 'Stichworte reichen'}
+            // Enter prüft, Umschalt+Enter macht eine neue Zeile.
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (answer.trim()) onCheck(); } }} />
+        </label>
+        {!graded && <button type="button" className="q-forgot" onClick={onSkip}>Weiß ich nicht mehr</button>}
       </div>
-      <div className="lesson-cta" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <Button full disabled={!answer.trim()} onClick={onCheck}>Prüfen</Button>
-        <Button variant="ghost" size="md" full onClick={onSkip}>Weiß ich nicht mehr</Button>
-      </div>
+      <div className="lesson-cta"><Button full disabled={!answer.trim() || !!graded} onClick={onCheck}>Prüfen</Button></div>
     </>
   );
 }
 
-/* ---- detail_match: Antwort-Chips -------------------------------------------- */
-/* ---- Wiedersehen: Du triffst die Person ein paar Tage später. Worauf sprichst du sie an? ---- */
-function FollowUpExercise({ entry, card, onCheck, help, sound }) {
+/* ---- Wiedersehen: Du triffst die Person ein paar Tage später und sprichst sie an (Chat) ---- */
+function FollowUpExercise({ entry, card, onCheck, help, sound, graded }) {
   const ex = card.ex;
   const options = seededShuffle(ex.options, card.id);
   const [sel, setSel] = useState(null);
+  const [asked, setAsked] = useState(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const person = personByName(ex.meet || dialogSpeakers(card.item)[0]?.name || '');
-  const t = person.tone || { solid: 'var(--track-listen)', soft: 'var(--track-listen-soft)', shade: 'var(--track-listen-shade)' };
+  const char = WORLD.byId.get(person.id);
+  const place = WORLD.homeOf.get(person.id) || sceneOf(WORLD, card.item)?.place;
+  // "Eine Woche später triffst du Emre. Was fragst du ihn?" → Zeit-Schild + Frage über den Antworten.
+  const m = ex.prompt.match(/^(.+?) triffst du [^.?!]+[.?!]\s*(.+)$/);
+  const when = m ? m[1] : 'Wiedersehen';
+  const askLine = m ? m[2] : ex.prompt;
+  const said = graded?.selected?.[0] ?? asked;
+  // Die Figur antwortet auf das, was du gesagt hast (auch wenn nachgehört wurde).
+  const right = graded && (graded.rawGrade ?? graded.grade) === 'good';
+  const mood = !graded ? null : right ? 'freut' : 'neugierig';
+  const t = person.tone || NEUTRAL_TONE;
+  const send = () => {
+    setAsked(sel);
+    timer.current = setTimeout(() => onCheck({ ...gradeMatch([sel], ex.correct), selected: [sel] }), 650);
+  };
+  const name = <b style={{ color: t.shade }}>{person.name}</b>;
   return (
     <>
-      <div style={{ ...body, gap: 18 }}>
+      <div className="q-body" style={{ ...body, gap: 14 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <span className="a-popin" style={{ display: 'inline-flex', animationDelay: '80ms' }}><PersonAvatar person={person} size={60} active pulse={false} /></span>
-          <div className="stack" style={{ gap: 2, minWidth: 0 }}>
-            <span style={{ font: 'var(--type-headline)', color: 'var(--text-ink)' }}>{person.name}</span>
-            {person.relation && <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-muted)' }}>{person.relation}</span>}
+        {place?.scene ? (
+          <div className="q-meet">
+            <Scene place={place} cast={[{ id: person.id, name: person.name, initials: person.initials, tone: person.tone }]}
+              activeName={null} clock={null} mood={mood} height={190} />
+            {!char?.portrait?.length && <span className="q-meet-avatar"><PersonAvatar person={person} size={72} pulse={false} /></span>}
+            <span className="q-when" style={{ color: t.shade }}>{when}</span>
           </div>
+        ) : (
+          <div className="q-meet-plain">
+            <PersonAvatar person={person} size={60} active pulse={false} />
+            <span className="q-when" style={{ color: t.shade }}>{when}</span>
+          </div>
+        )}
+        <div className="q-chat" aria-live="polite">
+          <div className="q-msg them">{name}{ex.reply?.hello || 'Hey, schön dich zu sehen!'}</div>
+          {said && <div className="q-msg me">{said}</div>}
+          {said && !graded && <div className="q-msg them typing" aria-label={`${person.name} antwortet`}><i /><i /><i /></div>}
+          {graded && ex.reply && <div className="q-msg them">{name}{right ? ex.reply.right : ex.reply.wrong}</div>}
         </div>
-        <div className="stack" style={{ gap: 6 }}>
-          <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>{ex.prompt}</h2>
-          <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>Nur eine Frage passt zu dem, was erzählt wurde.</p>
-        </div>
-        {help}
-        <DevHint ex={ex} kind="match" />
-        <div role="radiogroup" aria-label="Was du sagst" className="stack" style={{ gap: 10 }}>
-          {options.map((o, i) => {
-            const on = sel === o;
-            return (
-              <span key={o} className="a-rise" style={{ alignSelf: 'flex-end', maxWidth: '92%', display: 'flex', animationDelay: `${80 + i * 40}ms` }}>
-                <button type="button" role="radio" aria-checked={on} onClick={() => { setSel(o); if (sound) sounds.select(); }} className="tile"
-                  style={{ padding: '12px 16px', borderRadius: '18px 18px 6px 18px', font: 'var(--type-body)', fontSize: 'var(--text-body-l)', fontWeight: 700, lineHeight: 1.35,
-                    ...(on ? { '--tile-bg': t.soft, '--tile-line': t.solid, '--tile-fg': 'var(--text-ink)' } : null) }}>
+        {!said && (
+          <>
+            {help}
+            <DevHint ex={ex} kind="match" />
+            <div role="radiogroup" aria-label="Was du sagst" className="q-answers">
+              <p className="q-hint">{askLine}</p>
+              {options.map((o) => (
+                <button key={o} type="button" role="radio" aria-checked={sel === o} className="tile q-ans"
+                  style={sel === o ? { '--tile-bg': 'var(--select-bg)', '--tile-line': 'var(--select-line)', '--tile-fg': 'var(--select-fg)' } : undefined}
+                  onClick={() => { setSel(o); if (sound) sounds.select(); }}>
                   {o}
                 </button>
-              </span>
-            );
-          })}
-        </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
-      <div className="lesson-cta"><Button full disabled={!sel} onClick={() => onCheck({ ...gradeMatch([sel], ex.correct), selected: [sel] })}>Ansprechen</Button></div>
+      <div className="lesson-cta"><Button full disabled={!sel || !!asked} onClick={send}>Fragen</Button></div>
     </>
   );
 }
 
-function MatchExercise({ entry, card, rec, onCheck, help, sound }) {
+/* ---- detail_match: große Kacheln, die Figur fragt ----------------------------- */
+function MatchExercise({ entry, card, onCheck, help, sound, graded }) {
   const ex = card.ex;
   const multi = ex.correct.length > 1;
   const options = seededShuffle(ex.options, card.id);
   const [sel, setSel] = useState([]);
   const toggle = (o) => { setSel((cur) => (cur.includes(o) ? cur.filter((x) => x !== o) : multi ? [...cur, o] : [o])); if (sound) sounds.select(); };
+  const picked = graded ? graded.selected : sel;
+  // 2×2 bei kurzen Antworten, sonst untereinander.
+  const grid = options.length % 2 === 0 && options.every((o) => o.length <= 18);
   return (
     <>
-      <div style={{ ...body, gap: 18 }}>
+      <div className="q-body" style={{ ...body, gap: 18 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        <div className="stack" style={{ gap: 6 }}>
-          <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>{ex.prompt}</h2>
-          <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>{contextLine(entry, card, rec)} {multi ? 'Mehrere Antworten sind richtig.' : 'Eine Antwort ist richtig.'}</p>
-        </div>
-        {help}
+        <Asker card={card} mood={moodOf(graded)} />
+        {multi && <span className="quiz-need">Wähle {numWord(ex.correct.length)}</span>}
+        {!graded && help}
         <DevHint ex={ex} kind="match" />
-        <div role="group" aria-label="Antworten" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <div role="group" aria-label="Antworten" className={`q-grid${grid ? '' : ' one'}`}>
           {options.map((o) => {
-            const on = sel.includes(o);
+            const on = picked.includes(o);
+            const mark = !graded ? '' : ex.correct.includes(o) ? ' right' : on ? ' wrong' : ' dim';
             return (
-              <button key={o} type="button" aria-pressed={on} onClick={() => toggle(o)} className="tile"
-                style={{ padding: '12px 16px', minHeight: 50, font: 'var(--type-body)', fontSize: 'var(--text-body-l)', fontWeight: 700 }}>
+              <button key={o} type="button" aria-pressed={graded ? undefined : on} disabled={!!graded} onClick={() => toggle(o)} className={`tile q-tile${mark}`}>
                 {o}
               </button>
             );
           })}
         </div>
       </div>
-      <div className="lesson-cta"><Button full disabled={!sel.length} onClick={() => onCheck({ ...gradeMatch(sel, ex.correct), selected: sel })}>Prüfen</Button></div>
+      <div className="lesson-cta"><Button full disabled={!sel.length || !!graded} onClick={() => onCheck({ ...gradeMatch(sel, ex.correct), selected: sel })}>Prüfen</Button></div>
     </>
   );
 }
 
-/* ---- sequence_events: Ereignisse in Reihenfolge antippen --------------------- */
-function SequenceExercise({ entry, card, rec, onCheck, help, sound }) {
+/* ---- sequence_events: Wortbank mit Lücken, Karten gleiten an ihren Platz ------ */
+function SequenceExercise({ entry, card, onCheck, help, sound, graded }) {
   const ex = card.ex;
   let shuffled = seededShuffle(ex.events, card.id);
   if (shuffled.every((e, i) => e === ex.events[i])) shuffled = [...shuffled.slice(1), shuffled[0]];
   const [order, setOrder] = useState([]);
-  const tap = (e) => { setOrder((cur) => (cur.includes(e) ? cur.filter((x) => x !== e) : [...cur, e])); if (sound) sounds.select(); };
-  const done = order.length === ex.events.length;
+  const placed = graded ? graded.order : order;
+  const box = useRef(null);
+  const before = useRef(null);
+  // FLIP: Lage aller Karten vor dem Umbau merken, danach von dort an den neuen Platz gleiten.
+  const rects = () => new Map([...box.current.querySelectorAll('.q-chip[data-k]:not(.ghost)')].map((c) => [c.dataset.k, c.getBoundingClientRect()]));
+  const change = (fn) => { before.current = rects(); setOrder(fn); if (sound) sounds.select(); };
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = null;
+    if (!was || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (const c of box.current.querySelectorAll('.q-chip[data-k]:not(.ghost)')) {
+      const a = was.get(c.dataset.k);
+      if (!a) continue;
+      const b = c.getBoundingClientRect();
+      const dx = a.left - b.left;
+      const dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      c.classList.add('flying');
+      c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' })
+        .onfinish = () => c.classList.remove('flying');
+    }
+  }, [order]);
   return (
     <>
-      <div style={{ ...body, gap: 18 }}>
+      <div ref={box} className="q-body" style={{ ...body, gap: 14 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        <div className="stack" style={{ gap: 6 }}>
+        <div className="stack" style={{ gap: 4 }}>
           <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>{ex.prompt}</h2>
-          <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>Tipp die Ereignisse der Reihe nach an. Nochmal tippen nimmt eins zurück.</p>
+          <p className="q-hint">Tipp die Ereignisse der Reihe nach an.</p>
         </div>
-        {help}
+        {!graded && help}
         <DevHint ex={ex} kind="sequence" />
-        <div className="stack" style={{ gap: 10 }}>
-          {shuffled.map((e) => {
-            const n = order.indexOf(e);
-            const on = n >= 0;
+        <div className="q-slots" aria-label="Deine Reihenfolge">
+          {ex.events.map((_, i) => {
+            const e = placed[i];
+            const mark = e == null ? '' : !graded ? ' filled' : ex.events[i] === e ? ' right' : ' wrong';
             return (
-              <button key={e} type="button" onClick={() => tap(e)} aria-label={on ? `${e}, Position ${n + 1}` : e} aria-pressed={on} className="tile"
-                style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 14px', minHeight: 56 }}>
-                <span style={{ width: 30, height: 30, borderRadius: '50%', flex: '0 0 auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  font: 'var(--type-label)', fontWeight: 900, background: on ? 'var(--select-fg)' : 'var(--surface-locked)', color: on ? '#fff' : 'var(--text-subtle)',
-                  transition: 'background-color var(--dur-fast) var(--ease-out)' }}>
-                  {on ? n + 1 : ''}
-                </span>
-                <span style={{ font: 'var(--type-body)', fontSize: 'var(--text-body-l)', fontWeight: 700 }}>{e}</span>
+              <div key={i} className={`q-slot${mark}`}>
+                <span className="n">{i + 1}</span>
+                {e != null && (
+                  <button type="button" className="tile q-chip" data-k={e} disabled={!!graded} aria-label={`${i + 1}. ${e}. Antippen legt zurück.`}
+                    onClick={() => change((cur) => cur.filter((x) => x !== e))}>
+                    {e}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className={`q-bank${graded ? ' gone' : ''}`} aria-hidden={graded ? true : undefined}>
+          {shuffled.map((e) => {
+            const used = placed.includes(e);
+            return (
+              <button key={e} type="button" className={`tile q-chip${used ? ' ghost' : ''}`} data-k={e} disabled={used || !!graded}
+                tabIndex={used ? -1 : undefined} onClick={() => change((cur) => [...cur, e])}>
+                {e}
               </button>
             );
           })}
         </div>
-        {order.length > 0 && <button type="button" className="a-fade" onClick={() => setOrder([])} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', font: 'var(--type-label)', color: 'var(--text-link)', padding: '4px 0' }}>Neu anfangen</button>}
       </div>
-      <div className="lesson-cta"><Button full disabled={!done} onClick={() => onCheck({ ...gradeSequence(order, ex.events), order })}>Prüfen</Button></div>
+      <div className="lesson-cta"><Button full disabled={order.length !== ex.events.length || !!graded} onClick={() => onCheck({ ...gradeSequence(order, ex.events), order })}>Prüfen</Button></div>
     </>
   );
 }
@@ -897,13 +995,13 @@ function ReadRecall({ entry, card, rec, answer, setAnswer, onCompare }) {
 }
 
 /* ---- 2d Kernpunkte abhaken -------------------------------------------------- */
-function KeyPoints({ entry, card, answer, checks, setChecks, onDone }) {
+function KeyPoints({ entry, card, answer, checks, setChecks, onDone, graded }) {
   const pts = card.item.keyPoints;
   const hits = checks.filter(Boolean).length;
   const enough = gradeKeyPoints(hits, pts.length).grade === 'good';
   return (
     <>
-      <div style={body}>
+      <div className="q-body" style={body}>
         {entry.feld && <FeldCounter feld={entry.feld} style={{ alignSelf: 'flex-end' }} />}
         <div className="stack" style={{ gap: 4 }}>
           <h2 style={{ font: 'var(--type-title)' }}>Was hast du getroffen?</h2>
@@ -916,7 +1014,7 @@ function KeyPoints({ entry, card, answer, checks, setChecks, onDone }) {
         <span className="overline" style={{ color: 'var(--track-read-shade)' }}>Kernpunkte</span>
         <div className="stack" style={{ gap: 10 }}>
           {pts.map((kp, i) => (
-            <button key={kp} type="button" role="checkbox" aria-checked={!!checks[i]} onClick={() => setChecks((c) => { const n = [...c]; n[i] = !n[i]; return n; })} className="tile"
+            <button key={kp} type="button" role="checkbox" aria-checked={!!checks[i]} disabled={!!graded} onClick={() => setChecks((c) => { const n = [...c]; n[i] = !n[i]; return n; })} className="tile"
               style={{ display: 'flex', alignItems: 'flex-start', gap: 12, width: '100%', padding: '14px 16px',
                 ...(checks[i] ? { '--tile-bg': 'var(--state-correct-soft)', '--tile-line': 'var(--spur-green)', '--tile-fg': 'var(--text-ink)' } : null) }}>
               <span style={{ color: checks[i] ? 'var(--spur-green)' : 'var(--spur-locked)', display: 'inline-flex', transition: 'color var(--dur-fast) var(--ease-out)' }}>
@@ -937,128 +1035,112 @@ function KeyPoints({ entry, card, answer, checks, setChecks, onDone }) {
   );
 }
 
-/* ---- 1g / 1h Feedback --------------------------------------------------------- */
-// Abwechslung im Feedback-Titel (stabil je Karte, damit er beim erneuten Rendern nicht springt).
-const PRAISE = { correct: ['Gemerkt!', 'Genau!', 'Sitzt!', 'Stark!', 'Richtig!'], wrong: ['Beim nächsten Mal sitzt es.', 'Knapp daneben.', 'Das kommt wieder.'] };
+/* ---- 1g / 1h Ergebnis-Leiste ----------------------------------------------------
+   Fährt von unten über die beantwortete Frage (Vorlage: fragen-r1.html, Duolingo „Awesome!“):
+   gefüllter Kreis mit weißem Zeichen, was richtig war, das Zitat und wann die Karte wiederkommt. */
+// Abwechslung im Titel (stabil je Karte, damit er beim erneuten Rendern nicht springt).
+const PRAISE = ['Gemerkt!', 'Genau!', 'Sitzt!', 'Stark!', 'Richtig!'];
 const pickTitle = (list, seed) => { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; };
+const BADGE = { good: 'M5 12.5l4.5 4.5L19 7.5', partial: 'M6 12h12', poor: 'M7 7l10 10M17 7L7 17' };
 
-function Feedback({ entry, card, rec, answer, result, combo, infiniteSaved, onOverride, onNext }) {
-  const grade = result.override ? 'good' : result.grade;
+function FeedbackSheet({ entry, card, rec, result, combo, infiniteSaved, retryLater, onOverride, onNext }) {
+  const grade = gradeOf(result);
   const kind = card.kind;
+  const ex = card.ex;
   // Richtig, aber mit nachgehörter Stelle: gelb, zählt wie teilweise.
   const helpedRight = result.helped && result.rawGrade === 'good';
-  const state = grade === 'good' ? 'correct' : grade === 'partial' ? 'partial' : 'wrong';
-  const d = daysSinceFirst(rec);
-  const after = entry.mode === 'review' && d > 0 ? ` — nach ${d} ${d === 1 ? 'Tag' : 'Tagen'}.` : '.';
-  let detail;
-  let source = null;
-  let sourceLabel = 'Im Original';
-  let title = helpedRight ? 'Richtig, mit Hilfe.' : state === 'correct' ? pickTitle(PRAISE.correct, card.id) : state === 'wrong' ? pickTitle(PRAISE.wrong, card.id) : undefined;
-  const followUp = !!card.ex?.followUp;
-  if (followUp) {
-    const who = card.ex.meet || 'Die Person';
-    if (helpedRight) detail = 'Du hast die Stelle nachgehört. Das zählt als teilweise gemerkt.';
-    else if (grade === 'good') { title = 'Gutes Gespräch!'; detail = `${who} freut sich, dass du daran gedacht hast${after}`; }
-    else { title = 'Das wurde so nicht erzählt.'; detail = `Besser: „${card.ex.correct[0]}“`; }
-    source = card.ex.quote;
-    sourceLabel = 'Erzählt wurde';
+  let title = grade === 'good' ? pickTitle(PRAISE, card.id) : grade === 'partial' ? 'Fast!' : result.skipped ? 'Kein Problem.' : 'Nicht ganz.';
+  let label = null;
+  let text = null;
+  let quote = null;
+  let note = null;
+  let ordered = false;
+  if (helpedRight) {
+    title = 'Richtig, mit Hilfe.';
+    text = 'Du hast die Stelle nachgehört. Das zählt als teilweise gemerkt.';
+  } else if (ex?.followUp) {
+    const who = ex.meet || 'Die Person';
+    if (grade === 'good') { title = 'Gut zugehört!'; note = `${who} freut sich, dass du nachfragst.`; } else { label = 'Besser gefragt:'; text = ex.correct[0]; quote = ex.quote; }
   } else if (kind === 'retell') {
     const missing = card.item.keyPoints.filter((_, i) => !result.checks[i]);
-    detail = grade === 'good'
-      ? `${result.hits} von ${result.total} Kernpunkten${after}`
-      : grade === 'partial' ? `${result.hits} von ${result.total} Kernpunkten. Die fehlenden kommen wieder.` : `${result.hits} von ${result.total} Kernpunkten.`;
-    if (grade !== 'good' && missing.length) { source = missing; sourceLabel = 'Fehlte noch'; }
-  } else if (helpedRight) {
-    detail = 'Du hast die Stelle nachgehört. Das zählt als teilweise gemerkt — nächstes Mal klappt es aus dem Kopf.';
+    text = `${result.hits} von ${result.total} Kernpunkten.`;
+    if (grade !== 'good' && missing.length) { label = 'Fehlte noch:'; text = missing; }
+  } else if (kind === 'sequence') {
+    if (grade !== 'good') { label = 'So war es:'; text = ex.events; ordered = true; }
   } else if (kind === 'match') {
-    const ex = card.ex;
-    detail = grade === 'good' ? `Genau das war es${after}` : `Richtig wäre: ${ex.correct.join(' · ')}`;
-    if (grade !== 'good' && ex.quote) source = ex.quote;
-  } else if (kind === 'sequence') {
-    detail = grade === 'good' ? `Richtige Reihenfolge${after}` : `${result.hits} von ${result.total} an der richtigen Stelle.`;
-    if (grade !== 'good') { source = card.ex.events.map((e, i) => `${i + 1}. ${e}`); sourceLabel = 'So war es'; }
+    if (grade !== 'good') { label = 'Richtig war:'; text = ex.correct.join(' · '); }
+    quote = ex.quote;
   } else {
-    const q = card.question;
-    detail = grade === 'good' ? `Genau das war es${after}` : grade === 'partial' ? `Ein Teil saß. Gesucht war: ${q.solution}` : `Gesucht war: ${q.solution}`;
-    if (grade !== 'good' && q.quote) source = q.quote;
+    if (grade !== 'good') { label = grade === 'partial' ? 'Ganz richtig wäre:' : 'Richtig war:'; text = card.question.solution; }
+    quote = card.question.quote;
   }
-  const read = kind === 'retell';
-  const heading = kind === 'retell' ? card.item.topic : card.question.prompt;
   // Wann die Karte wiederkommt (nur bei Karten, deren Intervall sich ändert).
-  let nextTime = null;
-  if (entry.mode === 'new' || entry.mode === 'review') {
+  let next = null;
+  if (retryLater) next = 'Die Frage kommt am Ende noch einmal.';
+  else if (entry.mode === 'new' || entry.mode === 'review') {
     const days = INTERVALS[applyGrade(rec, grade, new Date()).stage];
-    nextTime = days === 1 ? 'morgen' : `in ${days} Tagen`;
+    next = `Nächstes Mal: ${days === 1 ? 'morgen' : `in ${days} Tagen`}`;
   }
-  const mark = (ok) => (ok && helpedRight
-    ? { border: '2px solid var(--spur-amber)', background: 'var(--accent-xp-soft)' }
-    : { border: `2px solid ${ok ? 'var(--spur-green)' : 'var(--spur-coral)'}`, background: ok ? 'var(--state-correct-soft)' : 'var(--state-wrong-soft)' });
-  let yourAnswer;
-  if (kind === 'match') {
-    yourAnswer = (
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} aria-label="Deine Auswahl">
-        {result.selected.map((o) => (
-          <span key={o} style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', font: 'var(--type-body)', fontWeight: 600, color: 'var(--text-ink)', ...mark(card.ex.correct.includes(o)) }}>{o}</span>
-        ))}
-      </div>
-    );
-  } else if (kind === 'sequence') {
-    yourAnswer = (
-      <div className="stack" style={{ gap: 8 }} aria-label="Deine Reihenfolge">
-        {result.order.map((e, i) => (
-          <span key={e} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderRadius: 'var(--radius-md)', font: 'var(--type-body)', color: 'var(--text-ink)', ...mark(card.ex.events[i] === e) }}>
-            <b>{i + 1}.</b>{e}
-          </span>
-        ))}
-      </div>
-    );
-  } else {
-    yourAnswer = <TextField value={answer} state={state} rows={read ? 4 : 2} disabled label={read ? 'Deine Wiedergabe' : undefined} placeholder={answer ? undefined : 'Weiß ich nicht mehr.'} />;
-  }
-  const pose = grade === 'good' ? 'cheering' : grade === 'partial' ? 'neutral' : 'disappointed';
+  // Die Leiste deckt den unteren Teil ab: so viel Platz bekommt die Frage darüber zum Scrollen.
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const host = el?.parentElement;
+    if (!host) return undefined;
+    const fit = () => {
+      const cta = host.querySelector('.lesson-cta')?.offsetHeight || 0;
+      host.style.setProperty('--sheet-pad', `${Math.max(0, el.offsetHeight - cta)}px`);
+    };
+    fit();
+    // Liegt die eigene Antwort (Feld, Kacheln, Reihenfolge, Chat) unter der Leiste, rollt die
+    // Frage weich so weit hoch, dass sie darüber steht. Oben aus dem Bild rollt sie dabei nicht.
+    const scroller = host.querySelector('.q-body');
+    const target = host.querySelector('.q-field, .q-grid, .q-slots, .q-chat');
+    if (scroller && target) {
+      const sheetTop = host.getBoundingClientRect().bottom - el.offsetHeight;
+      const r = target.getBoundingClientRect();
+      const by = Math.min(r.bottom + 12 - sheetTop, r.top - scroller.getBoundingClientRect().top - 8);
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (by > 0) scroller.scrollBy({ top: by, behavior: still ? 'auto' : 'smooth' });
+    }
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => { ro.disconnect(); host.style.removeProperty('--sheet-pad'); };
+  }, []);
+  const variant = grade === 'good' ? 'correct' : grade === 'partial' ? 'amber' : 'wrong';
   return (
-    <>
-      <div style={body}>
-        <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>{heading}</h2>
-        {yourAnswer}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-          <Badge tone="amber" variant="solid" icon="feather" style={{ alignSelf: 'flex-start', animation: 'spur-popin 420ms var(--ease-bounce) 200ms both' }}>+{XP[grade]} Federn</Badge>
-          {nextTime && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: 'var(--type-label)', fontWeight: 600, color: 'var(--text-muted)', animation: 'spur-rise 320ms var(--ease-out) 320ms both' }}>
-              <Icon name="calendar" size={15} />Nächstes Mal: {nextTime}
-            </span>
-          )}
-          {combo >= 3 && grade === 'good' && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px 8px 10px', borderRadius: 999, background: 'var(--accent-xp-soft)', color: 'var(--badge-amber-fg, var(--spur-amber-shade))', font: 'var(--type-label)', fontWeight: 700, animation: 'spur-popin 460ms var(--ease-bounce) 400ms both' }}>
-                <Icon name="flame" size={18} fill="currentColor" />{combo} richtig in Folge
-              </span>
-              <span style={{ display: 'flex', gap: 4, animation: 'spur-rise 320ms var(--ease-out) 600ms both' }}>
-                {[0, 1, 2].map((i) => <span key={i} style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--spur-amber)', animation: i === 2 ? 'spur-popin 420ms var(--ease-bounce) 700ms both' : undefined }} />)}
-              </span>
-            </span>
-          )}
-        </div>
-        {infiniteSaved && (
-          <span style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px 8px 10px', borderRadius: 999, background: 'var(--accent-xp-soft)', color: 'var(--badge-amber-fg, var(--spur-amber-shade))', font: 'var(--type-label)', fontWeight: 700, animation: 'spur-popin 420ms var(--ease-bounce) 500ms both' }}>
-            <Icon name="shield" size={18} />Kein Herz verloren — heute unendlich
+    <div ref={ref} className={`q-sheet ${grade}`} role="status" aria-live="polite">
+      <h3>
+        <span className="q-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d={BADGE[grade]} /></svg>
+        </span>
+        <span>{title}</span>
+      </h3>
+      {label && <div className="lbl">{label}</div>}
+      {Array.isArray(text)
+        ? (ordered ? <ol className="txt">{text.map((x) => <li key={x}>{x}</li>)}</ol> : <ul className="txt">{text.map((x) => <li key={x}>{x}</li>)}</ul>)
+        : text && <div className="txt">{text}</div>}
+      {quote && <div className="quote">{quote}</div>}
+      <div className="extras">
+        <Badge tone="amber" variant="solid" icon="feather" style={{ animation: 'spur-popin 420ms var(--ease-bounce) 200ms both' }}>+{XP[grade]} Federn</Badge>
+        {(note || next) && <span className="next"><Icon name={note ? 'heart' : 'calendar'} size={15} />{note || next}</span>}
+        {combo >= 3 && grade === 'good' && (
+          <span className="next" style={{ color: 'var(--badge-amber-fg, var(--spur-amber-shade))', animation: 'spur-popin 460ms var(--ease-bounce) 400ms both' }}>
+            <Icon name="flame" size={16} fill="currentColor" />{combo} richtig in Folge
           </span>
         )}
-        {kind === 'recall' && result.grade !== 'good' && !result.helped && !result.skipped && (
-          <button type="button" onClick={onOverride}
-            style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer', font: 'var(--type-label)', color: 'var(--text-link)', textDecoration: result.override ? 'none' : 'underline', textUnderlineOffset: 3 }}>
-            {result.override ? 'Zählt als gemerkt.' : 'Meine Antwort meinte dasselbe — als gemerkt zählen'}
-          </button>
+        {infiniteSaved && (
+          <span className="next" style={{ color: 'var(--badge-amber-fg, var(--spur-amber-shade))' }}><Icon name="shield" size={16} />Kein Herz verloren, heute unendlich</span>
         )}
       </div>
-      <div style={{ flex: '0 0 auto', position: 'relative', animation: 'spur-sheet-in 300ms var(--ease-drawer) both' }}>
-        <div className="fb-mascot" style={{ display: 'flex', justifyContent: 'center', marginBottom: -14, position: 'relative', zIndex: 2 }}>
-          <span key={pose} style={{ display: 'inline-flex', animation: 'spur-popin 460ms var(--ease-bounce) both' }}><Mascot pose={pose} size={96} /></span>
-        </div>
-        <FeedbackPanel state={state} title={title} detail={detail} source={source} sourceLabel={sourceLabel} onAction={onNext} />
-      </div>
-    </>
+      {note && next && <span className="next" style={{ marginTop: 4 }}><Icon name="calendar" size={15} />{next}</span>}
+      {kind === 'recall' && result.grade !== 'good' && !result.helped && !result.skipped && (
+        <button type="button" className="override" onClick={onOverride}>
+          {result.override ? 'Zählt als gemerkt.' : 'Meine Antwort meinte dasselbe, als gemerkt zählen'}
+        </button>
+      )}
+      <Button variant={variant} full onClick={onNext} autoFocus>Weiter</Button>
+    </div>
   );
 }
 
@@ -1090,8 +1172,6 @@ export function Lesson({ session, onFinish, onExit }) {
   // danach steht "Nächstes Mal: in X Tagen" direkt im Feedback.
   const intervalShown = useRef(false);
   const startedAt = useRef(Date.now());
-  // Der Hinweis "Der Originaltext bleibt aus" nur bei der ersten Freitext-Frage der Runde.
-  const firstRecall = entries.findIndex((e) => index.cards.get(e.cardId).kind === 'recall');
   const partBefore = useRef(null);
   if (partBefore.current == null) {
     const part = session.part ? lessonParts(index, session.lessonId)[session.part - 1] : null;
@@ -1257,32 +1337,30 @@ export function Lesson({ session, onFinish, onExit }) {
     ? <HelpListen key={`help-${pos}`} card={card} used={helped} onUse={() => setHelped(true)} />
     : null;
 
+  // Nach dem Prüfen bleibt die Frage stehen (gesperrt, mit Markierung), die Ergebnis-Leiste fährt darüber.
+  const graded = phase === 'feedback' ? result : null;
+  const qPhase = graded ? (card.kind === 'retell' ? 'keypoints' : exercisePhase(card)) : phase;
+  const retryLater = !!graded && gradeOf(graded) === 'poor' && !!entry.feld && entry.mode === 'new';
   let view;
-  if (phase === 'intro') {
+  if (qPhase === 'intro') {
     view = <StoryIntro entries={entries} pos={pos} card={card} rec={rec} cards={index.cards} onNext={() => setPhase(exercisePhase(card))} />;
-  } else if (phase === 'listen-audio') {
+  } else if (qPhase === 'listen-audio') {
     view = <ListenOnly entry={entry} card={card} sourceOnly={sourceOnly} onNext={afterSource} />;
-  } else if (phase === 'question') {
-    view = <RecallQuestion entry={entry} card={card} rec={rec} answer={answer} setAnswer={setAnswer} onCheck={check} onSkip={skip} help={help} showLock={pos === firstRecall} />;
-  } else if (phase === 'match' && card.ex.followUp) {
-    view = <FollowUpExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} />;
-  } else if (phase === 'match') {
-    view = <MatchExercise key={entry.cardId + pos} entry={entry} card={card} rec={rec} onCheck={showFeedback} help={help} sound={s.sounds} />;
-  } else if (phase === 'sequence') {
-    view = <SequenceExercise key={entry.cardId + pos} entry={entry} card={card} rec={rec} onCheck={showFeedback} help={help} sound={s.sounds} />;
-  } else if (phase === 'read-text') {
+  } else if (qPhase === 'question') {
+    view = <RecallQuestion entry={entry} card={card} answer={answer} setAnswer={setAnswer} onCheck={check} onSkip={skip} help={help} graded={graded} />;
+  } else if (qPhase === 'match' && card.ex.followUp) {
+    view = <FollowUpExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
+  } else if (qPhase === 'match') {
+    view = <MatchExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
+  } else if (qPhase === 'sequence') {
+    view = <SequenceExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
+  } else if (qPhase === 'read-text') {
     view = <ReadText entry={entry} card={card} tts={s.tts} sourceOnly={sourceOnly} onClose={afterSource} />;
-  } else if (phase === 'read-recall') {
+  } else if (qPhase === 'read-recall') {
     view = <ReadRecall entry={entry} card={card} rec={rec} answer={answer} setAnswer={setAnswer} onCompare={() => { setChecks(card.item.keyPoints.map(() => false)); setPhase('keypoints'); }} />;
-  } else if (phase === 'keypoints') {
-    view = <KeyPoints entry={entry} card={card} answer={answer} checks={checks} setChecks={setChecks} onDone={keyPointsDone} />;
-  } else if (phase === 'feedback') {
-    view = (
-      <Feedback entry={entry} card={card} rec={rec} answer={answer} result={result} combo={result.override || result.grade === 'good' ? combo + 1 : 0}
-        infiniteSaved={infinite && entry.mode === 'new' && result.grade === 'poor' && !result.override}
-        onOverride={() => setResult((r) => ({ ...r, override: !r.override }))} onNext={next} />
-    );
-  } else if (phase === 'interval') {
+  } else if (qPhase === 'keypoints') {
+    view = <KeyPoints entry={entry} card={card} answer={answer} checks={checks} setChecks={setChecks} onDone={keyPointsDone} graded={graded} />;
+  } else if (qPhase === 'interval') {
     view = <IntervalStep card={card} from={interval.from} to={interval.to} onNext={() => advance(interval.after)} />;
   }
 
@@ -1295,8 +1373,14 @@ export function Lesson({ session, onFinish, onExit }) {
         </div>
       </div>
       {/* Jeder Schritt (Hören, Frage, Feedback …) blendet sanft ein. */}
-      <div key={`${pos}-${phase}`} className="phase-in" style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* Beim Prüfen bleibt der Schlüssel gleich: Die Frage blendet nicht neu ein, nur die Leiste fährt hoch. */}
+      <div key={`${pos}-${qPhase}`} className={`phase-in${graded ? ' q-graded' : ''}`} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {view}
+        {graded && (
+          <FeedbackSheet entry={entry} card={card} rec={rec} result={graded} combo={gradeOf(graded) === 'good' ? combo + 1 : 0}
+            infiniteSaved={infinite && entry.mode === 'new' && graded.grade === 'poor' && !graded.override} retryLater={retryLater}
+            onOverride={() => setResult((r) => ({ ...r, override: !r.override }))} onNext={next} />
+        )}
       </div>
       <Sheet open={abort} title="Session abbrechen?" onClose={() => setAbort(false)}>
         <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', marginTop: -4 }}>

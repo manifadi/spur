@@ -27,6 +27,8 @@ export const TEST_CHAPTERS = [
       // Gespräch mit 2 Stimmen (Reihenfolge-Frage), Freitext mit Teilpunkten ("Wann fliegen?"),
       // Auswahl mit mehreren richtigen, Monolog mit 2 Zwischenfragen.
       { id: 'test-gespraeche', title: 'Alles einmal', items: pick('q1-flohmarkt-d', 'z3-urlaub-d', 'z6-auto-d', 'z1-umzug-d2') },
+      // Figuren stellen die Fragen selbst (ask), Emre mit Porträt, Sophie mit Initialen; Kacheln 2×2.
+      { id: 'test-flohmarkt', title: 'Figuren fragen', items: pick('q1-flohmarkt-d2', 'q1-flohmarkt-d3') },
       { id: 'test-streit', title: 'Streitgespräch', items: pick('z6-buero-d', 'z6-buero-d2', 'z6-buero-d3') },
       { id: 'test-checkpoint', type: 'checkpoint', title: 'Checkpoint' },
     ],
@@ -63,7 +65,7 @@ function learned(s, lessonIds, due, { except = [] } = {}) {
   return { ...s, cards, progress: { ...s.progress, lessonsDone } };
 }
 
-const ALL_LEVELS = ['test-gespraeche', 'test-streit', 'test-texte'];
+const ALL_LEVELS = ['test-gespraeche', 'test-flohmarkt', 'test-streit', 'test-texte'];
 
 const SCENARIOS = [
   { id: 'neu', title: 'Neu anfangen', desc: 'Nichts gelernt. Hören mit Zwischenfragen, alle Fragetypen, richtig/teilweise/falsch, zweiter Versuch, Herz verlieren, Teil-Ring.',
@@ -73,7 +75,7 @@ const SCENARIOS = [
   { id: 'erledigt', title: 'Alles erledigt, nichts fällig', desc: 'Antippen eines Levels zeigt die Auswahl: Teil wählen → Hören + Fragen / Nur Fragen / Nur hören.',
     make: () => learned(fresh(), ALL_LEVELS, 5) },
   { id: 'kapitel', title: 'Kurz vor Kapitelende', desc: 'Nur der letzte Teil vom Streitgespräch fehlt: Teil geschafft → Level fertig → Checkpoint frei.',
-    make: () => learned(learned(fresh(), ['test-gespraeche', 'test-texte'], 5), ['test-streit'], 5, { except: INDEX.lessons.get('test-streit').cardIds.filter((id) => id.startsWith('z6-buero-d3')) }) },
+    make: () => learned(learned(fresh(), ['test-gespraeche', 'test-flohmarkt', 'test-texte'], 5), ['test-streit'], 5, { except: INDEX.lessons.get('test-streit').cardIds.filter((id) => id.startsWith('z6-buero-d3')) }) },
   { id: 'popup', title: 'Pop-up-Test', desc: 'Kapitel erledigt, Pop-up „Kurz gefragt“ ist fällig und erscheint beim Öffnen des Pfads.',
     make: () => {
       const s = learned(fresh(), ALL_LEVELS, 5);

@@ -73,6 +73,10 @@
        "id": "q1",
        "type": "recall_text",
        "prompt": "Aus welchem Jahr ist der Plattenspieler?",
+       "ask": {
+        "by": "emre",
+        "text": "Und, weißt du noch? Aus welchem Jahr ist mein Plattenspieler?"
+       },
        "answers": [
         [
          "1974"
@@ -85,6 +89,10 @@
        "id": "q2",
        "type": "recall_text",
        "prompt": "Wie viel hat Emre am Ende bezahlt?",
+       "ask": {
+        "by": "emre",
+        "text": "Weißt du noch, wie viel ich am Ende bezahlt habe?"
+       },
        "answers": [
         [
          "25",
@@ -98,6 +106,10 @@
        "id": "q3",
        "type": "recall_text",
        "prompt": "Was fehlt am Plattenspieler?",
+       "ask": {
+        "by": "emre",
+        "text": "Eine Sache fehlt noch an meinem Plattenspieler. Was war das?"
+       },
        "answers": [
         [
          "Nadel"
@@ -131,7 +143,11 @@
        "correct": [
         "Ist die neue Nadel für deinen Plattenspieler schon da?"
        ],
-       "quote": "„Die Nadel fehlt, die bestelle ich nach.“"
+       "quote": "„Die Nadel fehlt, die bestelle ich nach.“",
+       "reply": {
+        "right": "Ja, gestern gekommen! Klingt wie neu. Dass du dir das gemerkt hast!",
+        "wrong": "Hm? Da bringst du was durcheinander."
+       }
       }
      ],
      "worldRefs": {
@@ -195,6 +211,10 @@
        "id": "q4",
        "type": "recall_text",
        "prompt": "Woher stammt die Stempeluhr?",
+       "ask": {
+        "by": "sophie",
+        "text": "Weißt du noch, woher meine Stempeluhr stammt?"
+       },
        "answers": [
         [
          "Wuppertal"
@@ -207,6 +227,10 @@
        "id": "m1",
        "type": "detail_match",
        "prompt": "Was hat die Fabrik hergestellt?",
+       "ask": {
+        "by": "emre",
+        "text": "Der Verkäufer hat mir was über die Fabrik erzählt. Was hat sie hergestellt?"
+       },
        "options": [
         "Uhren",
         "Regenschirme",
@@ -222,6 +246,10 @@
        "id": "q5",
        "type": "recall_text",
        "prompt": "Wofür will Sophie die Stempeluhr benutzen?",
+       "ask": {
+        "by": "sophie",
+        "text": "Und wofür will ich die Stempeluhr benutzen?"
+       },
        "answers": [
         [
          "Wecker"
@@ -245,7 +273,11 @@
        "correct": [
         "Funktioniert die Glocke an deiner Stempeluhr schon wieder?"
        ],
-       "quote": "„Wenn die Glocke wieder geht, kannst du sie ja morgens als Wecker benutzen.“"
+       "quote": "„Wenn die Glocke wieder geht, kannst du sie ja morgens als Wecker benutzen.“",
+       "reply": {
+        "right": "Ja! Ein Uhrmacher hat sie repariert. Jetzt klingelt sie jeden Morgen.",
+        "wrong": "Hm? Da bringst du was durcheinander."
+       }
       }
      ],
      "worldRefs": {
@@ -306,6 +338,10 @@
        "id": "q1",
        "type": "recall_text",
        "prompt": "Wer hat die Glocke repariert?",
+       "ask": {
+        "by": "sophie",
+        "text": "Wer hat die Glocke meiner Stempeluhr repariert?"
+       },
        "answers": [
         [
          "Uhrmacher"
@@ -318,6 +354,10 @@
        "id": "q2",
        "type": "recall_text",
        "prompt": "Was hat die Reparatur gekostet?",
+       "ask": {
+        "by": "sophie",
+        "text": "Was hat mich die Reparatur gekostet?"
+       },
        "answers": [
         [
          "15",
@@ -332,6 +372,10 @@
        "id": "m1",
        "type": "detail_match",
        "prompt": "Woraus waren die Griffe der Schirme?",
+       "ask": {
+        "by": "sophie",
+        "text": "Die Fabrik hat Schirme gemacht. Woraus waren die Griffe?"
+       },
        "options": [
         "Kirschholz",
         "Eiche",
@@ -347,6 +391,10 @@
        "id": "q3",
        "type": "recall_text",
        "prompt": "Welches Lied kann Emre jetzt auswendig?",
+       "ask": {
+        "by": "emre",
+        "text": "Und welches Lied kann ich jetzt auswendig?"
+       },
        "answers": [
         [
          "Griechischer Wein"
@@ -370,7 +418,11 @@
        "correct": [
         "Habt ihr am Kanal eine Stempelkarte für die Uhr gefunden?"
        ],
-       "quote": "„Nächsten Sonntag ist wieder Flohmarkt am Kanal. Diesmal suchen wir eine Stempelkarte für die Uhr.“"
+       "quote": "„Nächsten Sonntag ist wieder Flohmarkt am Kanal. Diesmal suchen wir eine Stempelkarte für die Uhr.“",
+       "reply": {
+        "right": "Ja, sogar einen ganzen Stapel! Die Uhr stempelt wieder wie früher.",
+        "wrong": "Hm? Da bringst du was durcheinander."
+       }
       }
      ],
      "worldRefs": {

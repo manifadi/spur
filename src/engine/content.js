@@ -25,6 +25,9 @@
 //                          du sie an? Genau eine Option greift auf, was sie wirklich erzählt hat.
 //                          Nur bei Dialogen, immer als letzte Frage eines Teils, und optional:
 //                          Für "Teil geschafft" zählt sie nicht mit.
+//                          reply { right, wrong, hello? }: was die Figur im Chat antwortet (optional).
+//          ask { by, text } an Freitext-/Auswahlfragen (optional): Eine Figur (id aus world.json)
+//                          stellt die Frage in ihren eigenen Worten. Ohne ask fragt Miro mit prompt.
 //
 // Jede Teilübung ist eine eigene Karte (id "item:übung") mit eigenem Spaced-Repetition-Verlauf.
 
@@ -201,6 +204,8 @@ export function validateChapters(chapters) {
             if (kind === 'retell' && !it.keyPoints?.length) errors.push(`${where}: Nacherzählen braucht keyPoints am Text`);
             if (kind === 'sequence' && (!ex.prompt || !(ex.events?.length >= 3 && ex.events.length <= 4))) errors.push(`${where}: sequence_events braucht prompt und 3–4 events`);
             if (kind === 'match' && (!ex.prompt || !ex.options?.length || !ex.correct?.length || ex.correct.some((c) => !ex.options.includes(c)))) errors.push(`${where}: detail_match braucht options und correct ⊆ options`);
+            if (ex.ask && (typeof ex.ask.by !== 'string' || !ex.ask.text)) errors.push(`${where}: ask braucht by und text`);
+            if (ex.reply && (!ex.followUp || !ex.reply.right || !ex.reply.wrong)) errors.push(`${where}: reply nur bei Wiedersehen, mit right und wrong`);
             if (ex.followUp) {
               if (it.type !== 'dialog' || kind !== 'match') errors.push(`${where}: Wiedersehen-Frage nur als detail_match bei Dialogen`);
               else if (ex.correct.length !== 1 || ex.options.length < 3 || !ex.quote) errors.push(`${where}: Wiedersehen-Frage braucht genau eine richtige Option, mind. 3 Optionen und ein quote`);

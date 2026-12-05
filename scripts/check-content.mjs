@@ -28,6 +28,7 @@ for (const { item } of index.items.values()) {
   for (const l of item.lines || []) if (!world.byName.has(l.who)) errors.push(`Dialog ${item.id}: Figur "${l.who}" fehlt in world.json`);
   for (const id of item.worldRefs?.charactersReferenced || []) if (!world.byId.has(id)) errors.push(`Dialog ${item.id}: worldRefs-Figur "${id}" unbekannt`);
   for (const id of item.worldRefs?.locationsReferenced || []) if (!world.locations.has(id)) errors.push(`Dialog ${item.id}: worldRefs-Ort "${id}" unbekannt`);
+  for (const ex of item.subExercises || []) if (ex.ask && !world.byId.has(ex.ask.by)) errors.push(`Übung ${item.id}:${ex.id}: ask.by "${ex.ask.by}" fehlt in world.json`);
 }
 // Orte der Karte: jede Figur wohnt an höchstens einem Ort, jede Hauptfigur eines Gesprächs an
 // genau einem, und alle Bilder (Szene, Porträts) liegen in public/assets.
