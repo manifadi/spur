@@ -7,6 +7,11 @@ export function hasAudio(itemId) {
   return !!AUDIO[itemId];
 }
 
+/** Die Audiodateien eines Teils (zum Vorladen der Mundbewegung). */
+export function audioFiles(itemId) {
+  return (AUDIO[itemId]?.segments || []).map((s) => s.file);
+}
+
 /**
  * @returns {() => void} Stopp-Funktion
  * onBlocked: Browser verbietet Autoplay ohne Antippen (iOS) — kein Fehler, nur nicht gestartet.
@@ -27,7 +32,8 @@ export function playItem(itemId, { onEnd, onError, onBlocked, onSegment, onQuiz,
   // onProgress(index, anteil): wie weit der laufende Abschnitt ist (für den Fortschrittsring).
   const tick = () => {
     if (stopped) return;
-    if (audio.duration > 0) onProgress?.(i - 1, Math.min(1, audio.currentTime / audio.duration));
+    // 3./4. Argument: Abspielzeit und Datei des laufenden Abschnitts (für die Mundbewegung).
+    if (audio.duration > 0) onProgress?.(i - 1, Math.min(1, audio.currentTime / audio.duration), audio.currentTime, segments[i - 1]?.file);
     raf = requestAnimationFrame(tick);
   };
   const finish = (fn) => { if (stopped) return; stopped = true; clearTimeout(timer); cancelAnimationFrame(raf); audio.pause(); audio.removeAttribute('src'); fn?.(); };

@@ -10,13 +10,15 @@ aktualisiert und committet.
 
 ## Stand
 
-- **Zuletzt:** 2026-12-05. Phase 0 fertig (0.1–0.5). Push auf `main` → Vercel baut
-  automatisch (Build-Stempel unten in den Einstellungen). Stilbibel: `design-assets/STIL.md`.
-  Bilder: `npm run assets:scene`. Orte der Karte: `world.json` → `locations` mit `people`/`scene`,
-  Figuren mit `portrait`; `npm run check:content` prüft die Bilder. Schalter „Neues Viertel
-  (Beta)“ in den Einstellungen zeigt `src/screens/Viertel.jsx`: alle 11 Orte als Karten, ein
-  Tippen startet das passende Level mit der bisherigen Lektion.
-- **Nächster Schritt:** 1.1 (`Scene`-Komponente aus dem Prototyp)
+- **Zuletzt:** 2026-12-05. Phase 0 fertig, 1.1 fertig. Die Hör-Lektion zeigt bei Orten mit
+  Bildern (bisher nur Flohmarkt) die Szene (`src/world/Scene.jsx`) statt der Kreise: drei
+  Ebenen, Emre bewegt den Mund zur echten Aufnahme (`src/lib/lipsync.js` berechnet die
+  Lautstärke aus der MP3, ohne WebAudio-Wiedergabe, iOS-sicher), Sophie spricht aus dem Off
+  mit Sprechblase, bei Zwischenfragen schaut Emre neugierig, danach freut er sich.
+  Plan um **Phase 1½ (Redesign aller übrigen Screens)** ergänzt. Testen: `/testlevel` im
+  Dev-Server, erstes Level ist der Flohmarkt.
+- **Nächster Schritt:** 1.2 (Radio-Lektion im Duolingo-Layout: Szene oben, Fragen im Panel
+  unten, damit die Zwischenfrage die Szene nicht mehr verdeckt)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
@@ -92,7 +94,7 @@ nur eine neue Hülle.
 
 ## Phase 1 · Eine Szene in der echten App (2–3 Sitzungen) → erstes Spielen am Handy
 
-- [ ] **1.1 `Scene`-Komponente** (`src/world/Scene.jsx`): drei Ebenen, leichte Parallaxe,
+- [x] **1.1 `Scene`-Komponente** (`src/world/Scene.jsx`): drei Ebenen, leichte Parallaxe,
   Figur mit Mimik-Wechsel, Mundbewegung über die Lautstärke des echten Audios, Sprechblasen.
   Übernommen aus dem Prototyp. *Fertig, wenn* Emre in der App hinter den Kisten steht und spricht.
 - [ ] **1.2 Radio-Lektion** (`src/world/Talk.jsx`): Kopfzeile (X, Fortschritt, Serie, Herzen),
@@ -108,6 +110,35 @@ nur eine neue Hülle.
 - [ ] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
   entsperrt Ton), Ladezeit prüfen. *Fertig, wenn* du die Szene unterwegs ohne WLAN spielen
   kannst (Offline-Cache).
+
+## Phase 1½ · Redesign aller übrigen Screens im neuen Look (4–6 Sitzungen)
+
+Ziel: Nach dieser Phase sieht **kein** Screen mehr aus wie die alte App. Maßstab ist der
+Prototyp `design-explorations/szene-emre.html` (Duolingo-Look: große Illustration oben, weißes
+Panel, dicke Kacheln, Feedback-Leiste von unten, Ton). Jede Gruppe läuft gleich ab:
+**1. Duolingo/Headway-Screens auf pixlpin ansehen → 2. HTML-Prototyp in `design-explorations/`
+→ 3. abnicken → 4. in die App einbauen → 5. am Handy prüfen.**
+
+Welcher Screen wo erneuert wird:
+
+| Screen (Datei) | Wird erneuert in |
+|---|---|
+| Zuhören-Lektion: Hören + Zwischenfragen (`Lesson.jsx`) | Phase 1 (1.1–1.4) |
+| Fragen nach dem Hören: Freitext, Auswahl, Reihenfolge, Feedback (`Lesson.jsx`) | R.1 |
+| Abschluss, Tagesziel, Streak, ∞, Kapitel geschafft (`Celebrations.jsx`, `IntervalStep.jsx`) | R.2 |
+| Herzen leer, Alles erledigt, Streak gerissen (`States.jsx`) | R.3 |
+| Einstellungen, Kopfzeile mit Streak/Federn/Herzen (`Settings.jsx`, `PathHeader`) | R.4 |
+| Begrüßung, Ladebildschirm (`Onboarding.jsx`, `Splash.jsx`) | R.5 |
+| Startseite/Pfad (`Home.jsx`) | Phase 2 (Karte ersetzt sie) |
+| Lesen-Lektion (`Lesson.jsx`, Lese-Teil) | Phase 5.1 |
+
+- [ ] **R.1 Fragen-Screens.** Freitext wird, wo möglich, zu Kacheln/Wortbausteinen
+  (Duolingo tippt selten frei); Freitext bleibt für Namen und Zahlen. Figur reagiert mit Mimik.
+- [ ] **R.2 Feier-Screens.** Miro groß und animiert, Zahlen zählen hoch, ein Knopf, Ton.
+- [ ] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
+- [ ] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
+- [ ] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
+- [ ] **R.6 Durchgang am Handy.** Jeden Screen einmal öffnen und gegen den Prototyp halten.
 
 ## Phase 2 · Die Karte „Miros Viertel“ (2–3 Sitzungen)
 
@@ -184,7 +215,6 @@ sondern die, die im Gespräch vorkommen.
 
 ## Phase 6 · Feinschliff und Abschied von der alten Oberfläche (2 Sitzungen)
 
-- [ ] 6.1 Onboarding neu: Miro zeigt dir das Viertel, erstes Gespräch nach 60 Sekunden.
 - [ ] 6.2 Töne, Vibration, Übergänge (Emil-Kowalski-Regeln wie bisher).
 - [ ] 6.3 Gewicht und Tempo: Bilder lazy laden, nur Orte in der Nähe vorab cachen.
 - [ ] 6.4 Schalter entfernen, alte Startseite/Pfad löschen, README neu schreiben.

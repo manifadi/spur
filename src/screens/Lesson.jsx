@@ -15,6 +15,9 @@ import { readSeconds } from '../engine/content.js';
 import { speakSegments, stopSpeaking } from '../lib/tts.js';
 import { dialogSpeakers, deviceSegments, answerSegments, personByName, segmentWeights } from '../lib/voice.js';
 import { hasAudio, playItem } from '../lib/audio.js';
+import { Scene } from '../world/Scene.jsx';
+import { sceneOf } from '../engine/world.js';
+import { WORLD } from '../lib/voice.js';
 import { sounds } from '../lib/sound.js';
 import { daysAgoText, numWord } from '../lib/format.js';
 
@@ -136,7 +139,10 @@ function useSpeech(item, auto = false, onQuiz = null) {
   // Fortschritt 0–1 über alle gespielten Abschnitte, gewichtet nach Textlänge.
   const [progress, setProgress] = useState(0);
   const weights = useRef({ list: [], total: 1 });
-  const onProgress = (i, frac) => {
+  // Abspielzeit und Datei des laufenden Abschnitts, für die Mundbewegung in der Szene (kein State).
+  const clock = useRef({ time: 0, file: null });
+  const onProgress = (i, frac, time = 0, file = null) => {
+    clock.current = { time, file };
     const { list, total } = weights.current;
     let done = 0;
     for (let k = 0; k < i && k < list.length; k++) done += list[k];
@@ -150,7 +156,7 @@ function useSpeech(item, auto = false, onQuiz = null) {
   const [error, setError] = useState(false);
   const [who, setWho] = useState(null);
   const stop = useRef(() => {});
-  const done = () => { setPlaying(false); setWho(null); };
+  const done = () => { setPlaying(false); setWho(null); clock.current = { time: 0, file: null }; };
   const viaDevice = (manual, only) => {
     const segs = deviceSegments(item);
     stop.current = speakSegments(only ? segs.filter((_, i) => only.includes(i)) : segs, {
@@ -188,7 +194,7 @@ function useSpeech(item, auto = false, onQuiz = null) {
     if (auto) start(false);
     return () => { stop.current(); stopSpeaking(); };
   }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { playing, error, who, progress, toggle, start, stop: stopNow, retry: () => start(true) };
+  return { playing, error, who, progress, clock, toggle, start, stop: stopNow, retry: () => start(true) };
 }
 
 function TtsError({ onRetry, onShowText }) {
@@ -401,6 +407,9 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
   };
   const activeName = speech.playing && !pop ? (speech.who || (speakers.length === 1 ? speakers[0].name : null)) : null;
   const size = speakers.length > 2 ? 64 : speakers.length === 2 ? 80 : 96;
+  // Ort mit Bildern (z. B. Flohmarkt): Szene statt Kreise mit Initialen.
+  const stage = sceneOf(WORLD, card.item)?.scene ? sceneOf(WORLD, card.item) : null;
+  const sceneH = 'min(300px, 36dvh)';
   const lead = sourceOnly
     ? 'Keine Fragen, keine Wertung. So oft du magst.'
     : `${quizzes.length > 1 ? `Zwischendurch kommen ${numWord(quizzes.length)} kurze Fragen.` : quizzes.length ? 'Zwischendurch kommt eine kurze Frage.' : 'Die Fragen kommen danach.'} Den Text siehst du nicht — nur die Stimmen zählen.`;
@@ -421,7 +430,10 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
             <h2 style={{ font: 'var(--type-title)' }}>{sourceOnly ? 'Einfach zuhören.' : 'Hör genau hin.'}</h2>
             <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', maxWidth: 310 }}>{lead}</p>
           </div>
-          {speakers.length ? (
+          {stage ? (
+            <Scene place={stage.place} cast={speakers} activeName={activeName} clock={speech.clock} itemId={card.item.id}
+              mood={pop ? 'neugierig' : heard && !speech.playing ? 'freut' : null} height={sceneH} />
+          ) : speakers.length ? (
             <div style={{ display: 'flex', justifyContent: 'center', gap: speakers.length > 2 ? 4 : 14, flexWrap: 'wrap' }}>
               {speakers.map((sp) => <SpeakerAvatar key={sp.id} speaker={sp} size={size} active={activeName === sp.name} dim={!!activeName && activeName !== sp.name} />)}
             </div>
