@@ -22,8 +22,10 @@ aktualisiert und committet.
   Zwischenfragen gibt es jetzt als Kacheln: „Stimmt das?“ (✓/✗), eine Antwort wählen und
   „Wähle zwei“. Alle vier Flohmarkt-Zwischenfragen sind umgestellt; andere Kapitel nutzen
   weiter Freitext, bis sie in Phase 3 neu geschrieben werden.
-- **Nächster Schritt:** 1.4 (Abschluss-Screen mit Miro, Federn, Genauigkeit, „In einer Woche
-  triffst du Emre wieder“)
+  Nach einer Runde mit Emre kommt ein eigener Wiedersehen-Screen: Emre mit Sprechblase,
+  „Morgen siehst du Emre wieder“, die Woche als Punkte mit seinem Gesicht am Tag des
+  Wiedersehens. Der Tag kommt aus der echten Wiederholungsplanung.
+- **Nächster Schritt:** 1.5 (pushen und am Handy spielen: Bildgewichte, Ton auf iOS, offline)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
@@ -114,8 +116,15 @@ nur eine neue Hülle.
   `type: "choice"` mit `options`/`correct` (ab 2 richtigen erscheint „Wähle zwei“), ohne
   `type` wie bisher Freitext. Bewertung wie bei den Fragen nach dem Hören: ein falsches
   Kärtchen zählt als falsch. Antwortreihenfolge pro Frage fest gemischt.
-- [ ] **1.4 Abschluss-Screen** mit Miro, Federn, Genauigkeit, „In einer Woche triffst du Emre
+- [x] **1.4 Abschluss-Screen** mit Miro, Federn, Genauigkeit, „In einer Woche triffst du Emre
   wieder“. Vorhandene `Celebrations.jsx` anpassen.
+  *Erledigt:* Miro, Federn, Genauigkeit und Zeit gab es schon (`SessionEnd`, Duolingo-Aufbau).
+  Neu ist ein eigener Screen danach (`Reunion`), weil Duolingo pro Screen nur einen Gedanken
+  zeigt (Vorlage: pixlpin, Duolingo „Achievements and Awards“: Streak-Screen mit Sprechblase
+  und Wochenpunkten, Freundes-Karte mit Porträt). Reihenfolge: Ergebnis → Wiedersehen →
+  Streak → Tagesziel → Kapitel. Er erscheint nur, wenn eine Figur der Runde ein Porträt hat
+  (bisher Emre). Der Tag ist die früheste Fälligkeit des Gesprächs (`reunionOf` in
+  `world.js`, Text `reunionWhen` in `format.js`); ab 7 Tagen fallen die Wochenpunkte weg.
 - [ ] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
   entsperrt Ton), Ladezeit prüfen. *Fertig, wenn* du die Szene unterwegs ohne WLAN spielen
   kannst (Offline-Cache).

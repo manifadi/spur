@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildWorld, portraitOf, sceneOf, assetsOf, placeOfLesson, placesWithNodes } from './world.js';
+import { buildWorld, portraitOf, sceneOf, assetsOf, placeOfLesson, placesWithNodes, reunionOf } from './world.js';
+import { reunionWhen } from '../lib/format.js';
 
 const world = buildWorld(JSON.parse(readFileSync(new URL('../content/world.json', import.meta.url), 'utf8')));
 
@@ -59,4 +60,23 @@ test('placesWithNodes: Fälliges vor Aktuellem, Gesperrtes startet nichts', () =
   assert.equal(by.flohmarkt.done, 2);
   assert.equal(by.treppenhaus.next, null);
   assert.equal(placeOfLesson(world, nodes[4].lesson), null);
+});
+
+test('reunionOf: erste Figur mit Porträt, Tage bis zur Fälligkeit', () => {
+  const items = [{ characterId: 'sophie' }, { characterId: 'emre' }];
+  const r = reunionOf(world, items, () => '2026-12-09', '2026-12-05');
+  assert.equal(r.characterId, 'emre');
+  assert.equal(r.days, 4);
+  assert.equal(r.place, 'Flohmarkt im Park');
+  assert.equal(reunionOf(world, items, () => null, '2026-12-05'), null);
+  assert.equal(reunionOf(world, [{ characterId: 'sophie' }], () => '2026-12-06', '2026-12-05'), null);
+});
+
+test('reunionWhen', () => {
+  assert.equal(reunionWhen(1), 'Morgen');
+  assert.equal(reunionWhen(2), 'Übermorgen');
+  assert.equal(reunionWhen(4), 'In vier Tagen');
+  assert.equal(reunionWhen(7), 'In einer Woche');
+  assert.equal(reunionWhen(16), 'In 16 Tagen');
+  assert.equal(reunionWhen(30), 'In einem Monat');
 });

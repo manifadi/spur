@@ -6,7 +6,7 @@ import { Onboarding } from './screens/Onboarding.jsx';
 import { Home } from './screens/Home.jsx';
 import { Viertel } from './screens/Viertel.jsx';
 import { Lesson } from './screens/Lesson.jsx';
-import { SessionEnd, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
+import { SessionEnd, Reunion, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
 import { AllDone, StreakBroken, HeartsEmpty } from './screens/States.jsx';
 import {
   buildLessonSession, buildPartSession, buildDueSession, buildCheckpointSession, buildReviewSession, buildVoluntarySession,
@@ -150,12 +150,13 @@ function Main() {
   const voluntary = useCallback(() => startSession(buildVoluntarySession(index, state)), [index, state, startSession]);
 
   /**
-   * Nach der Session: Abschluss → Streak (einmal am Tag, groß bei Meilensteinen) → ∞ →
+   * Nach der Session: Abschluss → Wiedersehen (Figur mit Porträt) → Streak (einmal am Tag, groß bei Meilensteinen) → ∞ →
    * Tagesziel geschafft → Kapitel geschafft → zurück zum Pfad (mit Animation).
    */
   const finishSession = useCallback((result) => {
     const q = [{ name: 'summary', result }];
     if (result.kind === 'popup') { setQueue([]); setRoute(q[0]); return; }
+    if (result.reunion) q.push({ name: 'reunion', reunion: result.reunion });
     if (result.milestone) {
       q.push({ name: 'milestone', days: result.milestone });
       q.push({ name: 'infinity', days: result.milestone });
@@ -194,6 +195,9 @@ function Main() {
       break;
     case 'summary':
       screen = <SessionEnd result={route.result} onNext={nextInQueue} />;
+      break;
+    case 'reunion':
+      screen = <Reunion reunion={route.reunion} onNext={nextInQueue} />;
       break;
     case 'milestone':
       screen = <StreakMilestone days={route.days} daily={route.daily} onNext={nextInQueue} />;

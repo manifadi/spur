@@ -150,6 +150,11 @@ und Lage des Gesichts und die Farbkorrektur. Wenn dort „kein Unterschied gefun
 das Gesicht ungewöhnlich groß ist, die Mimik neu erzeugen. Deshalb muss jede Figur ein
 `<id>-neutral.png` haben.
 
+**Kopf-Ausschnitt prüfen.** Der Wiedersehen-Screen (`Reunion` in `Celebrations.jsx`) schneidet
+den Kopf als runden Punkt aus dem Porträt. Er geht davon aus, dass das Gesicht wie bei Emre bei
+etwa 51 % Breite und 23 % Höhe liegt (`FACE`). Bei einer neuen Figur einmal ansehen; sitzt der
+Kopf deutlich anders, das Bild mit dem Grundprompt neu erzeugen statt `FACE` zu ändern.
+
 ---
 
 ## 3. Ablauf für einen neuen Ort

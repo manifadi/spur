@@ -11,12 +11,12 @@ import { gradeKeyPoints, gradeListen, gradeMatch, gradeSequence } from '../engin
 import { commitAnswer, isInfinite, isPartDone, lessonParts, markLessonDone } from '../engine/game.js';
 import { XP, INTERVALS, applyGrade } from '../engine/srs.js';
 import { dayKey, daysBetween } from '../engine/dates.js';
-import { readSeconds } from '../engine/content.js';
+import { readSeconds, cardIdsOfItem } from '../engine/content.js';
 import { speakSegments, stopSpeaking } from '../lib/tts.js';
 import { dialogSpeakers, deviceSegments, answerSegments, personByName, segmentWeights } from '../lib/voice.js';
 import { hasAudio, playItem, audioFiles } from '../lib/audio.js';
 import { Scene } from '../world/Scene.jsx';
-import { sceneOf } from '../engine/world.js';
+import { sceneOf, reunionOf } from '../engine/world.js';
 import { WORLD } from '../lib/voice.js';
 import { sounds } from '../lib/sound.js';
 import { daysAgoText, numWord } from '../lib/format.js';
@@ -1175,7 +1175,20 @@ export function Lesson({ session, onFinish, onExit }) {
     const pb = partBefore.current;
     const partDone = pb && !pb.done && lastAfter.current && isPartDone(lastAfter.current, pb.part)
       ? { lessonId: session.lessonId, n: session.part, of: session.parts } : null;
-    onFinish({ ...stats.current, ...agg.current, partDone, kind: session.kind, ms: Date.now() - startedAt.current, streak: (lastAfter.current || state).progress.streak });
+    onFinish({ ...stats.current, ...agg.current, partDone, reunion: reunion(), kind: session.kind, ms: Date.now() - startedAt.current, streak: (lastAfter.current || state).progress.streak });
+  };
+
+  /** Wen man als Nächstes wiedertrifft: aus den Gesprächen, zu denen in dieser Runde geantwortet wurde. */
+  const reunion = () => {
+    const after = lastAfter.current;
+    if (!after || session.kind === 'popup') return null;
+    const since = new Date(startedAt.current).toISOString();
+    const items = [...new Map(entriesRef.current
+      .map((e) => index.cards.get(e.cardId))
+      .filter((c) => after.cards[c.id]?.last >= since)
+      .map((c) => [c.item.id, c.item])).values()];
+    const dueOf = (item) => cardIdsOfItem(item).map((id) => after.cards[id]).filter((r) => r && r.stage >= 0).map((r) => r.due).sort()[0] || null;
+    return reunionOf(WORLD, items, dueOf, dayKey());
   };
 
   const advance = (after) => {

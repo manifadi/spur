@@ -33,3 +33,15 @@ export function daysAgoText(n) {
   if (n === 1) return 'gestern';
   return `vor ${n} Tagen`;
 }
+
+/** Wann man jemanden wiedersieht: "Morgen", "Übermorgen", "In vier Tagen", "In einer Woche". */
+export function reunionWhen(n) {
+  if (n <= 1) return 'Morgen';
+  if (n === 2) return 'Übermorgen';
+  if (n === 7) return 'In einer Woche';
+  if (n === 14) return 'In zwei Wochen';
+  if (n >= 28 && n <= 31) return 'In einem Monat';
+  if (n >= 58 && n <= 62) return 'In zwei Monaten';
+  const w = ['null', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+  return `In ${n < w.length ? w[n] : n} Tagen`;
+}

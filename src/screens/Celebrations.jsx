@@ -9,6 +9,9 @@ import { chapterNumber, nextChapterAfter } from '../engine/game.js';
 import { addDays, dayKey, weekdayMon } from '../engine/dates.js';
 import { prefersReducedMotion, useCountUp, EASE } from '../lib/motion.js';
 import { sounds } from '../lib/sound.js';
+import { WORLD, personTone } from '../lib/voice.js';
+import { portraitOf } from '../engine/world.js';
+import { reunionWhen } from '../lib/format.js';
 
 const rise = (delay, ms = 320) => ({ animation: `spur-rise ${ms}ms ${EASE.soft} ${delay}ms both` });
 const popin = (delay, ms = 420) => ({ animation: `spur-popin ${ms}ms ${EASE.bounce} ${delay}ms both` });
@@ -88,6 +91,100 @@ export function SessionEnd({ result, onNext }) {
         </div>
       </div>
       <div style={bottom(900)}><Button full onClick={onNext}>Weiter</Button></div>
+    </div>
+  );
+}
+
+/* ---- Wiedersehen ------------------------------------------------------------------
+   Nach der Runde mit einer Figur, die ein Porträt hat: Wann du sie wiedertriffst.
+   Vorbild Duolingo: ein Gedanke pro Screen, Figur groß mit Sprechblase, eine große Angabe,
+   darunter die Woche als Punkte (wie beim Streak-Screen). Der Tag kommt aus der
+   Wiederholungsplanung (srs.js), es ist also wirklich der Tag, an dem das Gespräch fällig wird. */
+
+const asset = (f) => `${import.meta.env.BASE_URL}assets/${f}`;
+// Gesicht im Porträt (Anteil von Breite/Höhe), gleich für alle Gemini-Figuren (gleicher Bildaufbau).
+const FACE = { x: 0.508, y: 0.233, w: 0.42 };
+const WEEKDAY = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const LETTER = ['M', 'D', 'M', 'D', 'F', 'S', 'S'];
+
+/** Runder Kopf-Ausschnitt aus dem Porträt. */
+function FaceDot({ character, size, mood = 'freut', style }) {
+  const w = size / FACE.w;
+  const h = w * (857 / 640);
+  return (
+    <span style={{ position: 'relative', width: size, height: size, borderRadius: '50%', overflow: 'hidden', flex: '0 0 auto', background: personTone(character.id).soft, ...style }}>
+      <img src={asset(portraitOf(character, mood))} alt="" draggable={false}
+        style={{ position: 'absolute', width: w, maxWidth: 'none', left: size / 2 - FACE.x * w, top: size / 2 - FACE.y * h }} />
+    </span>
+  );
+}
+
+export function Reunion({ reunion, onNext }) {
+  const c = WORLD.byId.get(reunion.characterId);
+  const tone = personTone(c.id);
+  const today = dayKey();
+  const { days } = reunion;
+  const when = reunionWhen(days);
+  const day = WEEKDAY[weekdayMon(reunion.due)];
+  const bye = days === 1 ? 'Bis morgen!' : days <= 6 ? `Bis ${day}!` : 'Bis bald!';
+  const week = days <= 6 ? Array.from({ length: 7 }, (_, i) => {
+    const key = addDays(today, i);
+    return { key, d: LETTER[weekdayMon(key)], today: i === 0, meet: i === days };
+  }) : null;
+
+  return (
+    <div className="screen">
+      <div style={center}>
+        <SpeechBubbleTop style={{ ...rise(250) }}>{bye} Dann frag ich dich, was du noch weißt.</SpeechBubbleTop>
+        <div aria-hidden="true" style={{ position: 'relative', width: 200, height: 214, flex: '0 0 auto', marginTop: 14, ...popin(0, 520) }}>
+          <span style={{ position: 'absolute', left: 4, right: 4, bottom: 0, height: 192, borderRadius: '50%', background: tone.soft }} />
+          <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: '0 0 100px 100px' }}>
+            <img src={asset(portraitOf(c, 'freut'))} alt="" draggable={false}
+              style={{ position: 'absolute', width: 236, maxWidth: 'none', left: -18, top: -6 }} />
+          </span>
+        </div>
+        {reunion.place && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: -14, position: 'relative', padding: '5px 12px', borderRadius: 'var(--radius-pill)',
+            background: 'var(--surface-card)', border: '2px solid var(--border-default)', font: 'var(--type-label)', fontWeight: 800, color: tone.shade, ...rise(300) }}>
+            <Icon name="map-pin" size={14} strokeWidth={2.6} />{reunion.place}
+          </span>
+        )}
+        <h1 style={{ font: 'var(--weight-black) 40px/1.1 var(--font-display)', color: 'var(--spur-brand)', letterSpacing: 'var(--tracking-tight)', marginTop: 18, ...rise(400) }}>{when}</h1>
+        <p style={{ font: 'var(--type-headline)', color: 'var(--text-ink)', marginTop: 4, ...rise(450) }}>siehst du {c.name} wieder</p>
+        {week && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 26 }} aria-label={`${when}, ${day}`}>
+            {week.map((w, i) => (
+              <span key={w.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                {w.meet ? (
+                  <FaceDot character={c} size={38} style={{ boxShadow: `0 0 0 3px var(--surface-page), 0 0 0 5px ${tone.solid}`, ...popin(900, 460) }} />
+                ) : (
+                  <span style={{ width: 38, height: 38, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: w.today ? 'var(--spur-brand)' : 'var(--surface-locked)', color: '#fff', ...(w.today ? popin(700, 420) : rise(600 + i * 40)) }}>
+                    {w.today && <Icon name="check" size={18} strokeWidth={3} />}
+                  </span>
+                )}
+                <span style={{ font: 'var(--type-label)', fontWeight: w.meet || w.today ? 900 : 700, color: w.meet ? tone.shade : w.today ? 'var(--spur-brand)' : 'var(--text-subtle)' }}>{w.today ? 'Heute' : w.d}</span>
+              </span>
+            ))}
+          </div>
+        )}
+        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: '24px 0 0', maxWidth: 300, ...rise(1000) }}>
+          Genau dann, wenn es langsam verblasst. So bleibt es am längsten hängen.
+        </p>
+      </div>
+      <div style={bottom(1100)}><Button full onClick={onNext}>Weiter</Button></div>
+    </div>
+  );
+}
+
+/** Sprechblase über der Figur, Spitze nach unten in die Mitte. */
+function SpeechBubbleTop({ children, style }) {
+  return (
+    <div style={{ position: 'relative', maxWidth: 290, background: 'var(--surface-card)', border: '2px solid var(--border-default)', borderRadius: 'var(--radius-lg)',
+      padding: '12px 16px', font: 'var(--type-headline)', fontSize: 17, color: 'var(--text-ink)', textWrap: 'balance', ...style }}>
+      {children}
+      <span aria-hidden="true" style={{ position: 'absolute', left: 'calc(50% - 7px)', bottom: -9, width: 14, height: 14, background: 'var(--surface-card)',
+        borderLeft: '2px solid var(--border-default)', borderBottom: '2px solid var(--border-default)', transform: 'rotate(-45deg)' }} />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 // Die Welt verbindet Zuhören und Lesen nur inhaltlich — aufs Scheduling hat sie
 // keinen Einfluss.
 
+import { daysBetween } from './dates.js';
+
 export function buildWorld(world) {
   const byId = new Map(world.characters.map((c) => [c.id, c]));
   const byName = new Map(world.characters.map((c) => [c.name, c]));
@@ -101,4 +103,21 @@ export function placesWithNodes(world, nodes) {
     const done = own.filter((n) => n.status === 'done' || n.status === 'due').length;
     return { place, nodes: own, next: next && next.status !== 'locked' ? next : null, done, total: own.length };
   });
+}
+
+/**
+ * Wen du als Nächstes wiedertriffst (Abschluss-Screen „Bis morgen, Emre“): die erste Figur
+ * mit Porträt unter den Gesprächen der Runde, und wann ihr Gespräch wieder fällig ist.
+ * items: die Gespräche der Runde in Reihenfolge · dueOf(item): früheste Fälligkeit
+ * ('YYYY-MM-DD') oder null · today: 'YYYY-MM-DD'
+ */
+export function reunionOf(world, items, dueOf, today) {
+  for (const item of items) {
+    const c = world.byId.get(item.characterId);
+    if (!c?.portrait?.length) continue;
+    const due = dueOf(item);
+    if (!due) continue;
+    return { characterId: c.id, name: c.name, place: world.homeOf.get(c.id)?.name || null, due, days: Math.max(1, daysBetween(today, due)) };
+  }
+  return null;
 }
