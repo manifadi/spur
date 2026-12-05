@@ -51,6 +51,9 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
   activeRef.current = activeId;
   useEffect(() => {
     let raf = 0;
+    // Wippen beim Sprechen: weich der Lautstärke nach statt an/aus (an/aus ließ Emre um 2 px springen).
+    let lift = 0;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const tick = () => {
       const id = activeRef.current;
       const c = clock?.current;
@@ -61,9 +64,10 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
         lvl = real ?? (0.45 + 0.4 * Math.sin(performance.now() / 55));
       }
       const talking = !!id && id === star?.id;
+      lift += ((talking ? lvl : 0) - lift) * 0.18;
       if (charRef.current) {
         charRef.current.classList.toggle('talk', talking && lvl > 0.28);
-        charRef.current.classList.toggle('bob', talking && lvl > 0.15);
+        if (!still) charRef.current.style.translate = `0 ${(-lift * 1.6).toFixed(2)}px`;
       }
       for (const [wid, bars] of waves.current) {
         const on = wid === id;
@@ -110,7 +114,7 @@ export function Scene({ place, cast, activeName, clock, mood = null, itemId, hei
         </div>
       )}
       {offstage.map((p, k) => (
-        <div key={p.id} className={`scene-bubble scene-off${activeId === p.id ? ' on' : ''}`} style={{ bottom: 14 + k * 4 }}>
+        <div key={p.id} className={`scene-bubble scene-off${activeId === p.id ? ' on' : ''}`} style={{ bottom: `calc(var(--scene-inset-bottom, 0px) + ${14 + k * 4}px)` }}>
           <span className="scene-who" style={{ background: p.tone?.solid || 'var(--spur-ink-muted)' }}>{p.initials}</span>
           <span>{p.name}</span>
           <span className="scene-wave" ref={waveRef(p.id)}>{bars()}</span>

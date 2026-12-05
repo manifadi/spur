@@ -509,7 +509,7 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
       <div className="radio">
         <Scene className="radio-scene" place={stage.place} cast={speakers} activeName={activeName} clock={speech.clock} itemId={card.item.id}
           mood={pop ? (popGrade === 'good' ? 'freut' : 'neugierig') : heard && !speech.playing ? 'freut' : null} />
-        <div className="radio-panel">
+        <div className={`radio-panel${pop ? ' quiz-open' : ''}`}>
           {pop ? (
             <div key="quiz" className="a-fade stack" style={{ gap: 6 }}>
               <span className="overline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--track-listen-shade)' }}>

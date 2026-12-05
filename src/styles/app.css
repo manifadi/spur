@@ -216,9 +216,7 @@ img{-webkit-user-drag:none}
 .scene-char img{display:block;width:100%;pointer-events:none}
 .scene-char .scene-face{position:absolute;inset:0;opacity:0}
 .scene-char.talk .face-spricht,.scene-char.mood-freut:not(.talk) .face-freut,.scene-char.mood-neugierig:not(.talk) .face-neugierig{opacity:1}
-.scene-char.bob{animation:scene-breathe 3.8s var(--ease-sine) infinite,scene-bob .22s var(--ease-sine) infinite alternate}
 @keyframes scene-breathe{50%{transform:scale(1.012) translateY(-1px)}}
-@keyframes scene-bob{to{translate:0 -2px}}
 .scene-bubble{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:16px;background:#fff;
   box-shadow:0 0 0 2px var(--border-default);font:var(--type-label);font-weight:800;color:var(--text-muted);
   opacity:0;transform:scale(.92);transition:opacity 180ms var(--ease-out),transform 250ms var(--ease-out)}
@@ -231,11 +229,14 @@ img{-webkit-user-drag:none}
 .scene-who{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900}
 .scene-wave{display:flex;align-items:center;gap:3px;height:20px}
 .scene-wave i{width:3px;height:4px;border-radius:2px;background:var(--track-listen);transform-origin:center;transition:transform 70ms linear}
-@media (prefers-reduced-motion: reduce){.scene-back,.scene-front,.scene-char,.scene-char.bob{animation:none}}
+@media (prefers-reduced-motion: reduce){.scene-back,.scene-front,.scene-char{animation:none}}
 
 /* Hör-Lektion an Orten mit Szene: Duolingo-Radio-Aufbau (Szene oben, Panel unten). */
 .radio{flex:1;min-height:0;display:flex;flex-direction:column}
-.radio-scene{flex:1 1 auto;min-height:140px;max-height:420px;border-radius:0}
+.radio-scene{flex:1 1 auto;min-height:140px;max-height:420px;border-radius:0;--scene-inset-bottom:22px}
+/* Zwischenfrage im Panel: Die Knöpfe stehen ganz unten, also denselben Abstand wie .lesson-cta (Home-Balken). */
+.radio-panel.quiz-open{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (max-height:600px){ .radio-panel.quiz-open{padding-bottom:calc(14px + env(safe-area-inset-bottom))} }
 .radio-panel{position:relative;z-index:3;flex:0 0 auto;margin-top:-22px;padding:20px var(--gutter-screen) 6px;
   background:var(--surface-page);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -18px rgba(40,30,80,.35)}
 .radio-dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
