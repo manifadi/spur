@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPUR · R.1 Fragen nach dem Hören</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Prototyp für R.1 (docs/UMBAU-PLAN.md). Öffnen über den Dev-Server:
+  http://localhost:5173/design-explorations/fragen-r1.html
+  Vorlagen (pixlpin, Duolingo): „Translate this sentence“ (Figur links mit Sprechblase, Wortbank
+  mit grauen Lücken), „Complete the sentence“, Feedback-Leiste „Awesome!“ von unten,
+  Duolingo Stories (Antwort als eigene Sprechblase, Figur reagiert).
+-->
+<style>
+:root{
+  --brand:#5B4BE1;--brand-shade:#4433BD;--brand-soft:#ECEAFD;
+  --green:#20B879;--green-shade:#17935F;--green-soft:#DAF6E8;--green-ink:#12804F;
+  --coral:#FF4B4B;--coral-shade:#EA2B2B;--coral-soft:#FFDFE0;--coral-ink:#D82B2B;
+  --amber:#FFB020;--amber-soft:#FFF1D6;--amber-ink:#B06F00;
+  --dove:#1CA2EF;--dove-shade:#1583C6;--dove-soft:#DDF2FD;
+  --emre:#FBE3C4;
+  --ink:#38364F;--muted:#73718A;--subtle:#ABA9BE;--line:#E7E5F0;--polar:#F6F5FC;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Nunito,system-ui,sans-serif;background:#EEEDF3;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 12px 40px}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.switch{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;box-shadow:0 0 0 2px var(--line);flex-wrap:wrap;justify-content:center}
+.switch button{border:0;background:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:14px;color:var(--muted)}
+.switch button.on{background:var(--brand);color:#fff}
+.note{max-width:390px;font-weight:700;font-size:14px;color:var(--muted);line-height:1.4;text-align:center}
+
+.phone{width:390px;max-width:100%;height:844px;border-radius:50px;background:#fff;position:relative;overflow:clip;box-shadow:0 0 0 10px #1d1c26,0 30px 60px -24px rgba(30,20,80,.5);user-select:none}
+.head{display:flex;align-items:center;gap:14px;padding:58px 18px 0}
+.x{background:none;border:0;color:var(--subtle);display:grid;place-items:center}
+.prog{flex:1;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.prog b{display:block;height:100%;border-radius:8px;background:var(--brand);position:relative;transition:width .5s var(--ease-out)}
+.prog b::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.hearts{display:flex;align-items:center;gap:5px;font-weight:900;font-size:17px;color:var(--coral)}
+
+.body{position:absolute;left:0;right:0;top:96px;bottom:0;padding:16px 18px 112px;display:flex;flex-direction:column}
+.meta{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--dove-soft);color:var(--dove-shade);font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pill.again{background:var(--amber-soft);color:var(--amber-ink)}
+h1{font-weight:900;font-size:22px;line-height:1.22;letter-spacing:-.01em;margin-top:14px}
+.hint{font-weight:700;font-size:15px;color:var(--muted);margin-top:4px}
+
+/* Figur mit Sprechblase (Duolingo „Translate this sentence“) */
+.asker{display:flex;align-items:flex-end;gap:6px;margin-top:16px}
+.fig{position:relative;flex:none;width:118px;height:150px;overflow:hidden}
+.fig img{position:absolute;width:206px;left:-46px;top:-14px;transition:opacity .12s}
+.fig img.m{opacity:0}
+.fig.freut img.freut,.fig.neugierig img.neugierig{opacity:1}
+.fig::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:2px;border-radius:2px;background:var(--line)}
+.say{position:relative;flex:1;margin-bottom:58px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;font-size:18px;line-height:1.3}
+.say::before{content:"";position:absolute;left:-9px;bottom:18px;width:14px;height:14px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.say small{display:block;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C07A2C;margin-bottom:2px}
+
+/* Freitext */
+.field{margin-top:18px;border:2px solid var(--line);border-radius:16px;background:var(--polar);padding:14px 16px;display:flex;align-items:center;gap:10px;transition:border-color .15s,background .15s}
+.field:focus-within{border-color:var(--dove);background:#fff}
+.field input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-weight:800;font-size:22px;color:var(--ink)}
+.field input::placeholder{color:var(--subtle);font-weight:700}
+.field .unit{font-weight:800;color:var(--muted)}
+.field.right{border-color:#7FDDB0;background:var(--green-soft)}
+.field.wrong{border-color:#FFB2B2;background:var(--coral-soft)}
+.forgot{align-self:center;margin-top:14px;border:0;background:none;font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dove)}
+
+/* Kacheln */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.tile{position:relative;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:22px 10px;font-weight:800;font-size:17px;text-align:center;transition:background .12s,border-color .12s,color .12s}
+.tile .k{position:absolute;left:10px;top:8px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);font-size:11px;font-weight:900;color:var(--subtle);display:grid;place-items:center}
+.tile:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
+.tile.sel{background:var(--dove-soft);border-color:#84D8FF;color:var(--dove-shade)}
+.tile.right{background:var(--green-soft);border-color:#7FDDB0;color:var(--green-ink)}
+.tile.wrong{background:var(--coral-soft);border-color:#FFB2B2;color:var(--coral-ink);animation:shake .4s}
+.locked .tile{pointer-events:none}
+.locked .tile:not(.right):not(.wrong){opacity:.45}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* Reihenfolge (Wortbank mit Lücken) */
+.slots{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.slot{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.slot .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--polar);color:var(--muted);font-weight:900;display:grid;place-items:center}
+.slot.filled .n{background:var(--brand);color:#fff}
+.slot.right .n{background:var(--green)}.slot.wrong .n{background:var(--coral)}
+.bank{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.chip{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;text-align:left;animation:pop .22s var(--ease-out)}
+.chip.ghost{background:var(--line);border-color:var(--line);color:transparent;pointer-events:none;animation:none}
+.slot .chip{flex:1}
+.slot.right .chip{background:var(--green-soft);border-color:#7FDDB0;color:var(--green-ink)}
+.slot.wrong .chip{background:var(--coral-soft);border-color:#FFB2B2;color:var(--coral-ink)}
+@keyframes pop{from{transform:scale(.92);opacity:.4}}
+
+/* Wiedersehen (Stories) */
+.meet{margin:12px -18px 0;height:210px;position:relative;overflow:hidden;background:#FBE9D2}
+.meet img{position:absolute;display:block}
+.meet .bg,.meet .fg{left:-6px;width:calc(100% + 12px);top:-118px}
+.meet .who{left:50%;width:250px;margin-left:-125px;top:10px}
+.meet .who.m{opacity:0;transition:opacity .15s}
+.meet.freut .who.freut{opacity:1}
+.meet .when{position:absolute;left:14px;top:12px;z-index:3;background:#fff;border-radius:999px;padding:5px 11px;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C07A2C;box-shadow:0 0 0 2px var(--line)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;font-weight:800;font-size:16px;line-height:1.3;animation:pop .25s var(--ease-out)}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px}
+.msg.him{align-self:flex-start;background:var(--polar);border-bottom-left-radius:6px}
+.msg.him b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C07A2C}
+.answers{margin-top:auto;display:flex;flex-direction:column;gap:9px}
+.ans{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;border-bottom-right-radius:6px;padding:11px 14px;font-weight:800;font-size:15px;text-align:left;line-height:1.3}
+.ans.sel{background:var(--brand-soft);border-color:#B9B1F5;color:var(--brand-shade)}
+
+/* Knopf + Feedback-Leiste */
+.cta{position:absolute;left:18px;right:18px;bottom:34px;z-index:12}
+.btn{display:block;width:100%;height:54px;border-radius:16px;border:0;font-weight:900;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--brand);box-shadow:0 5px 0 var(--brand-shade);transition:background .15s,box-shadow .15s,color .15s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--brand-shade)}
+.btn[disabled]{background:var(--line);color:var(--subtle);box-shadow:0 5px 0 #D8D6E3;pointer-events:none}
+.btn.green{background:var(--green);box-shadow:0 5px 0 var(--green-shade)}
+.btn.red{background:var(--coral);box-shadow:0 5px 0 var(--coral-shade)}
+.btn.amber{background:var(--amber);box-shadow:0 5px 0 #D98E00}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;padding:20px 18px 112px;transform:translateY(100%);transition:transform .38s var(--ease-drawer)}
+.sheet.on{transform:none}
+.sheet.good{background:var(--green-soft);color:var(--green-ink)}
+.sheet.partial{background:var(--amber-soft);color:var(--amber-ink)}
+.sheet.poor{background:var(--coral-soft);color:var(--coral-ink)}
+.sheet h3{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+.badge{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px}
+.sheet .lbl{font-weight:900;font-size:15px;margin-top:10px}
+.sheet .txt{font-weight:700;font-size:16px;margin-top:2px;line-height:1.35}
+.sheet .quote{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.6);font-weight:700;font-size:15px;font-style:italic;color:var(--ink)}
+.sheet .next{font-weight:800;font-size:13px;margin-top:8px;opacity:.85}
+.screen{display:none}.screen.on{display:flex;flex-direction:column;flex:1;min-height:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="switch" role="tablist">
+  <button class="on" data-s="recall">Erinnern</button>
+  <button data-s="match">Auswählen</button>
+  <button data-s="seq">Reihenfolge</button>
+  <button data-s="meet">Wiedersehen</button>
+</div>
+<p class="note" id="note"></p>
+
+<div class="phone">
+  <div class="head">
+    <button class="x" aria-label="Abbrechen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="prog"><b id="prog" style="width:20%"></b></div>
+    <div class="hearts"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="hearts">5</span></div>
+  </div>
+
+  <div class="body">
+    <!-- 1 · Erinnern: Freitext, die Figur fragt -->
+    <section class="screen on" id="recall">
+      <div class="meta"><span class="pill">Neue Karte</span><span>Teil 1 · Frage 1 von 5</span></div>
+      <div class="asker">
+        <div class="fig" id="figR"><img src="/assets/people/emre/emre-neutral.webp" alt=""><img class="m freut" src="/assets/people/emre/emre-freut.webp" alt=""><img class="m neugierig" src="/assets/people/emre/emre-neugierig.webp" alt=""></div>
+        <div class="say"><small>Emre</small>Und, weißt du noch? Aus welchem Jahr ist mein Plattenspieler?</div>
+      </div>
+      <label class="field" id="fieldR"><input id="inR" inputmode="numeric" autocomplete="off" placeholder="Jahreszahl"></label>
+      <button class="forgot" id="forgotR">Weiß ich nicht mehr</button>
+    </section>
+
+    <!-- 2 · Auswählen -->
+    <section class="screen" id="match">
+      <div class="meta"><span class="pill again">Wiederholung</span><span>Teil 2 · Frage 2 von 4</span></div>
+      <div class="asker">
+        <div class="fig" id="figM"><img src="/assets/people/emre/emre-neutral.webp" alt=""><img class="m freut" src="/assets/people/emre/emre-freut.webp" alt=""><img class="m neugierig" src="/assets/people/emre/emre-neugierig.webp" alt=""></div>
+        <div class="say"><small>Emre</small>Sophies Stempeluhr kommt aus einer Fabrik. Was hat die hergestellt?</div>
+      </div>
+      <div class="grid" id="gridM"></div>
+    </section>
+
+    <!-- 3 · Reihenfolge -->
+    <section class="screen" id="seq">
+      <div class="meta"><span class="pill">Neue Karte</span><span>Teil 1 · Frage 4 von 5</span></div>
+      <h1>Was hat Emre auf dem Flohmarkt in welcher Reihenfolge gemacht?</h1>
+      <p class="hint">Tipp die Ereignisse der Reihe nach an.</p>
+      <div class="slots" id="slots"></div>
+      <div class="bank" id="bank"></div>
+    </section>
+
+    <!-- 4 · Wiedersehen -->
+    <section class="screen" id="meet">
+      <div class="meta"><span class="pill">Wiedersehen</span><span>Teil 1 · Frage 5 von 5</span></div>
+      <div class="meet" id="meetScene">
+        <span class="when">Eine Woche später</span>
+        <img class="bg" src="/assets/scenes/flohmarkt-hinten.webp" alt="">
+        <img class="who" src="/assets/people/emre/emre-neutral.webp" alt="">
+        <img class="who m freut" src="/assets/people/emre/emre-freut.webp" alt="">
+        <img class="fg" src="/assets/scenes/flohmarkt-vorne.webp" alt="">
+      </div>
+      <div class="chat" id="chat"><div class="msg him"><b>Emre</b>Hey, schön dich zu sehen!</div></div>
+      <div class="answers" id="answers"></div>
+    </section>
+  </div>
+
+  <div class="sheet" id="sheet" aria-live="polite">
+    <h3><span class="badge" id="sBadge"></span><span id="sTitle"></span></h3>
+    <div class="lbl" id="sLbl"></div>
+    <div class="txt" id="sTxt"></div>
+    <div class="quote" id="sQuote"></div>
+    <div class="next" id="sNext"></div>
+  </div>
+  <div class="cta"><button class="btn" id="btn" disabled>Prüfen</button></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NOTES = {
+  recall: 'Freitext bleibt (Erinnern ist das Training), aber die Figur fragt dich. Bei Zahlen kommt die Zahlentastatur. Tipp „1974“ oder etwas anderes.',
+  match: 'Große Kacheln im 2×2-Raster statt einer Liste. Emre reagiert mit Mimik.',
+  seq: 'Wie Duolingos Wortbank: Antippen schiebt nach oben, eine graue Lücke bleibt. Oben antippen legt zurück.',
+  meet: 'Wie Duolingo Stories: Du antwortest Emre im Chat, er reagiert. Die Szene zeigt, wo ihr euch trefft.',
+};
+let screen = 'recall', step = 'answer', onNext = null;
+const btn = $('btn'), sheet = $('sheet');
+
+function setMood(el, m) { el.classList.remove('freut', 'neugierig'); if (m) el.classList.add(m); }
+function showSheet(grade, { title, lbl, txt, quote, next }) {
+  sheet.className = `sheet ${grade} on`;
+  $('sBadge').textContent = grade === 'good' ? '✓' : grade === 'partial' ? '½' : '✕';
+  $('sTitle').textContent = title; $('sLbl').textContent = lbl || ''; $('sTxt').textContent = txt || '';
+  $('sQuote').textContent = quote || ''; $('sQuote').style.display = quote ? '' : 'none';
+  $('sNext').textContent = next || '';
+  btn.disabled = false; btn.textContent = 'Weiter';
+  btn.className = `btn ${grade === 'good' ? 'green' : grade === 'partial' ? 'amber' : 'red'}`;
+  if (grade === 'poor') { const h = $('hearts'); h.textContent = Math.max(0, +h.textContent - 1); }
+  step = 'feedback';
+}
+function resetCta(label = 'Prüfen') { sheet.className = 'sheet'; btn.className = 'btn'; btn.textContent = label; btn.disabled = true; step = 'answer'; }
+
+/* 1 · Erinnern */
+function initRecall() {
+  const inp = $('inR'), f = $('fieldR'); inp.value = ''; f.className = 'field'; inp.disabled = false; setMood($('figR'), null);
+  inp.oninput = () => { btn.disabled = !inp.value.trim(); };
+  const grade = (skip) => {
+    const ok = !skip && inp.value.trim() === '1974';
+    f.classList.add(ok ? 'right' : 'wrong'); inp.disabled = true;
+    setMood($('figR'), ok ? 'freut' : 'neugierig');
+    showSheet(ok ? 'good' : 'poor', ok
+      ? { title: 'Gemerkt!', quote: '„… einen Plattenspieler von 1974 gefunden.“', next: 'Nächstes Mal: morgen' }
+      : { title: skip ? 'Kein Problem.' : 'Nicht ganz.', lbl: 'Richtig war:', txt: '1974', quote: '„… einen Plattenspieler von 1974 gefunden.“', next: 'Die Frage kommt am Ende noch einmal.' });
+  };
+  $('forgotR').onclick = () => step === 'answer' && grade(true);
+  onNext = () => grade(false);
+}
+
+/* 2 · Auswählen */
+function initMatch() {
+  const opts = ['Uhren', 'Regenschirme', 'Schallplatten', 'Fahrräder'];
+  const g = $('gridM'); g.className = 'grid'; g.innerHTML = ''; setMood($('figM'), null);
+  let sel = null;
+  opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'tile'; b.innerHTML = `<span class="k">${i + 1}</span>${o}`;
+    b.onclick = () => { [...g.children].forEach((c) => c.classList.remove('sel')); b.classList.add('sel'); sel = o; btn.disabled = false; };
+    g.appendChild(b);
+  });
+  onNext = () => {
+    const ok = sel === 'Regenschirme'; g.classList.add('locked');
+    [...g.children].forEach((c) => { const t = c.textContent.slice(1); if (t === 'Regenschirme') c.classList.add('right'); else if (t === sel) c.classList.add('wrong'); c.classList.remove('sel'); });
+    setMood($('figM'), ok ? 'freut' : 'neugierig');
+    showSheet(ok ? 'good' : 'poor', ok
+      ? { title: 'Gemerkt!', quote: '„… die Fabrik hat Regenschirme hergestellt.“', next: 'Nächstes Mal: in 4 Tagen' }
+      : { title: 'Nicht ganz.', lbl: 'Richtig war:', txt: 'Regenschirme', quote: '„… die Fabrik hat Regenschirme hergestellt.“' });
+  };
+}
+
+/* 3 · Reihenfolge */
+function initSeq() {
+  const right = ['Plattenkisten durchwühlt', 'Plattenspieler entdeckt', 'Stempeluhr für Sophie gefunden'];
+  const bankOrder = [1, 2, 0];
+  const placed = [null, null, null];
+  const slots = $('slots'), bank = $('bank');
+  const render = () => {
+    slots.innerHTML = ''; bank.innerHTML = '';
+    placed.forEach((p, i) => {
+      const s = document.createElement('div'); s.className = `slot${p != null ? ' filled' : ''}`; s.innerHTML = `<span class="n">${i + 1}</span>`;
+      if (p != null) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = right[p]; c.onclick = () => { if (step !== 'answer') return; placed[i] = null; compact(); render(); }; s.appendChild(c); }
+      slots.appendChild(s);
+    });
+    bankOrder.forEach((k) => {
+      const used = placed.includes(k);
+      const c = document.createElement('button'); c.className = `chip${used ? ' ghost' : ''}`; c.textContent = right[k];
+      c.onclick = () => { const i = placed.indexOf(null); if (i >= 0) { placed[i] = k; render(); } };
+      bank.appendChild(c);
+    });
+    btn.disabled = placed.includes(null) || step !== 'answer';
+  };
+  const compact = () => { const f = placed.filter((x) => x != null); placed.fill(null); f.forEach((x, i) => { placed[i] = x; }); };
+  render();
+  onNext = () => {
+    const hits = placed.filter((p, i) => p === i).length;
+    [...slots.children].forEach((s, i) => s.classList.add(placed[i] === i ? 'right' : 'wrong'));
+    const grade = hits === 3 ? 'good' : hits >= 1 && placed[0] === 0 ? 'partial' : 'poor';
+    showSheet(grade, grade === 'good'
+      ? { title: 'Gemerkt!', next: 'Nächstes Mal: morgen' }
+      : { title: grade === 'partial' ? 'Fast!' : 'Nicht ganz.', lbl: 'So war es:', txt: right.map((r, i) => `${i + 1}. ${r}`).join('  ·  ') });
+  };
+}
+
+/* 4 · Wiedersehen */
+function initMeet() {
+  const opts = ['Ist die neue Nadel für deinen Plattenspieler schon da?', 'Ist der neue Riemen für deinen Plattenspieler schon da?', 'Hast du die Platten von Udo Lindenberg schon gehört?', 'Hat sich deine Mutter über die Stempeluhr gefreut?'];
+  const chat = $('chat'), box = $('answers'); setMood($('meetScene'), null);
+  chat.innerHTML = '<div class="msg him"><b>Emre</b>Hey, schön dich zu sehen!</div>';
+  box.innerHTML = '<p class="hint" style="margin:0 0 2px">Was fragst du ihn?</p>'; let sel = null;
+  opts.forEach((o) => {
+    const b = document.createElement('button'); b.className = 'ans'; b.textContent = o;
+    b.onclick = () => { box.querySelectorAll('.ans').forEach((c) => c.classList.remove('sel')); b.classList.add('sel'); sel = o; btn.disabled = false; };
+    box.appendChild(b);
+  });
+  onNext = () => {
+    const ok = sel === opts[0];
+    box.innerHTML = '';
+    const me = document.createElement('div'); me.className = 'msg me'; me.textContent = sel; chat.appendChild(me);
+    setTimeout(() => {
+      const him = document.createElement('div'); him.className = 'msg him';
+      him.innerHTML = ok ? '<b>Emre</b>Ja, seit Dienstag! Klingt wie neu. Dass du dir das gemerkt hast!' : '<b>Emre</b>Hm? Da verwechselst du was. Mir hat doch die Nadel gefehlt.';
+      chat.appendChild(him); if (ok) setMood($('meetScene'), 'freut');
+      showSheet(ok ? 'good' : 'poor', ok ? { title: 'Gut zugehört!', next: 'Emre freut sich, dass du nachfragst.' } : { title: 'Nicht ganz.', lbl: 'Gefehlt hat:', txt: 'die Nadel' });
+    }, 500);
+    step = 'wait'; btn.disabled = true;
+  };
+}
+
+const INIT = { recall: initRecall, match: initMatch, seq: initSeq, meet: initMeet };
+const PROG = { recall: '20%', match: '45%', seq: '70%', meet: '92%' };
+function go(s) {
+  screen = s; document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('on', el.id === s));
+  document.querySelectorAll('.switch button').forEach((b) => b.classList.toggle('on', b.dataset.s === s));
+  $('note').textContent = NOTES[s]; $('prog').style.width = PROG[s];
+  resetCta(s === 'meet' ? 'Fragen' : 'Prüfen'); INIT[s]();
+}
+btn.onclick = () => { if (step === 'answer') onNext?.(); else if (step === 'feedback') { const order = Object.keys(INIT); go(order[(order.indexOf(screen) + 1) % order.length]); } };
+document.querySelectorAll('.switch button').forEach((b) => { b.onclick = () => go(b.dataset.s); });
+go('recall');
+</script>
+</body>
+</html>
