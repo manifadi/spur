@@ -289,7 +289,94 @@ const QUIZ_RESULT = {
   poor: { state: 'wrong', icon: 'rotate-ccw', color: 'var(--spur-coral-shade)', title: 'Nicht ganz.', btn: 'wrong', wait: 3200 },
 };
 
-function QuizBody({ quiz, sound, onDone, onGrade }) {
+// Ton zum Ergebnis (gradeListen/gradeMatch liefern good/partial/poor).
+const GRADE_SOUND = { good: 'correct', partial: 'partial', poor: 'wrong' };
+
+function QuizResult({ grade, solution, onDone }) {
+  const r = QUIZ_RESULT[grade];
+  return (
+    <div key="result" className="a-fade stack" style={{ gap: 10 }} role="status" aria-live="polite">
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: r.color, font: 'var(--type-headline)' }}>
+        <Icon name={r.icon} size={24} strokeWidth={2.4} />{r.title}
+      </span>
+      {grade !== 'good' && <p style={{ font: 'var(--type-body)', fontSize: 'var(--text-body-l)', color: 'var(--text-ink)', marginTop: -4 }}>{solution}</p>}
+      <Button variant={r.btn} full icon="play" onClick={onDone}>Weiter hören</Button>
+    </div>
+  );
+}
+
+/** Zwischenfrage mit Kacheln: „Stimmt das?“ (true_false) oder Antwort(en) wählen (choice). */
+function TileQuiz({ quiz, sound, onDone, onGrade, seed }) {
+  const tf = quiz.type === 'true_false';
+  const options = tf ? [true, false] : seededShuffle(quiz.options, seed);
+  const need = tf ? 1 : quiz.correct.length;
+  const [sel, setSel] = useState([]);
+  const [grade, setGrade] = useState(null);
+  const r = grade && QUIZ_RESULT[grade];
+  useEffect(() => {
+    if (!r) return undefined;
+    const t = setTimeout(onDone, r.wait);
+    return () => clearTimeout(t);
+  }, [grade]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (o) => {
+    if (grade) return;
+    if (sound) sounds.select();
+    setSel((cur) => (need === 1 ? [o] : cur.includes(o) ? cur.filter((x) => x !== o) : cur.length < need ? [...cur, o] : cur));
+  };
+  const isRight = (o) => (tf ? o === quiz.correct : quiz.correct.includes(o));
+  const check = () => {
+    const g = tf ? (sel[0] === quiz.correct ? 'good' : 'poor') : gradeMatch(sel, quiz.correct).grade;
+    setGrade(g);
+    onGrade?.(g);
+    if (sound) sounds[GRADE_SOUND[g]]?.();
+    if (g === 'good' && navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore */ }
+  };
+  const state = (o) => {
+    if (!grade) return sel.includes(o) ? 'sel' : '';
+    if (isRight(o)) return 'right';
+    return sel.includes(o) ? 'wrong' : 'dim';
+  };
+  return (
+    <div className="stack" style={{ gap: 14 }}>
+      {tf ? (
+        <>
+          <h3 style={{ font: 'var(--type-headline)', color: 'var(--text-ink)' }}>Stimmt das?</h3>
+          <p className="quiz-statement">{quiz.statement}</p>
+          <div className="quiz-tf" role="radiogroup" aria-label="Stimmt das?">
+            {options.map((o) => (
+              <button key={String(o)} type="button" role="radio" aria-checked={sel.includes(o)} aria-label={o ? 'Stimmt' : 'Stimmt nicht'}
+                className={`tile quiz-tf-btn ${o ? 'yes' : 'no'} ${state(o)}`} disabled={!!grade} onClick={() => toggle(o)}>
+                <Icon name={o ? 'check' : 'x'} size={40} strokeWidth={3.4} />
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="stack" style={{ gap: 2 }}>
+            <h3 style={{ font: 'var(--type-headline)', color: 'var(--text-ink)', textWrap: 'pretty' }}>{quiz.prompt}</h3>
+            {need > 1 && <span className="quiz-need">Wähle {numWord(need)}</span>}
+          </div>
+          <div className={need > 1 ? 'quiz-chips' : 'quiz-tiles'} role={need > 1 ? 'group' : 'radiogroup'}>
+            {options.map((o) => (
+              <button key={o} type="button" role={need > 1 ? 'checkbox' : 'radio'} aria-checked={sel.includes(o)}
+                className={`tile quiz-tile ${state(o)}`} disabled={!!grade} onClick={() => toggle(o)}>{o}</button>
+            ))}
+          </div>
+        </>
+      )}
+      {r ? <QuizResult grade={grade} solution={quiz.solution} onDone={onDone} />
+        : <Button full disabled={sel.length !== need} onClick={check}>Prüfen</Button>}
+    </div>
+  );
+}
+
+function QuizBody({ quiz, sound, onDone, onGrade, seed = '' }) {
+  if (quiz.type) return <TileQuiz quiz={quiz} sound={sound} onDone={onDone} onGrade={onGrade} seed={seed} />;
+  return <FreeQuiz quiz={quiz} sound={sound} onDone={onDone} onGrade={onGrade} />;
+}
+
+function FreeQuiz({ quiz, sound, onDone, onGrade }) {
   const [answer, setAnswer] = useState('');
   const [grade, setGrade] = useState(null);
   const box = useRef(null);
@@ -310,7 +397,7 @@ function QuizBody({ quiz, sound, onDone, onGrade }) {
     document.activeElement?.blur?.();
     setGrade(g);
     onGrade?.(g);
-    if (sound) sounds[g]?.();
+    if (sound) sounds[GRADE_SOUND[g]]?.();
     if (g === 'good' && navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore */ }
   };
   return (
@@ -321,13 +408,7 @@ function QuizBody({ quiz, sound, onDone, onGrade }) {
         placeholder="Kurz aus dem Kopf …" enterKeyHint="done"
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (answer.trim()) check(); } }} />
       {r ? (
-        <div key="result" className="a-fade stack" style={{ gap: 12 }} role="status" aria-live="polite">
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: r.color, font: 'var(--type-headline)' }}>
-            <Icon name={r.icon} size={24} strokeWidth={2.4} />{r.title}
-          </span>
-          {grade !== 'good' && <p style={{ font: 'var(--type-body)', fontSize: 'var(--text-body-l)', color: 'var(--text-ink)', marginTop: -4 }}>Gesucht war: {quiz.solution}</p>}
-          <Button variant={r.btn} full icon="play" onClick={onDone}>Weiter hören</Button>
-        </div>
+        <QuizResult grade={grade} solution={`Gesucht war: ${quiz.solution}`} onDone={onDone} />
       ) : (
         <div key="ask" className="stack" style={{ gap: 4 }}>
           <Button full disabled={!answer.trim()} onClick={() => check()}>Prüfen</Button>
@@ -434,7 +515,7 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
               <span className="overline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--track-listen-shade)' }}>
                 <Icon name="zap" size={15} />Kurze Zwischenfrage
               </span>
-              <QuizBody key={pop.n} quiz={quizzes[pop.n]} sound={sound} onDone={closeQuiz} onGrade={setPopGrade} />
+              <QuizBody key={pop.n} quiz={quizzes[pop.n]} sound={sound} onDone={closeQuiz} onGrade={setPopGrade} seed={`${card.item.id}#${pop.n}`} />
             </div>
           ) : (
             <div key="listen" className="a-fade stack" style={{ gap: 4 }}>
@@ -527,7 +608,7 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
           : <Button full disabled={!heard || speech.playing} onClick={() => { speech.stop(); onNext(); }}>Weiter zu den Fragen</Button>}
       </div>
       <Sheet open={!!pop} title="Kurze Zwischenfrage" closable={false}>
-        {pop && <QuizBody key={pop.n} quiz={quizzes[pop.n]} sound={sound} onDone={closeQuiz} />}
+        {pop && <QuizBody key={pop.n} quiz={quizzes[pop.n]} sound={sound} onDone={closeQuiz} seed={`${card.item.id}#${pop.n}`} />}
       </Sheet>
     </>
   );

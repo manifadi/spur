@@ -7,7 +7,11 @@
 //          einer eigenen Session gespielt. Ein Ringsegment am Knoten = ein Teil.
 // Item     Dialog { id, type: 'dialog', title, characterId, text | lines[{who,text,tone?}], tone?, popQuiz?, subExercises[], worldRefs }
 //          tone: optionale Sprechanweisung ("seufzt, genervt"), für ausdrucksstärkere Vertonung.
-//          popQuiz: Zwischenfragen beim ersten Hören [{ after, prompt, answers[[..]], solution }].
+//          popQuiz: Zwischenfragen beim ersten Hören. Drei Formen (alle mit `after`):
+//            Freitext      { after, prompt, answers[[..]], solution }
+//            Stimmt das?   { after, type: 'true_false', statement, correct: true|false, solution }
+//            Kacheln       { after, type: 'choice', prompt, options[], correct[], solution }
+//                          eine richtige = eine Antwort wählen, mehrere = „Wähle N“
 //          "after" ist eine Textstelle, nach der das Audio anhält (bei lines: nach dieser Zeile,
 //          beim Monolog: genau dort, die Stelle muss ein Satzende sein). Zählt nicht für Intervalle.
 //          Text   { id, type: 'text', title, topic, paragraphs[], keyPoints[], subExercises[] }
@@ -125,6 +129,21 @@ export function dialogPlainText(item) {
  * Monolog an der Stelle geteilt; `quiz` am Abschnitt heißt "danach Frage Nr. quiz stellen".
  * Wird von der Vertonung (scripts/audio.mjs) und der Gerätestimme gleich genutzt.
  */
+/** Prüft die Form einer Zwischenfrage; null, wenn alles passt. */
+export function popQuizError(q) {
+  if (!q.after || !q.solution) return 'after/solution fehlt';
+  if (q.type === 'true_false') return typeof q.correct === 'boolean' && q.statement ? null : 'statement oder correct (true/false) fehlt';
+  if (q.type === 'choice') {
+    if (!q.prompt || !(q.options?.length >= 2) || !q.correct?.length) return 'prompt/options/correct fehlt';
+    if (new Set(q.options).size !== q.options.length) return 'doppelte options';
+    if (q.correct.some((c) => !q.options.includes(c))) return 'correct steht nicht in options';
+    if (q.correct.length >= q.options.length) return 'mindestens eine Option muss falsch sein';
+    return null;
+  }
+  if (q.type) return `unbekannter type "${q.type}"`;
+  return q.prompt && q.answers?.length ? null : 'prompt/answers fehlt';
+}
+
 export function audioParts(item) {
   const quiz = item.popQuiz || [];
   if (item.lines) {
@@ -164,7 +183,8 @@ export function validateChapters(chapters) {
           if (!it.text && !it.lines?.length) errors.push(`Dialog ${it.id}: text oder lines fehlt`);
           for (const [qi, q] of (it.popQuiz || []).entries()) {
             const where = `Zwischenfrage ${it.id}#${qi + 1}`;
-            if (!q.after || !q.prompt || !q.solution || !q.answers?.length) errors.push(`${where}: after/prompt/answers/solution fehlt`);
+            const shapeError = popQuizError(q);
+            if (shapeError) errors.push(`${where}: ${shapeError}`);
             else if (!audioParts(it).some((p) => p.quiz === qi)) errors.push(`${where}: Textstelle "${q.after}" nicht gefunden`);
             else if (!it.lines && !/[.!?…]["“]?$/.test(q.after)) errors.push(`${where}: "${q.after}" endet nicht am Satzende`);
           }

@@ -47,25 +47,25 @@
      "popQuiz": [
       {
        "after": "Funktioniert der überhaupt?",
-       "prompt": "Wie viel wollte der Verkäufer zuerst für den Plattenspieler?",
-       "answers": [
-        [
-         "40",
-         "vierzig"
-        ]
-       ],
-       "solution": "40 Euro."
+       "type": "true_false",
+       "statement": "Emre hat 40 Euro für den Plattenspieler bezahlt.",
+       "correct": false,
+       "solution": "Stimmt nicht: Der Verkäufer wollte 40 Euro, Emre hat ihn auf 25 runtergehandelt."
       },
       {
        "after": "nur die Glocke klemmt.",
+       "type": "choice",
        "prompt": "Was sammelt Sophie?",
-       "answers": [
-        [
-         "Uhren",
-         "Uhr"
-        ]
+       "options": [
+        "Uhren",
+        "Schallplatten",
+        "Postkarten",
+        "Briefmarken"
        ],
-       "solution": "Uhren."
+       "correct": [
+        "Uhren"
+       ],
+       "solution": "Uhren. Deshalb hat Emre ihr die Stempeluhr mitgebracht."
       }
      ],
      "subExercises": [
@@ -175,14 +175,19 @@
      "popQuiz": [
       {
        "after": "die Uhrzeit draufgestempelt",
-       "prompt": "Was hat man früher morgens in die Stempeluhr gesteckt?",
-       "answers": [
-        [
-         "Karte",
-         "Stempelkarte"
-        ]
+       "type": "choice",
+       "prompt": "Was weißt du jetzt über die Stempeluhr?",
+       "options": [
+        "Sie kommt aus Wuppertal",
+        "Ihre Glocke klemmt",
+        "Sie kommt aus Bielefeld",
+        "Sie tickt nicht mehr"
        ],
-       "solution": "Seine Karte."
+       "correct": [
+        "Sie kommt aus Wuppertal",
+        "Ihre Glocke klemmt"
+       ],
+       "solution": "Sie kommt aus einer Fabrik in Wuppertal, und ihre Glocke klemmt. Ticken tut sie noch."
       }
      ],
      "subExercises": [
@@ -290,13 +295,10 @@
      "popQuiz": [
       {
        "after": "Was hat es gekostet?",
-       "prompt": "Wo hat der Uhrmacher seine Werkstatt?",
-       "answers": [
-        [
-         "Altstadt"
-        ]
-       ],
-       "solution": "In der Altstadt."
+       "type": "true_false",
+       "statement": "Ein Uhrmacher am Kanal hat die Glocke repariert.",
+       "correct": false,
+       "solution": "Stimmt nicht: Der Uhrmacher hat seine Werkstatt in der Altstadt."
       }
      ],
      "subExercises": [

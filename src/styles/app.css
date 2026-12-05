@@ -242,3 +242,26 @@ img{-webkit-user-drag:none}
 .radio-dots i{width:8px;height:8px;border-radius:50%;background:var(--surface-locked);transition:background var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
 .radio-dots i.done{background:var(--track-listen)}
 .radio-dots i.cur{background:var(--track-listen);transform:scale(1.35)}
+
+/* Zwischenfragen mit Kacheln (TileQuiz in Lesson.jsx): Stimmt das? · eine Antwort · Wähle N. */
+.quiz-statement{font:var(--type-body);font-size:var(--text-body-l);font-weight:700;color:var(--text-ink);
+  padding:12px 14px;border-radius:var(--radius-md);background:var(--surface-sunken);border-left:4px solid var(--track-listen)}
+.quiz-tf{display:flex;gap:14px;justify-content:center}
+.quiz-tf-btn{width:112px;height:88px;display:grid;place-items:center;border-radius:18px;padding:0}
+.quiz-tf-btn.yes{color:var(--track-listen)}
+.quiz-tf-btn.no{color:var(--spur-coral)}
+.quiz-tiles{display:flex;flex-direction:column;gap:10px}
+.quiz-chips{display:flex;flex-wrap:wrap;gap:10px}
+.quiz-tile{padding:12px 16px;font:var(--type-body);font-size:var(--text-body-l);font-weight:800;text-align:center}
+.quiz-chips .quiz-tile{flex:1 1 calc(50% - 5px);padding:12px 10px}
+.quiz-need{font:var(--type-label);font-weight:800;color:var(--track-listen-shade);text-transform:uppercase;letter-spacing:var(--tracking-wide)}
+.quiz-tile.sel,.quiz-tf-btn.sel{--tile-bg:var(--select-bg);--tile-line:var(--select-line);--tile-fg:var(--select-fg)}
+.quiz-tile.right,.quiz-tf-btn.right{--tile-bg:var(--state-correct-soft);--tile-line:var(--spur-green);--tile-fg:var(--spur-green-shade);color:var(--spur-green-shade)}
+.quiz-tile.wrong,.quiz-tf-btn.wrong{--tile-bg:var(--state-wrong-soft);--tile-line:var(--spur-coral);--tile-fg:var(--spur-coral-shade);color:var(--spur-coral-shade)}
+.quiz-tile.dim,.quiz-tf-btn.dim{opacity:.5}
+.quiz-tile:disabled,.quiz-tf-btn:disabled{cursor:default}
+.quiz-tile.right,.quiz-tf-btn.right{animation:quiz-pop 320ms var(--ease-out)}
+.quiz-tile.wrong,.quiz-tf-btn.wrong{animation:quiz-shake 360ms var(--ease-out)}
+@keyframes quiz-pop{40%{transform:scale(1.04)}}
+@keyframes quiz-shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){.quiz-tile.right,.quiz-tile.wrong,.quiz-tf-btn.right,.quiz-tf-btn.wrong{animation:none}}

@@ -19,8 +19,11 @@ aktualisiert und committet.
   Dev-Server, erstes Level ist der Flohmarkt.
   Emres Mimiken farblich angeglichen (Shirt blinkte beim Sprechen); das Asset-Skript macht
   das jetzt für jede Figur automatisch.
-- **Nächster Schritt:** 1.3 (Fragetypen „Stimmt das?“ und „Wähle 2“, Zwischenfragen mit Kacheln
-  statt Freitext)
+  Zwischenfragen gibt es jetzt als Kacheln: „Stimmt das?“ (✓/✗), eine Antwort wählen und
+  „Wähle zwei“. Alle vier Flohmarkt-Zwischenfragen sind umgestellt; andere Kapitel nutzen
+  weiter Freitext, bis sie in Phase 3 neu geschrieben werden.
+- **Nächster Schritt:** 1.4 (Abschluss-Screen mit Miro, Federn, Genauigkeit, „In einer Woche
+  triffst du Emre wieder“)
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Der Flohmarkt gehört zum Kapitel „Querbeet“ (Spur gemischt) und erscheint im Viertel nur,
@@ -104,8 +107,13 @@ nur eine neue Hülle.
   Radio-Aufbau (Klassen `.radio*` in `app.css`), alle anderen den bisherigen Screen. Die
   Zwischenfrage ist noch Freitext; Kacheln und neue Fragetypen kommen in 1.3, der Look der
   Fragen nach dem Hören in R.1.
-- [ ] **1.3 Fragetypen ergänzen**, die es im Inhalt noch nicht gibt: „Stimmt das?“ und
+- [x] **1.3 Fragetypen ergänzen**, die es im Inhalt noch nicht gibt: „Stimmt das?“ und
   „Wähle 2“ als Felder im Kapitel-JSON, Content-Check erweitern.
+  *Erledigt:* `popQuiz` kennt drei Formen (Schema in `src/engine/content.js`, Prüfung
+  `popQuizError`, Tests in `content.test.js`): `type: "true_false"` mit `statement`/`correct`,
+  `type: "choice"` mit `options`/`correct` (ab 2 richtigen erscheint „Wähle zwei“), ohne
+  `type` wie bisher Freitext. Bewertung wie bei den Fragen nach dem Hören: ein falsches
+  Kärtchen zählt als falsch. Antwortreihenfolge pro Frage fest gemischt.
 - [ ] **1.4 Abschluss-Screen** mit Miro, Federn, Genauigkeit, „In einer Woche triffst du Emre
   wieder“. Vorhandene `Celebrations.jsx` anpassen.
 - [ ] **1.5 Push und am Handy spielen.** Bildgewichte, Audio-Start auf iOS (erster Tap
