@@ -63,13 +63,13 @@ test('placesWithNodes: Fälliges vor Aktuellem, Gesperrtes startet nichts', () =
 });
 
 test('reunionOf: erste Figur mit Porträt, Tage bis zur Fälligkeit', () => {
-  const items = [{ characterId: 'sophie' }, { characterId: 'emre' }];
+  const items = [{ characterId: 'mia' }, { characterId: 'emre' }];
   const r = reunionOf(world, items, () => '2026-12-09', '2026-12-05');
   assert.equal(r.characterId, 'emre');
   assert.equal(r.days, 4);
   assert.equal(r.place, 'Flohmarkt im Park');
   assert.equal(reunionOf(world, items, () => null, '2026-12-05'), null);
-  assert.equal(reunionOf(world, [{ characterId: 'sophie' }], () => '2026-12-06', '2026-12-05'), null);
+  assert.equal(reunionOf(world, [{ characterId: 'mia' }], () => '2026-12-06', '2026-12-05'), null);
 });
 
 test('reunionWhen', () => {

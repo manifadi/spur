@@ -15,7 +15,7 @@ import { readSeconds, cardIdsOfItem } from '../engine/content.js';
 import { speakSegments, stopSpeaking } from '../lib/tts.js';
 import { dialogSpeakers, deviceSegments, answerSegments, personByName, segmentWeights } from '../lib/voice.js';
 import { hasAudio, playItem, audioFiles } from '../lib/audio.js';
-import { Scene } from '../world/Scene.jsx';
+import { Scene, canStage } from '../world/Scene.jsx';
 import { sceneOf, reunionOf, portraitOf } from '../engine/world.js';
 import { WORLD } from '../lib/voice.js';
 import { sounds } from '../lib/sound.js';
@@ -493,7 +493,8 @@ function ListenOnly({ entry, card, onNext, sourceOnly = false }) {
   const activeName = speech.playing && !pop ? (speech.who || (speakers.length === 1 ? speakers[0].name : null)) : null;
   const size = speakers.length > 2 ? 64 : speakers.length === 2 ? 80 : 96;
   // Ort mit Bildern (z. B. Flohmarkt): Szene statt Kreise mit Initialen.
-  const stage = sceneOf(WORLD, card.item)?.scene ? sceneOf(WORLD, card.item) : null;
+  const sc = sceneOf(WORLD, card.item);
+  const stage = canStage(sc) ? sc : null;
   const lead = sourceOnly
     ? 'Keine Fragen, keine Wertung. So oft du magst.'
     : `${quizzes.length > 1 ? `Zwischendurch kommen ${numWord(quizzes.length)} kurze Fragen.` : quizzes.length ? 'Zwischendurch kommt eine kurze Frage.' : 'Die Fragen kommen danach.'} Den Text siehst du nicht — nur die Stimmen zählen.`;
@@ -794,7 +795,7 @@ function FollowUpExercise({ entry, card, onCheck, help, sound, graded }) {
     <>
       <div className="q-body" style={{ ...body, gap: 14 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
-        {place?.scene ? (
+        {place && (place.scene || char?.portrait?.length) ? (
           <div className="q-meet">
             <Scene place={place} cast={[{ id: person.id, name: person.name, initials: person.initials, tone: person.tone }]}
               activeName={null} clock={null} mood={mood} height={190} />

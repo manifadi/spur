@@ -127,6 +127,16 @@ aktualisiert und committet.
   Gemini erlaubt gratis nur ~10 Bilder am Tag → ~4 Figuren pro Tag. Offen: 34 Figuren, dann
   10 Szenen (je 2 Ebenen). Reihenfolge nach Stufen: Frau Sommer, Jonte, Lea; dann Café,
   Bei Marta, Omas Garten; dann Stufe 3 und 4. Personenbeschreibungen: Abschnitt „Figuren-Steckbriefe“.
+- **2.2 gebaut** (2026-12-06): Viertel-Tab zeigt die Stadtkarte (`WorldMap` in
+  `src/screens/Viertel.jsx`, Stile `.map-*` in `app.css`): scrollt in beide Richtungen (Karte
+  1,74 × Bildschirmbreite), startet am nächsten fälligen/neuen Ort, Köpfe skalieren mit dem
+  Abstand zur Mitte (72–110 %, Zielort fest 100 %), Zustände fällig/neu/offen/erledigt/gesperrt,
+  Nebel über gesperrten Stufen mit „Ab Stufe N · noch X Level“, Knopf „Zum …“, Ort-Sheet mit
+  Szene, Leuten, Fortschritt und Start. Die alte Ortsliste ist weg.
+- **Szenen mit zwei Figuren:** Haben zwei Sprecher ein Porträt, stehen beide auf der Bühne
+  (`scene.duo` in world.json, Flohmarkt: Emre links, Sophie rechts), jede mit eigenem Mund und
+  eigener Blase. Orte ohne eigene Bilder zeigen die Figur vor einer schlichten warmen Fläche
+  (`PLAIN` in `Scene.jsx`), sobald sie ein Porträt hat (Frau Berger im Treppenhaus).
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
@@ -302,7 +312,7 @@ Welcher Screen wo erneuert wird:
 - [x] **2.1 Karte entwerfen**: Orte festlegen (Liste unten), grobe Anordnung in Figma oder als
   Skizze, dann eine große Karte per Gemini im Stil C (von schräg oben, ohne Text, Orte gut
   unterscheidbar). Lieber eine hohe Karte zum Scrollen als eine winzige.
-- [ ] **2.2 `Map`-Screen**: Karte scrollbar, Orte als Tipp-Flächen, Köpfe der Personen auf der
+- [x] **2.2 `Map`-Screen**: Karte scrollbar, Orte als Tipp-Flächen, Köpfe der Personen auf der
   Karte, Zustände: neu (leuchtet), heute fällig (Ausrufezeichen wie bei Duolingo),
   erledigt, gesperrt (grau, mit Grund). Ein Tipp öffnet ein Sheet „Emre · Flohmarkt · 3 Teile“
   → Start.

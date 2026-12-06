@@ -56,7 +56,8 @@
   "locations": [
     { "id": "flohmarkt", "name": "Flohmarkt im Park", "stage": 1, "map": { "x": 0.765, "y": 0.775 }, "people": ["emre", "sophie"],
       "scene": { "back": "scenes/flohmarkt-hinten.webp", "front": "scenes/flohmarkt-vorne.webp",
-                 "stand": { "x": 0.5, "y": 0.275, "w": 0.71 } } },
+                 "stand": { "x": 0.5, "y": 0.275, "w": 0.71 },
+                 "duo": [{ "x": 0.28, "y": 0.292, "w": 0.6 }, { "x": 0.72, "y": 0.308, "w": 0.6 }] } },
     { "id": "treppenhaus", "name": "Treppenhaus", "stage": 1, "map": { "x": 0.288, "y": 0.754 }, "people": ["frau-berger"] },
     { "id": "buero", "name": "Büro", "stage": 3, "map": { "x": 0.307, "y": 0.267 }, "people": ["thomas", "sandra", "jana", "tobias", "kolja", "ida"] },
     { "id": "cafe", "name": "Café am Platz", "stage": 2, "map": { "x": 0.506, "y": 0.400 }, "people": ["mia", "paul", "aylin", "kim", "deniz", "carla", "jakob", "nele"] },

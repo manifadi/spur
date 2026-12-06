@@ -224,6 +224,9 @@ img{-webkit-user-drag:none}
 .scene-bubble::after{content:"";position:absolute;bottom:-6px;width:12px;height:12px;background:#fff;box-shadow:2px 2px 0 0 var(--border-default);transform:rotate(45deg)}
 .scene-bubble.from-left{transform-origin:10% 100%}
 .scene-bubble.from-left::after{left:16px}
+.scene-bubble.from-right{transform-origin:90% 100%}
+.scene-bubble.from-right::after{right:16px}
+.scene-plain{background:linear-gradient(#FBE9D2 0 62%,#F1D3AE 62%)}
 .scene-off{left:12px;transform-origin:90% 100%}
 .scene-off::after{right:20px}
 .scene-who{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900}
@@ -436,3 +439,32 @@ img{-webkit-user-drag:none}
 @keyframes world-fog{from{opacity:1}to{opacity:0}}
 @keyframes world-sheet{from{transform:translateY(110%)}to{transform:none}}
 @keyframes world-fly{0%{transform:translate(0,0) rotate(8deg)}35%{transform:translate(170px,-40px) rotate(-4deg)}70%{transform:translate(330px,10px) rotate(6deg)}100%{transform:translate(560px,-60px) rotate(-6deg)}}
+
+/* 2.2 Karte der Stadt (src/screens/Viertel.jsx). */
+.map-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:#6E8A4E;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.map-scroll::-webkit-scrollbar{display:none}
+.map-plane{position:relative}
+.map-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.map-fog{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(rgba(246,246,252,.86),rgba(246,246,252,.78) 78%,rgba(246,246,252,0))}
+.map-fog-chip{position:absolute;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 12px;border-radius:999px;
+  background:rgba(56,54,79,.84);color:#fff;font:var(--type-overline);font-weight:900;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
+.map-mark{--s:1;position:absolute;width:0;height:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transform:scale(var(--s));transition:transform 160ms var(--ease-out)}
+.map-mark>*{position:absolute;left:0;top:0}
+.map-head{transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.map-head.grey{background:#E4E2EE;color:#8F8DA6;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 3px 0 rgba(0,0,0,.12)}
+.map-mark:active .map-head{transform:translate(-50%,-50%) scale(.94)}
+.map-halo{display:none;transform:translate(-50%,-50%);border-radius:50%}
+.st-due .map-halo{display:block;width:70px;height:70px;background:rgba(255,191,31,.55)}
+.st-new .map-halo{display:block;width:86px;height:86px;background:rgba(255,191,31,.35);animation:map-glow 2.4s var(--ease-sine) infinite}
+@keyframes map-glow{50%{transform:translate(-50%,-50%) scale(1.1);opacity:.7}}
+.map-label{transform:translate(-50%,34px);white-space:nowrap;padding:3px 9px;border-radius:999px;background:#fff;color:var(--spur-ink,#38364F);
+  font:900 12px/16px var(--font-display);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.st-fog .map-label,.st-locked .map-label{transform:translate(-50%,27px);color:#9A98AE;font-size:11px}
+.map-badge{transform:translate(12px,-34px);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;color:#fff;font:900 14px/1 var(--font-display)}
+.map-badge.due{background:var(--spur-amber)}
+.map-badge.done{background:var(--spur-green);transform:translate(12px,-32px);width:22px;height:22px}
+.map-new{transform:translate(-50%,-46px);padding:2px 7px;border-radius:999px;background:var(--spur-brand);color:#fff;font:900 10px/14px var(--font-display);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.map-back{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;
+  border:2px solid var(--border-default);background:#fff;color:var(--spur-brand);font:900 13px var(--font-display);box-shadow:0 4px 0 rgba(0,0,0,.16);cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.st-new .map-halo{animation:none}.map-mark{transition:none}}
