@@ -431,3 +431,8 @@ img{-webkit-user-drag:none}
 }
 /* R.3: Zs über dem schlafenden Miro */
 @keyframes state-zzz{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translate(18px,-46px) scale(1.1);opacity:0}}
+/* 2.4 Welt wird größer */
+@keyframes world-zoom{from{transform:scale(3.2)}to{transform:scale(1)}}
+@keyframes world-fog{from{opacity:1}to{opacity:0}}
+@keyframes world-sheet{from{transform:translateY(110%)}to{transform:none}}
+@keyframes world-fly{0%{transform:translate(0,0) rotate(8deg)}35%{transform:translate(170px,-40px) rotate(-4deg)}70%{transform:translate(330px,10px) rotate(6deg)}100%{transform:translate(560px,-60px) rotate(-6deg)}}

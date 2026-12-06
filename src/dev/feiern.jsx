@@ -3,7 +3,8 @@
 // Spielstand ("feiern-state"), der echte Fortschritt bleibt unberührt.
 import { useState } from 'react';
 import { StoreProvider } from '../store.jsx';
-import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, InfinityUnlocked } from '../screens/Celebrations.jsx';
+import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, InfinityUnlocked, WorldGrows } from '../screens/Celebrations.jsx';
+import { Viertel } from '../screens/Viertel.jsx';
 import { AllDone, HeartsEmpty, StreakBroken } from '../screens/States.jsx';
 import { SettingsSheet } from '../screens/Settings.jsx';
 import { Onboarding } from '../screens/Onboarding.jsx';
@@ -40,6 +41,8 @@ const SCREENS = [
   { id: 'gerissen', label: 'Gerissen', init: brokenState, render: (k) => <StreakBroken key={k} onNext={noop} /> },
   { id: 'profil', label: 'Profil', render: (k) => <div key={k} className="screen"><SettingsSheet open onClose={noop} /></div> },
   { id: 'begruessung', label: 'Begrüßung', render: (k) => <Onboarding key={k} onDone={noop} /> },
+  { id: 'viertel', label: 'Viertel', render: (k) => <Viertel key={k} onOpenNode={noop} /> },
+  { id: 'welt', label: 'Welt wächst', render: (k) => <WorldGrows key={k} stage={2} places={['Café am Platz', 'Bei Marta', 'Omas Garten']} onNext={noop} /> },
   { id: 'unendlich', label: '∞', render: (k) => <InfinityUnlocked key={k} days={7} onNext={() => {}} /> },
 ];
 

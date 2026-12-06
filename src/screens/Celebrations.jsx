@@ -400,3 +400,57 @@ export function ChapterDone({ chapterId, onNext }) {
     </div>
   );
 }
+
+/* ---- Deine Welt wird größer (Plan 2.4, Prototyp feiern-animiert.html s4) --------------
+   Die Karte zoomt aus einem Nebel-Spot heraus, Miro fliegt quer drüber, dann kommt von unten
+   die Karte mit der neuen Stufe und den neuen Orten. */
+const STAGE_NAMES = ['Haus', 'Block', 'Viertel', 'Stadt'];
+
+export function WorldGrows({ stage, places = [], onNext }) {
+  const { state } = useStore();
+  useEffect(() => {
+    const t1 = setTimeout(() => { if (state.settings.sounds) sounds.world(); }, 500);
+    const t2 = setTimeout(() => buzz([30, 50, 30, 50, 60]), 2600);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const name = STAGE_NAMES[stage - 1] || 'Viertel';
+  const list = places.length > 2 ? `${places.slice(0, -1).join(', ')} und ${places[places.length - 1]}` : places.join(' und ');
+  return (
+    <div className="screen" style={{ background: '#8CC152', overflow: 'hidden' }}>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+        <div className="feier-anim" style={{ position: 'absolute', left: 0, right: 0, top: 0, transformOrigin: '81% 46%', animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
+          <img src={asset('map/viertel-karte.webp')} alt="" draggable={false} style={{ width: '100%', display: 'block' }} />
+        </div>
+        <div className="feier-anim rm-hide" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 81% 46%, rgba(20,18,48,0) 0, rgba(20,18,48,0) 26%, rgba(20,18,48,.55) 27%)',
+          animation: 'world-fog 2.2s cubic-bezier(.65,0,.35,1) .4s both' }} />
+      </div>
+      <span className="feier-anim" style={{ position: 'absolute', left: -130, top: 180, zIndex: 4, animation: 'world-fly 2.6s cubic-bezier(.45,0,.55,1) .6s both' }}>
+        <MiroRig size={110} wings="flap" body={null} sparks={false} />
+      </span>
+      <Confetti bursts={[{ at: 2600, y: 420, n: 120 }]} />
+      <div className="feier-anim" style={{ position: 'absolute', left: 14, right: 14, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 6, background: 'var(--surface-card)', borderRadius: 24,
+        padding: '22px 18px 18px', textAlign: 'center', boxShadow: '0 12px 30px -10px rgba(0,0,0,.35)', animation: 'world-sheet .6s var(--ease-out) 2.7s both' }}>
+        <span style={{ display: 'inline-block', background: 'var(--accent-xp-soft)', color: 'var(--badge-amber-fg, #9A6500)', font: 'var(--type-overline)', fontWeight: 900, letterSpacing: '.08em', padding: '5px 11px', borderRadius: 999 }}>
+          STUFE {stage} VON 4
+        </span>
+        <h2 style={{ font: 'var(--weight-black) 26px/1.15 var(--font-display)', color: 'var(--text-ink)', margin: '10px 0 6px' }}>Deine Welt wird größer</h2>
+        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: 0 }}>
+          {list ? `Jetzt warten ${list} auf dich.` : `Dein ${name} wartet auf dich.`}
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, margin: '16px 0 18px', font: 'var(--type-label)', fontWeight: 900, color: 'var(--text-subtle)' }}>
+          {STAGE_NAMES.map((n, i) => (
+            <span key={n} style={{ display: 'contents' }}>
+              {i > 0 && <span>›</span>}
+              <span style={{ padding: '5px 9px', borderRadius: 10,
+                background: i + 1 < stage ? 'var(--spur-green-soft)' : i + 1 === stage ? 'var(--spur-brand)' : 'var(--surface-sunken)',
+                color: i + 1 < stage ? 'var(--spur-green-shade)' : i + 1 === stage ? '#fff' : undefined }}>
+                {n}{i + 1 < stage ? ' ✓' : ''}
+              </span>
+            </span>
+          ))}
+        </div>
+        <Button full onClick={onNext}>{name} erkunden</Button>
+      </div>
+    </div>
+  );
+}

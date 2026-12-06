@@ -39,7 +39,7 @@ export function freshProgress() {
     hearts: MAX_HEARTS, heartsRefillAt: null, infiniteUntil: null,
     doneToday: 0, doneTodayDay: null, xpToday: 0,
     lessonsDone: {}, chaptersDone: {},
-    pendingStreakBroken: null, infiniteSeenDay: null,
+    pendingStreakBroken: null, infiniteSeenDay: null, worldStage: 1,
     popups: {}, lastPopupDay: null,
   };
 }

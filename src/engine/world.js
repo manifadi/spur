@@ -127,3 +127,56 @@ export function reunionOf(world, items, dueOf, today) {
   }
   return null;
 }
+
+/* ---- Die Welt wächst in Stufen (Plan 2.4) --------------------------------------------
+   Jeder Ort der Karte hat eine Stufe (world.json, "stage"): 1 Haus → 2 Block → 3 Viertel →
+   4 Stadt. Eine Stufe ist offen, wenn die vorige „voll“ ist: An jedem ihrer Orte sind
+   mindestens PER_PLACE Level geschafft (oder alle, wenn der Ort weniger hat). Innerhalb einer
+   offenen Stufe kommt der nächste Ort dazu, sobald die Orte davor voll sind (Reihenfolge wie
+   in world.json). Ein Ort, an dem schon etwas geschafft ist, bleibt immer offen. */
+
+export const STAGES = [
+  { n: 1, name: 'Haus' },
+  { n: 2, name: 'Block' },
+  { n: 3, name: 'Viertel' },
+  { n: 4, name: 'Stadt' },
+];
+export const PER_PLACE = 2;
+
+const stageOfPlace = (place) => place.stage || 3;
+const placeFull = (e) => e.done >= Math.min(e.total, PER_PLACE);
+
+/**
+ * entries: Ergebnis von placesWithNodes. Liefert { stage, entries }: stage ist die höchste
+ * offene Stufe; entries sind dieselben Einträge, gesperrte Orte mit next = null und
+ * lock = { reason: 'stage', stage } (Stufe noch zu) oder { reason: 'soon', left } (noch
+ * `left` Level in dieser Stufe, dann kommt der Ort dazu).
+ */
+export function worldStages(entries) {
+  const stages = [...new Set(entries.map((e) => stageOfPlace(e.place)))].sort((a, b) => a - b);
+  let open = stages[0] ?? 1;
+  for (const s of stages) {
+    if (s > open) break;
+    const inStage = entries.filter((e) => stageOfPlace(e.place) === s);
+    if (inStage.every(placeFull)) {
+      const later = stages.find((x) => x > s);
+      if (later != null) open = later;
+    }
+  }
+  const out = [];
+  for (const s of stages) {
+    const inStage = entries.filter((e) => stageOfPlace(e.place) === s);
+    let left = 0; // fehlende Level an den Orten davor, bis sie „voll“ sind
+    inStage.forEach((e) => {
+      // Ein Ort mit Fortschritt bleibt immer offen (Wiedersehen dürfen nie gesperrt sein).
+      if (e.done > 0) out.push({ ...e, lock: null });
+      else if (s > open) out.push({ ...e, next: null, lock: { reason: 'stage', stage: s } });
+      else if (left === 0) out.push({ ...e, lock: null });
+      else out.push({ ...e, next: null, lock: { reason: 'soon', left } });
+      left += Math.max(0, Math.min(e.total, PER_PLACE) - e.done);
+    });
+  }
+  // Ursprüngliche Reihenfolge beibehalten.
+  const byId = new Map(out.map((e) => [e.place.id, e]));
+  return { stage: open, entries: entries.map((e) => byId.get(e.place.id)) };
+}

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useStore } from '../store.jsx';
 import { buildPath } from '../engine/game.js';
-import { placesWithNodes, portraitOf, initials } from '../engine/world.js';
+import { placesWithNodes, portraitOf, initials, worldStages, STAGES } from '../engine/world.js';
+import { WorldGrows } from './Celebrations.jsx';
 import { WORLD, personTone } from '../lib/voice.js';
 import { Icon } from '../ds/Icon.jsx';
 import { Mascot, SpeechBubble } from '../ds/feedback.jsx';
@@ -63,8 +64,9 @@ const STATUS = {
 };
 
 function PlaceCard({ entry, onOpen }) {
-  const { place, next, done, total } = entry;
-  const st = STATUS[next?.status || 'locked'];
+  const { place, next, done, total, lock } = entry;
+  const base = STATUS[next?.status || 'locked'];
+  const st = !lock ? base : { ...base, label: lock.reason === 'soon' ? `Noch ${lock.left} Level` : `Stufe ${lock.stage}` };
   const names = place.people.map((id) => WORLD.byId.get(id)?.name).filter(Boolean);
   const locked = !next;
   return (
@@ -90,34 +92,72 @@ function PlaceCard({ entry, onOpen }) {
 }
 
 export function Viertel({ anim, onOpenNode }) {
-  const { state, index } = useStore();
+  const { state, index, update } = useStore();
   const [settings, setSettings] = useState(false);
-  // Im Viertel gelten alle Kapitel (auch „Querbeet“), egal welches Training eingestellt ist,
-  // und jeder Ort schaltet seine Gespräche selbst frei (Plan 2.4 klärt die endgültige Regel).
+  // Im Viertel gelten alle Kapitel (auch „Querbeet“), egal welches Training eingestellt ist.
+  // Jeder Ort schaltet seine Gespräche selbst frei, die Orte selbst kommen in Stufen dazu (2.4).
   const nodes = buildPath(index, { ...state, settings: { ...state.settings, track: 'both' } }).flatMap((g) => g.nodes);
-  const places = placesWithNodes(WORLD, nodes, { perPlace: true });
-  // Offene Orte zuerst (Fälliges, dann Neues), Gesperrtes ans Ende.
-  const rank = (e) => (e.next ? { due: 0, current: 1, done: 2 }[e.next.status] : 3);
-  const sorted = [...places].sort((a, b) => rank(a) - rank(b));
+  const { stage, entries } = worldStages(placesWithNodes(WORLD, nodes, { perPlace: true }));
+  const seen = state.progress.worldStage || 1;
+  // Offene Orte zuerst (Fälliges, dann Neues), dann „bald“, dann spätere Stufen.
+  const rank = (e) => (e.next ? { due: 0, current: 1, done: 2 }[e.next.status] : e.lock?.reason === 'soon' ? 3 : 4 + (e.lock?.stage || 0));
+  const sorted = [...entries].sort((a, b) => rank(a) - rank(b));
+  const open = sorted.filter((e) => !e.lock || e.lock.reason === 'soon');
+  const later = sorted.filter((e) => e.lock?.reason === 'stage');
+
+  if (stage > seen) {
+    const fresh = entries.filter((e) => e.place.stage === stage).map((e) => e.place.name);
+    return <WorldGrows stage={stage} places={fresh} onNext={() => update((s) => ({ ...s, progress: { ...s.progress, worldStage: stage } }))} />;
+  }
 
   return (
     <div className="screen">
       <PathHeader xpFrom={anim?.xpFrom} streakBump={anim?.streakBump} onMenu={() => setSettings(true)} />
       <div className="screen-body" style={{ padding: '8px var(--gutter-screen) 40px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, margin: '8px 0 18px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, margin: '8px 0 14px' }}>
           <Mascot pose="neutral" size={72} />
           <SpeechBubble tail="left" style={{ flex: 1 }}>
-            Willkommen in deinem Viertel! Die Karte male ich noch. Hier wohnen schon alle.
+            {stage === 1 ? 'Willkommen! Wir fangen klein an. Je mehr Leute du kennst, desto größer wird deine Welt.'
+              : 'Deine Welt wächst. Die Karte male ich noch.'}
           </SpeechBubble>
         </div>
-        <div className="stack" style={{ gap: 16 }}>
-          {sorted.map((e) => <PlaceCard key={e.place.id} entry={e} onOpen={onOpenNode} />)}
+        <StageSteps stage={stage} />
+        <div className="stack" style={{ gap: 16, marginTop: 16 }}>
+          {open.map((e) => <PlaceCard key={e.place.id} entry={e} onOpen={onOpenNode} />)}
         </div>
+        {later.length > 0 && (
+          <>
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, font: 'var(--weight-black) 18px/1.2 var(--font-display)', color: 'var(--text-muted)', margin: '28px 0 12px' }}>
+              <Icon name="lock" size={18} strokeWidth={2.6} /> Später in deiner Welt
+            </h3>
+            <div className="stack" style={{ gap: 16 }}>
+              {later.map((e) => <PlaceCard key={e.place.id} entry={e} onOpen={onOpenNode} />)}
+            </div>
+          </>
+        )}
         <p style={{ font: 'var(--type-label)', fontWeight: 600, color: 'var(--text-subtle)', textAlign: 'center', margin: '24px 8px 0' }}>
           Beta. Lese-Übungen und den Pfad gibt es, wenn du „Neues Viertel“ in den Einstellungen ausschaltest.
         </p>
       </div>
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
+    </div>
+  );
+}
+
+/** Stufen-Leiste: Haus ✓ › Block › Viertel › Stadt. */
+function StageSteps({ stage }) {
+  return (
+    <div aria-label={`Stufe ${stage} von 4`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, font: 'var(--type-label)', fontWeight: 900, color: 'var(--text-subtle)' }}>
+      {STAGES.map((s, i) => (
+        <span key={s.n} style={{ display: 'contents' }}>
+          {i > 0 && <span aria-hidden="true">›</span>}
+          <span style={{ padding: '5px 10px', borderRadius: 10,
+            background: s.n < stage ? 'var(--spur-green-soft)' : s.n === stage ? 'var(--spur-brand)' : 'var(--surface-sunken)',
+            color: s.n < stage ? 'var(--spur-green-shade)' : s.n === stage ? '#fff' : undefined }}>
+            {s.name}{s.n < stage ? ' ✓' : ''}
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

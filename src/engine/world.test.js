@@ -95,3 +95,47 @@ test('placesWithNodes perPlace: jeder Ort schaltet sein erstes offenes Gespräch
   assert.equal(open.flohmarkt.next.status, 'current');
   assert.equal(open.treppenhaus.next.lesson.id, 'y');
 });
+
+import { worldStages, PER_PLACE } from './world.js';
+
+const E = (id, stage, done, total = 3) => ({ place: { id, stage }, next: { id: `${id}-n` }, done, total });
+
+test('worldStages: Stufe 1 offen, erster Ort offen, weitere kommen alle 2 Level dazu', () => {
+  const r = worldStages([E('a', 1, 0), E('b', 1, 0), E('c', 2, 0)]);
+  assert.equal(r.stage, 1);
+  assert.equal(r.entries[0].lock, null);
+  assert.deepEqual(r.entries[1].lock, { reason: 'soon', left: PER_PLACE });
+  assert.deepEqual(r.entries[2].lock, { reason: 'stage', stage: 2 });
+  assert.equal(r.entries[2].next, null);
+});
+
+test('worldStages: nach 2 Leveln kommt der nächste Ort dazu', () => {
+  const r = worldStages([E('a', 1, 2), E('b', 1, 0), E('c', 2, 0)]);
+  assert.equal(r.entries[1].lock, null);
+  assert.equal(r.stage, 1);
+});
+
+test('worldStages: Stufe voll → nächste Stufe offen; kleine Orte zählen mit allen Leveln', () => {
+  const r = worldStages([E('a', 1, 2), E('b', 1, 1, 1), E('c', 2, 0), E('d', 3, 0)]);
+  assert.equal(r.stage, 2);
+  assert.equal(r.entries[2].lock, null);
+  assert.deepEqual(r.entries[3].lock, { reason: 'stage', stage: 3 });
+});
+
+test('worldStages: Ort mit Fortschritt bleibt offen (auch in späterer Stufe), Reihenfolge bleibt', () => {
+  const r = worldStages([E('x', 2, 1), E('a', 1, 0)]);
+  assert.deepEqual(r.entries.map((e) => e.place.id), ['x', 'a']);
+  assert.equal(r.entries[0].lock, null);
+  assert.equal(r.stage, 1);
+});
+
+test('worldStages: Ort mit nur einem Level zählt voll, sobald es geschafft ist', () => {
+  const r = worldStages([E('a', 1, 1, 1), E('b', 1, 0), E('c', 1, 0)]);
+  assert.equal(r.entries[1].lock, null);
+  assert.deepEqual(r.entries[2].lock, { reason: 'soon', left: 2 });
+});
+
+test('world.json: jeder Ort der Karte hat eine Stufe 1–4, Stufe 1 hat einen Ort mit Szene', () => {
+  assert.ok(world.places.every((p) => [1, 2, 3, 4].includes(p.stage)), 'stage fehlt');
+  assert.ok(world.places.some((p) => p.stage === 1 && p.scene));
+});

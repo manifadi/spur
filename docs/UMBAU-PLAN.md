@@ -77,8 +77,18 @@ aktualisiert und committet.
   direkt das erste Gespräch (`openFirstTalk` in `App.jsx`), „Erst mal umschauen“ geht ins Viertel.
   Neue Nutzer haben das Viertel ab jetzt an; Training-Auswahl entfällt (Standard „Beides“, in
   den Einstellungen änderbar). Geprüft im Testlevel, Szenario „Onboarding“.
-- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), parallel **Phase 2.1 Karte
-  entwerfen** (Orte für Stufe 1 Wohnhaus und Stufe 2 Block festlegen, Karte per Gemini).
+- **2.4 Logik eingebaut (vorgezogen):** `worldStages` in `engine/world.js` (+ Tests), Stufe
+  je Ort in `world.json` (`"stage"`). Regel: nächste Stufe, wenn an jedem Ort der Stufe 2 Level
+  (bzw. alle) geschafft sind; innerhalb der Stufe kommt der nächste Ort, wenn die davor voll
+  sind; Orte mit Fortschritt bleiben immer offen (Wiedersehen nie gesperrt). Viertel zeigt
+  Stufen-Leiste, „Noch N Level“ und „Später in deiner Welt“. Steigt die Stufe, kommt einmal die
+  Feier „Deine Welt wird größer“ (`WorldGrows`, merkt sich `progress.worldStage`).
+  `/feiern?s=viertel|welt`. **Vorläufige Stufen:** 1 Haus = Flohmarkt, Treppenhaus,
+  Wohnungsbesichtigung (Flohmarkt nur, weil er als einziger Ort Bilder hat); 2 Block = Bei
+  Marta, Café, Omas Garten; 3 Viertel = Büro, Schule, Werkstatt, Sportplatz; 4 Stadt = Gasthof
+  Krone. Manuel: Zuordnung prüfen.
+- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.1 Karte entwerfen** mit
+  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie oben.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -258,7 +268,7 @@ Welcher Screen wo erneuert wird:
   → Start.
 - [ ] **2.3 Untere Navigation**: Viertel · Üben · Kontakte · Profil. Üben und Kontakte erst als
   leere Seiten mit „kommt bald“.
-- [ ] **2.4 Freischaltung in Stufen (die Welt wächst)**: Man startet klein und die Karte
+- [~] **2.4 Freischaltung in Stufen (die Welt wächst)** *(Logik, Liste und Feier fertig; Karten-Bilder je Stufe fehlen)*: Man startet klein und die Karte
   wächst mit: **Stufe 1 Wohnhaus** (Treppenhaus, Nachbarn) → **Stufe 2 Block** (Bäcker, Kiosk,
   Café) → **Stufe 3 Viertel** (Flohmarkt, Büro, Schule …) → **Stufe 4 Stadt**. Innerhalb einer
   Stufe kommt alle 2–3 Gespräche ein Ort dazu; ist eine Stufe voll, zoomt die Karte heraus
@@ -369,6 +379,8 @@ sondern die, die im Gespräch vorkommen.
 - 2026-12-06 · Die Welt wächst in Stufen: Wohnhaus → Block → Viertel → Stadt.
 - 2026-12-06 · Auffrischen nach Pause verrät keine abgefragten Details, ist überspringbar.
 - 2026-12-06 · Miro in Feiern animiert aus Teilen (kein GIF), damit scharf und steuerbar.
+- 2026-12-06 · Stufen: Orte mit Fortschritt bleiben immer offen, damit fällige Wiedersehen nie
+  hinter einer Stufe verschwinden. 2 Level pro Ort machen ihn „voll“.
 - 2026-12-06 · Begrüßung fragt kein Training mehr ab und schaltet das Viertel an; Tagesziel
   wird in Minuten gezeigt, intern bleiben es Karten.
 - 2026-12-06 · Konzept (Figma Reihen 1–9, Feier-Prototyp) abgenickt; Bau nach Plan.
