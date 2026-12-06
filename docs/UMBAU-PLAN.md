@@ -114,9 +114,13 @@ aktualisiert und committet.
   `design-assets/raw/map/stadt.png` (896 × 1200, `stadt-roh.png` ohne Farbanpassung). Jeder Ort
   hat in `world.json` `map: {x, y}` (Anteil an Breite/Höhe). Die Feier „Welt wächst“ nutzt die
   Karte bildschirmfüllend. Gemini-Chat: https://gemini.google.com/app/4adc6555e0201e76.
-- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.2 Karten-Screen** erst in
-  Figma (Karte in beide Richtungen scrollbar, Köpfe an `map`-Punkten, Nebel über gesperrten
-  Stadtteilen, Zustände, Knopf zurück zum nächsten Ort).
+- **2.2 in Figma entworfen** (2026-12-06, Seite „✨ Neues Konzept“, Reihe 10): Stadtkarte 680×911
+  (≈1,7 Bildschirme breit) startet am nächsten fälligen Ort; Köpfe an den `map`-Punkten mit
+  Namensschild; Zustände fällig (gelber Ring + „!“), neu (Schein + „NEU“), erledigt (grüner
+  Haken), offen, gesperrt (grauer Kreis mit Schloss im Nebel); Nebel über Stufe 3+4 mit Hinweis
+  „Ab Stufe 3 · noch 4 Gespräche“; Knopf „Zum Flohmarkt“ beim Wegscrollen; Ort-Sheet und
+  gesperrtes Sheet wie Viertel 2/3. Stufen-Chip entfällt auf der Karte.
+- **Nächster Schritt:** Manuel nickt Reihe 10 ab, dann **2.2 bauen**; R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
