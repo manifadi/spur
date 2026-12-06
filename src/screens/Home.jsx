@@ -136,7 +136,7 @@ export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, 
   }
 
   return (
-    <header className={`path-header${floating ? ' floating' : ''}`}>
+    <header className={`path-header${floating ? ' floating' : ''}${panelShown ? ' open' : ''}`}>
       {/* Wie bei Duolingo: Werte gleichmäßig verteilt, jeweils Symbol + Zahl in der eigenen Farbe. */}
       <HeaderStat active={panel === 'streak'} label={`Streak ${p.streak} Tage`} onClick={() => toggle('streak')}><StreakPill days={p.streak} active={p.streak > 0} bump={bump} /></HeaderStat>
       <HeaderStat active={panel === 'xp'} label={`${p.xp} Federn`} onClick={() => toggle('xp')}><XPPill xp={xp} /></HeaderStat>

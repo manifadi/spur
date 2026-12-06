@@ -117,6 +117,9 @@ img{-webkit-user-drag:none}
 .path-header.floating .hstat{pointer-events:auto;height:40px;border-radius:999px;padding:0 14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.16)}
 .path-header.floating .hstat.on{background:var(--surface-sunken)}
 .path-header.floating>div{pointer-events:auto}
+/* Info offen: Kopfzeile wird zur vollen Fläche, passend zum Panel darunter. */
+.path-header.floating.open{background:var(--surface-card);pointer-events:auto;transition:background 160ms var(--ease-out)}
+.path-header.floating.open .hstat{box-shadow:none}
 
 /* Toast / Tooltip */
 .toast{position:absolute;left:var(--gutter-screen);right:var(--gutter-screen);bottom:calc(24px + env(safe-area-inset-bottom));
