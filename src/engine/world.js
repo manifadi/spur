@@ -180,3 +180,29 @@ export function worldStages(entries) {
   const byId = new Map(out.map((e) => [e.place.id, e]));
   return { stage: open, entries: entries.map((e) => byId.get(e.place.id)) };
 }
+
+/**
+ * Kontaktbuch (2.3/4.2): alle Figuren mit Ort, deren Gespräche du schon gehört hast.
+ * index: buildIndex-Ergebnis · cards: state.cards. Pro Figur: wie viele ihrer Fragen du
+ * kennst (known) von total, und wann das nächste Wiedersehen fällig ist (due, 'YYYY-MM-DD').
+ * Sortiert nach Fälligkeit (früheste zuerst).
+ */
+export function contactsOf(world, index, cards) {
+  const stats = new Map();
+  for (const [id, card] of index.cards) {
+    const cid = card.item?.characterId;
+    if (!cid || !world.homeOf.has(cid) || card.optional) continue;
+    const s = stats.get(cid) || { total: 0, known: 0, due: null };
+    s.total += 1;
+    const r = cards[id];
+    if (r && r.stage >= 0) {
+      s.known += 1;
+      if (r.due && (!s.due || r.due < s.due)) s.due = r.due;
+    }
+    stats.set(cid, s);
+  }
+  return [...stats]
+    .filter(([, s]) => s.known > 0)
+    .map(([cid, s]) => ({ character: world.byId.get(cid), place: world.homeOf.get(cid), ...s }))
+    .sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0);
+}

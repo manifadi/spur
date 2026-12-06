@@ -35,15 +35,16 @@ function isDark(theme) {
 }
 
 /** 1j Einstellungen als Bottom-Sheet über dem Pfad, mit 2g / 2h / 2i als Unterseiten. */
-export function SettingsSheet({ open, onClose }) {
+export function SettingsSheet({ open, onClose, start = 'main' }) {
   const { state, setSettings, resetProgress } = useStore();
   const s = state.settings;
-  const [view, setView] = useState('main');
+  const [view, setView] = useState(start);
   const [goal, setGoal] = useState(s.dailyGoal);
   const [permNote, setPermNote] = useState(null);
-  useEffect(() => { if (open) { setView('main'); setGoal(s.dailyGoal); setPermNote(null); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setView(start); setGoal(s.dailyGoal); setPermNote(null); } }, [open, start]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const back = () => setView('main');
+  // Direkt als Unterseite geöffnet (Profil-Tab): Zurück schließt das Sheet.
+  const back = () => (start === 'main' ? setView('main') : onClose());
 
   if (view === 'goal') {
     return (
@@ -121,12 +122,23 @@ export function SettingsSheet({ open, onClose }) {
     );
   }
 
+  return (
+    <Sheet open={open} contentKey={view} title="Profil" onClose={onClose}>
+      <div style={{ marginTop: -4 }}><ProfileBody onView={setView} /></div>
+    </Sheet>
+  );
+}
+
+/** Profil und Einstellungen (Sheet über dem Pfad oder Tab „Profil“). onView öffnet eine Unterseite. */
+export function ProfileBody({ onView }) {
+  const { state, setSettings } = useStore();
+  const s = state.settings;
+  const setView = onView;
   const trackLabel = TRACKS.find((t) => t.v === s.track)?.title;
   const p = state.progress;
   const learned = Object.keys(state.cards || {}).length;
   return (
-    <Sheet open={open} contentKey={view} title="Profil" onClose={onClose}>
-      <div className="stack" style={{ gap: 18, marginTop: -4 }}>
+      <div className="stack" style={{ gap: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span style={{ width: 64, height: 64, borderRadius: '50%', overflow: 'hidden', background: 'var(--spur-brand-soft)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }}>
             <Mascot pose="head" size={64} interactive={false} />
@@ -203,7 +215,6 @@ export function SettingsSheet({ open, onClose }) {
         </div>
         <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)', textAlign: 'center' }}>spur 1.0 · Stand {__BUILD__}</span>
       </div>
-    </Sheet>
   );
 }
 

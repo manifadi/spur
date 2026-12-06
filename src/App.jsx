@@ -4,7 +4,7 @@ import { prefersReducedMotion } from './lib/motion.js';
 import { Splash } from './screens/Splash.jsx';
 import { Onboarding } from './screens/Onboarding.jsx';
 import { Home } from './screens/Home.jsx';
-import { Viertel } from './screens/Viertel.jsx';
+import { TabShell } from './screens/Tabs.jsx';
 import { Lesson } from './screens/Lesson.jsx';
 import { SessionEnd, Reunion, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
 import { AllDone, StreakBroken, HeartsEmpty } from './screens/States.jsx';
@@ -231,7 +231,7 @@ function Main() {
       break;
     default:
       screen = state.settings.viertel
-        ? <Viertel anim={route.anim} onOpenNode={openNode} />
+        ? <TabShell tab={route.tab} onTab={(tab) => setRoute({ name: 'home', tab })} anim={route.anim} onOpenNode={openNode} onReviews={reviewsOnly} />
         : <Home anim={route.anim} onOpenNode={openNode} onPopupTest={popupTest} />;
   }
   return <div key={route.name + (route.key || '')} className="screen-wrap">{screen}</div>;

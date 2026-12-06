@@ -87,8 +87,14 @@ aktualisiert und committet.
   Wohnungsbesichtigung (Flohmarkt nur, weil er als einziger Ort Bilder hat); 2 Block = Bei
   Marta, Café, Omas Garten; 3 Viertel = Büro, Schule, Werkstatt, Sportplatz; 4 Stadt = Gasthof
   Krone. Manuel: Zuordnung prüfen.
+- **2.3 eingebaut** (`screens/Tabs.jsx`): Mit „Neues Viertel“ gibt es unten die Navigation
+  Viertel · Üben · Kontakte · Profil. Üben: „Fällig heute“ (startet Wiederholungen) und
+  Techniken als „kommt bald“. Kontakte: getroffene Leute mit Kopf, Ort, „x von y gemerkt“ und
+  nächstem Wiedersehen (`contactsOf` in `engine/world.js` + Test), Fällige antippbar. Profil:
+  dieselbe Seite wie das Sheet (`ProfileBody`), Unterseiten als Sheet. `/feiern?s=tabs&tab=…`.
 - **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.1 Karte entwerfen** mit
-  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie oben.
+  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie oben. Ohne Gemini
+  machbar: **4.3 Auffrischen nach langer Pause** (Logik + Screen, Text vorerst ohne Ton).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -266,7 +272,7 @@ Welcher Screen wo erneuert wird:
   Karte, Zustände: neu (leuchtet), heute fällig (Ausrufezeichen wie bei Duolingo),
   erledigt, gesperrt (grau, mit Grund). Ein Tipp öffnet ein Sheet „Emre · Flohmarkt · 3 Teile“
   → Start.
-- [ ] **2.3 Untere Navigation**: Viertel · Üben · Kontakte · Profil. Üben und Kontakte erst als
+- [x] **2.3 Untere Navigation**: Viertel · Üben · Kontakte · Profil. Üben und Kontakte erst als
   leere Seiten mit „kommt bald“.
 - [~] **2.4 Freischaltung in Stufen (die Welt wächst)** *(Logik, Liste und Feier fertig; Karten-Bilder je Stufe fehlen)*: Man startet klein und die Karte
   wächst mit: **Stufe 1 Wohnhaus** (Treppenhaus, Nachbarn) → **Stufe 2 Block** (Bäcker, Kiosk,

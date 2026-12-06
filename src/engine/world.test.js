@@ -139,3 +139,22 @@ test('world.json: jeder Ort der Karte hat eine Stufe 1–4, Stufe 1 hat einen Or
   assert.ok(world.places.every((p) => [1, 2, 3, 4].includes(p.stage)), 'stage fehlt');
   assert.ok(world.places.some((p) => p.stage === 1 && p.scene));
 });
+
+import { contactsOf } from './world.js';
+
+test('contactsOf: nur getroffene Figuren, gezählt und nach Fälligkeit sortiert', () => {
+  const index = { cards: new Map([
+    ['a:1', { item: { characterId: 'emre' } }],
+    ['a:2', { item: { characterId: 'emre' } }],
+    ['a:3', { item: { characterId: 'emre' }, optional: true }],
+    ['b:1', { item: { characterId: 'frau-berger' } }],
+    ['c:1', { item: { characterId: 'thomas' } }],
+    ['d:1', { item: { characterId: 'niemand' } }],
+  ]) };
+  const cards = { 'a:1': { stage: 1, due: '2026-12-09' }, 'b:1': { stage: 0, due: '2026-12-07' }, 'd:1': { stage: 1, due: '2026-12-01' } };
+  const r = contactsOf(world, index, cards);
+  assert.deepEqual(r.map((c) => c.character.id), ['frau-berger', 'emre']);
+  assert.equal(r[1].known, 1);
+  assert.equal(r[1].total, 2);
+  assert.equal(r[1].place.id, 'flohmarkt');
+});
