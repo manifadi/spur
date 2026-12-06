@@ -36,8 +36,31 @@ aktualisiert und committet.
   der beantworteten Frage (Kreis mit weißem Zeichen); die Frage rollt hoch, damit die eigene
   Antwort sichtbar bleibt. Neue Content-Felder `ask` und `reply` (bisher nur am Flohmarkt).
   Testen: `/testlevel` → „Alles fällig“ → zweites Level „Figuren fragen“ (Flohmarkt Teil 2+3).
-- **Nächster Schritt:** R.2 Feier-Screens (Phase 1½). Ablauf wie bei R.1: Duolingo-Screens auf
-  pixlpin → HTML-Prototyp → abnicken → einbauen.
+  **2026-12-06: Neues Konzept in Figma.** Alle geplanten Screens (34) stehen in Figma auf der
+  Seite „✨ Neues Konzept“ (Datei „SPUR - App“), in 7 beschrifteten Reihen: Begrüßung, Viertel,
+  Szene, Fragen, Feiern, Zustände, Tabs. Quelle ist `design-explorations/konzept.html`
+  (`?s=<id>` zeigt einen Screen). Bilder links als „Bild-Vorlagen“, Miro als Komponenten-Instanz.
+  Die Viertel-Karte (`public/assets/map/viertel-karte.webp`) ist mit Gemini erzeugt und hat noch
+  Konturen, Feinschliff in 2.1.
+- **Neuer Ablauf: Figma zuerst.** Manuel prüft und ändert die Screens in Figma; erst was dort
+  abgenickt ist, wird eingebaut. Übertragung per „Claude Talk to Figma“-Plugin (kein
+  Figma-Premium, also kein offizieller MCP).
+- **2026-12-06, später:** Figma um Reihe 8 „Auffrischen“ (3 Screens, siehe 4.3) und Reihe 9
+  „Die Welt wächst“ (Stufen Haus, Block, Viertel, Stadt; siehe 2.4) ergänzt. Animierter
+  Feier-Prototyp `design-explorations/feiern-animiert.html` (`?s=s1…s4`) mit Miro aus Teilen
+  (`public/assets/mascot/rig/miro-jubel-*.webp`): Flügel schlagen, Hüpfen, Blinzeln, Konfetti, Ton.
+- **2026-12-06: Konzept abgenickt** (Figma Reihen 1–9 und animierter Prototyp). Ab jetzt
+  wird nach Plan gebaut.
+- **R.2 eingebaut:** Miro als animierter Vogel aus Teilen (`src/world/MiroRig.jsx`, CSS
+  `.miro-rig` in `app.css`), Konfetti und Vibration (`src/lib/fx.jsx`), neue Jingles
+  `streak`, `world`, `tick` (`sound.js`). Umgebaut in `Celebrations.jsx`: Runde geschafft
+  (Strahlen, Lichthof, Miro flattert und hüpft, Zahlen zählen hoch; ohne Party unter 60 %),
+  Serie (orange, Flamme, Zahl rollt, heutiger Punkt füllt sich, Miro fliegt ein), Tagesziel
+  (Ring füllt sich, Miro schwebt darin, Kacheln Heute/Serie), Kapitel geschafft (Miro +
+  Konfetti). Ansehen ohne Spielen: `/feiern` im Dev-Server (`src/dev/feiern.jsx`, `?s=runde|
+  perfekt|zaeh|serie|woche|ziel|kapitel|unendlich`). „Welt wird größer“ kommt mit 2.4.
+- **Nächster Schritt:** R.2 am Handy ansehen (Push), dann **R.3 Zustände** (Herzen leer, Alles
+  erledigt, Streak gerissen) nach Figma-Reihe „Zustände“.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -46,6 +69,20 @@ aktualisiert und committet.
     hinten hängt und erst nach allen Zuhören-Kapiteln drankäme. Endgültige Regel in 2.4.
 
 ---
+
+## Links
+
+- **Design-Referenzen (pixlpin, im internen Browser mit Google-Login):**
+  - Übersicht Education: https://pixlpin.com/designs/app/education?platform=mobile
+  - Duolingo: https://pixlpin.com/apps/duolingo-sk95
+    (Feiern: `?type=achievements-and-awards`, `?type=acknowledgement-and-success&match=duolingo`)
+  - Brilliant: https://pixlpin.com/apps/brilliant-8qam
+  - Headway: https://pixlpin.com/apps/headway
+  - Quizlet: https://pixlpin.com/apps/quizlet
+  - Ahead: https://pixlpin.com/apps/ahead-wpr7
+  - Gentler Streak: https://pixlpin.com/apps/gentler-streak
+- **Gemini-Chat für Bilder („Emre and Miro“):** https://gemini.google.com/app/7f920f78b99a86be
+  — Ablauf in `design-assets/STIL.md`.
 
 ## Das Ziel in einem Absatz
 
@@ -180,7 +217,13 @@ Welcher Screen wo erneuert wird:
 - [x] **R.1 Fragen-Screens.** Figur fragt in einer Sprechblase und reagiert mit Mimik,
   Kacheln 2×2, Wortbank mit Lücken, Wiedersehen als Chat, Ergebnis-Leiste von unten.
   Freitext bleibt (siehe Logbuch). Übrige Kapitel bekommen `ask`/`reply` in Phase 3.
-- [ ] **R.2 Feier-Screens.** Miro groß und animiert, Zahlen zählen hoch, ein Knopf, Ton.
+- [x] **R.2 Feier-Screens.** Drei Schichten: (1) Miro als animierter Vogel, aus Teilen
+  (Körper, Flügel, Augen) im Code bewegt statt GIF: flattern, hüpfen, blinzeln; (2) der Screen:
+  Zahlen zählen hoch, Flamme lodert auf, Konfetti, Karten springen nacheinander rein, Vibration;
+  (3) kurzer Jingle. Prototyp: `design-explorations/feiern-animiert.html`.
+  *Erledigt* (siehe Stand). Offen: die Feier „Deine Welt wird größer“ baut 2.4 aus dem
+  Prototyp-Screen s4. Miro ist aus der Jubel-Pose geschnitten, Flügelkanten nicht perfekt;
+  besser wäre später ein eigens in Teilen gezeichneter Miro.
 - [ ] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
 - [ ] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
 - [ ] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
@@ -197,8 +240,12 @@ Welcher Screen wo erneuert wird:
   → Start.
 - [ ] **2.3 Untere Navigation**: Viertel · Üben · Kontakte · Profil. Üben und Kontakte erst als
   leere Seiten mit „kommt bald“.
-- [ ] **2.4 Freischaltung**: welche Orte am Anfang offen sind, wann neue dazukommen (z. B. ein
-  neuer Ort alle 2–3 abgeschlossenen Gespräche). Logik in `engine/world.js`, mit Tests.
+- [ ] **2.4 Freischaltung in Stufen (die Welt wächst)**: Man startet klein und die Karte
+  wächst mit: **Stufe 1 Wohnhaus** (Treppenhaus, Nachbarn) → **Stufe 2 Block** (Bäcker, Kiosk,
+  Café) → **Stufe 3 Viertel** (Flohmarkt, Büro, Schule …) → **Stufe 4 Stadt**. Innerhalb einer
+  Stufe kommt alle 2–3 Gespräche ein Ort dazu; ist eine Stufe voll, zoomt die Karte heraus
+  (große Feier „Deine Welt wird größer“). Karten-Bilder pro Stufe erst zeichnen, wenn die
+  vorige funktioniert. Logik in `engine/world.js`, mit Tests.
 
 ## Phase 3 · Alle Orte und Menschen (je Ort 1 Sitzung, verteilt über Wochen)
 
@@ -250,6 +297,12 @@ sondern die, die im Gespräch vorkommen.
   (füllt sich, wenn du Fragen richtig hast; vergessene Fakten verblassen, wenn eine
   Wiederholung fällig ist). Das ist die Belohnung, die man sammeln will.
 
+- [ ] **4.3 Auffrischen nach langer Pause**: War man länger als ~7 Tage weg (oder stauen sich
+  viele fällige Wiedersehen), kommt vor dem Üben „Was bisher geschah“: Miro erzählt in 20–30 s,
+  wer die Person ist, wo man sie traf und worum es ging, mit Szene. **Ohne die abgefragten
+  Details** (sonst wird aus Erinnern Wiedererkennen). Knopf „Ich weiß noch alles“ zum
+  Überspringen. Liegt man danach trotzdem daneben: im Feedback „Geschichte nochmal hören“.
+
 ## Phase 5 · Üben-Tab (3–4 Sitzungen)
 
 - [ ] **5.1 Lesen** (die fünf Lese-Kapitel) zieht hierher um, mit eigenem Pfad.
@@ -293,6 +346,14 @@ sondern die, die im Gespräch vorkommen.
 - 2026-12-05 · Fragen nach dem Hören: Freitext bleibt (Erinnern ist das Training), aber die
   Figur stellt die Frage in eigenen Worten (`ask` in der Übung). Ohne `ask` fragt Miro.
   Zahlen-Antworten öffnen die Zahlentastatur.
+
+- 2026-12-06 · Figma zuerst: neue Screens in Figma („✨ Neues Konzept“) abnicken, dann bauen.
+- 2026-12-06 · Die Welt wächst in Stufen: Wohnhaus → Block → Viertel → Stadt.
+- 2026-12-06 · Auffrischen nach Pause verrät keine abgefragten Details, ist überspringbar.
+- 2026-12-06 · Miro in Feiern animiert aus Teilen (kein GIF), damit scharf und steuerbar.
+- 2026-12-06 · Konzept (Figma Reihen 1–9, Feier-Prototyp) abgenickt; Bau nach Plan.
+- 2026-12-06 · „Runde geschafft“ feiert (Konfetti, Strahlen) erst ab 60 % Genauigkeit,
+  darunter ruhig mit stolzem Miro, damit Feiern nicht leer wirkt.
 
 ## Ideen-Parkplatz
 

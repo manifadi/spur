@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPUR · Neues Konzept (alle Screens)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Gesamtbild des Umbaus „Miros Viertel“ als statische Screens (393 × 852), Vorlage für Figma.
+  http://localhost:5173/design-explorations/konzept.html        → alle Screens
+  http://localhost:5173/design-explorations/konzept.html?s=v1   → nur ein Screen (für den Export)
+  Vorlagen (pixlpin, Duolingo): Lesson complete (Figur, Titel, 3 Werte-Kästen), Streak (Flamme,
+  große Zahl, Wochenpunkte, Sprechblase), Profil (Werte-Raster, Freunde-Reihe, Abzeichen),
+  Herzen leer (Sheet), Achievement freigeschaltet.
+-->
+<style>
+:root{
+  --brand:#5B4BE1;--brand-shade:#4433BD;--brand-deep:#2B2183;--brand-soft:#ECE9FF;
+  --green:#20B879;--green-shade:#17935F;--green-soft:#DAF6E8;--green-ink:#12804F;
+  --coral:#FF4B4B;--coral-shade:#EA2B2B;--coral-soft:#FFDFE0;--coral-ink:#D82B2B;
+  --amber:#FFBF1F;--amber-shade:#E3A008;--amber-soft:#FFF4D6;--amber-ink:#9A6500;
+  --fox:#FF9600;--fox-shade:#E07F00;--fox-soft:#FFEDD5;
+  --dove:#1CA2EF;--dove-shade:#1583C6;--dove-soft:#DDF2FD;
+  --violet:#B467F0;--violet-shade:#9149CC;--violet-soft:#F3E7FD;
+  --emre:#C07A2C;
+  --ink:#38364F;--muted:#73718A;--subtle:#ABA9BE;--line:#E7E5F0;--locked:#CDCBDB;--polar:#F6F5FC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#E9E8F0;padding:24px;display:flex;flex-wrap:wrap;gap:28px}
+body.one{padding:0;background:#fff;display:block}
+.scr{width:393px;height:852px;position:relative;overflow:hidden;background:#fff;flex:none}
+.cap{position:absolute;left:0;top:-20px;font:800 13px Nunito;color:var(--muted)}
+body.one .cap{display:none}
+.wrap{position:relative}
+
+/* iOS */
+.sb{position:absolute;left:0;right:0;top:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;z-index:40;font-weight:800;font-size:16px}
+.sb.light{color:#fff}
+.hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:40}
+.hi.light{background:#fff}
+
+/* Knöpfe */
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:16px;font-weight:900;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--brand);box-shadow:0 5px 0 var(--brand-shade)}
+.btn.green{background:var(--green);box-shadow:0 5px 0 var(--green-shade)}
+.btn.blue{background:var(--dove);box-shadow:0 5px 0 var(--dove-shade)}
+.btn.red{background:var(--coral);box-shadow:0 5px 0 var(--coral-shade)}
+.btn.fox{background:var(--fox);box-shadow:0 5px 0 var(--fox-shade)}
+.btn.white{background:#fff;color:var(--fox);box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.btn.ghost{background:none;box-shadow:none;color:var(--dove);height:44px}
+.btn.off{background:var(--line);color:var(--subtle);box-shadow:0 5px 0 #D8D6E3}
+.btn.line{background:#fff;color:var(--dove);box-shadow:0 0 0 2px var(--line),0 5px 0 var(--line)}
+.cta{position:absolute;left:18px;right:18px;bottom:40px;display:flex;flex-direction:column;gap:10px;z-index:20}
+
+/* Kopfzeile Viertel */
+.top{position:absolute;left:0;right:0;top:47px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:30;background:#fff;border-bottom:2px solid var(--line)}
+.top.float{background:none;border:0}
+.chip{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;padding:6px 10px;border-radius:14px}
+.float .chip{background:#fff;box-shadow:0 0 0 2px var(--line),0 3px 0 var(--line)}
+.chip.fox{color:var(--fox)}.chip.amber{color:var(--amber-shade)}.chip.coral{color:var(--coral)}
+.place-name{font-weight:900;font-size:17px}
+
+/* Navigation */
+.nav{position:absolute;left:0;right:0;bottom:0;height:88px;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px 0;z-index:30}
+.nav div{width:76px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--subtle)}
+.nav div.on{background:var(--brand-soft);color:var(--brand);box-shadow:0 0 0 2px #B5ACFA}
+
+/* Karte */
+.map{position:absolute;left:0;top:0;width:393px}
+.pin{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);z-index:5}
+.pin .head{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(0,0,0,.18);display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;position:relative}
+.pin .head img{width:50px;height:50px;display:block}
+.pin .tag{margin-top:6px;background:#fff;border-radius:10px;padding:3px 8px;font-weight:900;font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.15);white-space:nowrap}
+.pin .badge{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.pin.locked .head{background:var(--locked);color:#fff;width:40px;height:40px}
+.pin.locked .tag{color:var(--muted)}
+.pin.new .head{box-shadow:0 0 0 3px #fff,0 0 0 9px rgba(255,191,31,.55),0 4px 0 3px rgba(0,0,0,.18)}
+.pin.done .badge{background:var(--green)}
+.miro-pin{position:absolute;z-index:6}
+.scrim{position:absolute;inset:0;background:rgba(22,20,48,.5);z-index:31}
+
+/* Sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;z-index:32;padding:10px 18px 0}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.thumb{height:132px;border-radius:16px;position:relative;overflow:hidden;background:#FBE9CC}
+.h1{font-weight:900;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.h2{font-weight:900;font-size:20px;line-height:1.25}
+.sub{font-weight:700;font-size:15px;color:var(--muted);line-height:1.4}
+.row{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px;flex:none}
+.av img{width:100%;height:100%;display:block}
+.seg{display:flex;gap:6px}
+.seg i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.seg i.done{background:var(--green)}.seg i.cur{background:var(--dove)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pill.blue{background:var(--dove-soft);color:var(--dove-shade)}
+.pill.amber{background:var(--amber-soft);color:var(--amber-ink)}
+.pill.green{background:var(--green-soft);color:var(--green-ink)}
+.pill.grey{background:var(--polar);color:var(--muted)}
+
+/* Lektion */
+.lhead{position:absolute;left:0;right:0;top:47px;z-index:20;padding:8px 18px 0;display:flex;align-items:center;gap:14px}
+.lhead .x{color:var(--subtle)}
+.lhead.on-scene .x{color:#fff}
+.prog{flex:1;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.on-scene .prog{background:rgba(255,255,255,.85)}
+.prog b{display:block;height:100%;border-radius:8px;background:var(--green)}
+.hearts{display:flex;align-items:center;gap:5px;font-weight:900;font-size:17px;color:var(--coral)}
+.on-scene .hearts{background:rgba(255,255,255,.9);border-radius:999px;padding:3px 9px 3px 6px}
+.scene{position:absolute;left:0;right:0;top:0;height:470px;overflow:hidden;background:#FBE9CC}
+.scene .bg,.scene .fg{position:absolute;left:0;top:-56px;width:393px}
+.scene .who{position:absolute;left:57px;top:89px;width:279px}
+.bub{position:absolute;z-index:6;background:#fff;border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 0 0 2px var(--line);font-weight:800;font-size:13px;color:var(--muted)}
+.wave{display:flex;align-items:center;gap:3px;height:20px}
+.wave i{width:3px;border-radius:2px;background:var(--dove)}
+.panel{position:absolute;left:0;right:0;bottom:0;top:448px;background:#fff;border-radius:24px 24px 0 0;z-index:10;box-shadow:0 -10px 30px -18px rgba(40,30,80,.35);padding:22px 18px}
+.panel.up{top:318px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:34px}
+.play{width:76px;height:76px;border-radius:22px;background:var(--dove);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--dove-shade)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots .d{background:var(--green)}.dots .c{background:var(--dove)}
+.stmt{display:flex;align-items:center;gap:10px;margin-top:14px;padding:14px;border:2px solid var(--line);border-radius:16px;font-weight:800;font-size:17px;line-height:1.3}
+.spk{flex:none;width:34px;height:34px;border-radius:10px;background:var(--dove-soft);color:var(--dove);display:grid;place-items:center}
+.tf{display:flex;gap:14px;justify-content:center;margin-top:22px}
+.tf div{width:124px;height:96px;border-radius:18px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;display:grid;place-items:center}
+.tile{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;font-weight:800;font-size:17px;text-align:center}
+.tile.sel{background:var(--dove-soft);border-color:#84D8FF;color:var(--dove-shade)}
+.tile.right{background:var(--green-soft);border-color:#7FDDB0;color:var(--green-ink)}
+.tile.wrong{background:var(--coral-soft);border-color:#FFB2B2;color:var(--coral-ink)}
+.tile.dim{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 .tile{padding:22px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fb{position:absolute;left:0;right:0;bottom:0;z-index:15;padding:20px 18px 120px}
+.fb.ok{background:var(--green-soft);color:var(--green-ink)}
+.fb.bad{background:var(--coral-soft);color:var(--coral-ink)}
+.fb.mid{background:var(--amber-soft);color:var(--amber-ink)}
+.fb h3{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+.fb .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fb.ok .ic{background:var(--green)}.fb.bad .ic{background:var(--coral)}.fb.mid .ic{background:var(--amber)}
+.fb .lbl{font-weight:900;font-size:15px;margin-top:10px}
+.fb .txt{font-weight:700;font-size:16px;margin-top:2px;line-height:1.35}
+
+/* Fragen R.1 */
+.qbody{position:absolute;left:0;right:0;top:100px;padding:16px 18px}
+.meta{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;color:var(--muted)}
+.asker{display:flex;align-items:flex-end;gap:6px;margin-top:16px}
+.fig{position:relative;flex:none;width:118px;height:150px;border-bottom:2px solid var(--line)}
+.fig img{position:absolute;width:118px;left:0;bottom:0}
+.say{position:relative;flex:1;margin-bottom:58px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;font-size:18px;line-height:1.3}
+.say small{display:block;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--emre);margin-bottom:2px}
+.field{margin-top:18px;border:2px solid var(--dove);border-radius:16px;background:#fff;padding:14px 16px;font-weight:800;font-size:22px}
+.field.ph{border-color:var(--line);background:var(--polar);color:var(--subtle);font-weight:700}
+.slot{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.slot .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--polar);color:var(--muted);font-weight:900;display:grid;place-items:center}
+.slot .n.f{background:var(--brand);color:#fff}
+.card{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;flex:1}
+.card.ghost{background:var(--line);color:transparent}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;font-weight:800;font-size:16px;line-height:1.3}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px}
+.msg.him{align-self:flex-start;background:var(--polar);border-bottom-left-radius:6px}
+.msg.him b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--emre)}
+.ans{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;border-bottom-right-radius:6px;padding:11px 14px;font-weight:800;font-size:15px;line-height:1.3}
+.ans.sel{background:var(--brand-soft);border-color:#B9B1F5;color:var(--brand-shade)}
+
+/* Feiern */
+.center{position:absolute;left:24px;right:24px;top:120px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.big-title{font-weight:900;font-size:30px;line-height:1.15;margin-top:8px}
+.stats{display:flex;gap:10px;margin-top:26px;width:100%}
+.stat{flex:1;border-radius:16px;border:2px solid;overflow:hidden;text-align:center}
+.stat .k{color:#fff;font-weight:900;font-size:11px;letter-spacing:.06em;padding:5px 0}
+.stat .v{font-weight:900;font-size:20px;padding:12px 0;display:flex;align-items:center;justify-content:center;gap:6px}
+.week{display:flex;gap:8px;justify-content:center;margin-top:22px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12px;color:var(--muted)}
+.week span{width:34px;height:34px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff}
+.week span.d{background:var(--fox)}
+.week span.t{background:#fff;box-shadow:0 0 0 3px var(--fox)}
+.speech{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:800;font-size:17px;line-height:1.3;box-shadow:0 3px 0 var(--line)}
+.ring{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative}
+
+/* Listen */
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:flex;align-items:center;gap:14px;padding:14px;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:#fff}
+.item .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.item .t{font-weight:900;font-size:17px}
+.item .d{font-weight:700;font-size:14px;color:var(--muted);margin-top:1px}
+.item.locked{background:var(--polar)}
+.item.locked .t{color:var(--muted)}
+.sec{font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.content{position:absolute;left:0;right:0;top:103px;bottom:88px;padding:18px 18px 0;overflow:hidden}
+.page-title{font-weight:900;font-size:26px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.person{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.person .face{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff}
+.person .face img{width:64px;height:64px}
+.person b{font-weight:900;font-size:15px}
+.person small{font-weight:800;font-size:12px;color:var(--muted)}
+.person.lk{background:var(--polar)}
+.person.lk .face{background:var(--locked)}
+.fact{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:2px solid var(--line)}
+.fact .ck{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+.fact .ck.fade{background:var(--amber)}
+.fact .ck.no{background:var(--line);color:var(--subtle)}
+.fact p{font-weight:800;font-size:16px;line-height:1.35}
+.fact p.fade{color:var(--subtle)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
+.sg b{display:block;font-weight:900;font-size:19px}
+.sg small{font-weight:800;font-size:13px;color:var(--muted)}
+.set{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:2px solid var(--line);font-weight:800;font-size:16px}
+.set:last-child{border:0}
+.tog{width:52px;height:32px;border-radius:16px;background:var(--green);position:relative}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff}
+.tog.off{background:var(--line)}.tog.off::after{right:auto;left:3px}
+.box{border:2px solid var(--line);border-radius:18px;padding:4px 16px}
+.val{font-weight:800;color:var(--dove)}
+</style>
+</head>
+<body>
+
+<!-- ============ ICONS (wiederverwendet per <use>) ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill="#FF9600" d="M12 2c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"/><path fill="#FFC800" d="M12 13c1 1 2 2 2 3.5a2 2 0 0 1-4 0c0-1.2.8-2 2-3.5z"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24"><path fill="#FFBF1F" d="M20 3C12 3 6 8 5 16l-1 5h2l1-4c6 0 12-5 13-14z"/><path stroke="#E3A008" stroke-width="2" stroke-linecap="round" fill="none" d="M7 17 15 9"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 22"><path fill="#FF4B4B" d="M12 21S1 14.5 1 7.2C1 3.6 3.7 1 7 1c2.1 0 3.9 1.1 5 2.8C13.1 2.1 14.9 1 17 1c3.3 0 6 2.6 6 6.2C23 14.5 12 21 12 21z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V8a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 30 30"><path fill="currentColor" d="M9 5.5v19a1.5 1.5 0 0 0 2.3 1.3l15-9.5a1.5 1.5 0 0 0 0-2.6l-15-9.5A1.5 1.5 0 0 0 9 5.5z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" opacity=".25"/><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.5A3 3 0 0 0 4 8a3 3 0 0 0 0 5 3.5 3.5 0 0 0 4 5A3 3 0 0 0 12 19zM12 5a3 3 0 0 1 5.6-1.5A3 3 0 0 1 20 8a3 3 0 0 1 0 5 3.5 3.5 0 0 1-4 5 3 3 0 0 1-4 1z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 5v14" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2.2"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M16 4a4 4 0 0 1 0 8M19 14c2 1 3 3 3 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2.2"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-spk" viewBox="0 0 18 18"><path fill="currentColor" d="M2 6h3l5-4v14l-5-4H2z"/><path d="M13 5.5a4.5 4.5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2.2"/><circle cx="9" cy="10" r="1.4" fill="#fff"/><circle cx="15" cy="10" r="1.4" fill="#fff"/><path d="M8.5 14.5c2 2 5 2 7 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 3 7 21M17 3l-2 18M3 9h18M3 15h18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<template id="sb"><div class="sb"><span>9:41</span><svg width="70" height="13" viewBox="0 0 70 13"><g fill="currentColor"><rect x="0" y="8" width="3.5" height="5" rx="1"/><rect x="5.5" y="5.5" width="3.5" height="7.5" rx="1"/><rect x="11" y="3" width="3.5" height="10" rx="1"/><rect x="16.5" y="0" width="3.5" height="13" rx="1"/><path d="M33 3.2a9.5 9.5 0 0 1 11.5 0l-1.5 1.7a7.2 7.2 0 0 0-8.5 0zM35.4 6.3a5.8 5.8 0 0 1 6.7 0l-1.6 1.8a3.3 3.3 0 0 0-3.5 0zM38.75 9.2l1.5 1.7-1.5 1.7-1.5-1.7z"/><rect x="47" y="1" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="49" y="3" width="17" height="7" rx="1.6"/></g></svg></div></template>
+<template id="nav"><div class="nav"><div data-k="viertel"><svg width="26" height="26"><use href="#i-map"/></svg>Viertel</div><div data-k="ueben"><svg width="26" height="26"><use href="#i-brain"/></svg>Üben</div><div data-k="kontakte"><svg width="26" height="26"><use href="#i-people"/></svg>Kontakte</div><div data-k="profil"><svg width="26" height="26"><use href="#i-user"/></svg>Profil</div></div></template>
+<template id="top"><div class="top"><div class="chip fox"><svg width="22" height="22"><use href="#i-flame"/></svg>3</div><div class="chip amber"><svg width="22" height="22"><use href="#i-feather"/></svg>240</div><div class="chip coral"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div></template>
+
+<!-- ======================= BEGRÜSSUNG (R.5) ======================= -->
+<div class="wrap"><span class="cap">B1 · Ladebildschirm</span>
+<section class="scr" id="b1" data-name="Begrüßung 1 · Ladebildschirm" data-sb="light" style="background:var(--brand)">
+  <div style="position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center">
+    <img src="/assets/mascot/miro-neutral.webp" style="width:170px">
+    <div style="font-weight:900;font-size:44px;color:#fff;letter-spacing:-.02em;margin-top:6px">spur</div>
+    <div style="font-weight:800;font-size:16px;color:#fff;opacity:.75;margin-top:2px">Gedächtnis fürs echte Leben</div>
+  </div>
+</section></div>
+
+<div class="wrap"><span class="cap">B2 · Miro begrüßt</span>
+<section class="scr" id="b2" data-name="Begrüßung 2 · Miro begrüßt">
+  <div style="position:absolute;left:24px;right:24px;top:150px;display:flex;flex-direction:column;align-items:center">
+    <div class="speech" style="max-width:300px;text-align:center">Hi, ich bin Miro! Ich zeig dir mein Viertel. Hier wohnen Leute mit Geschichten.</div>
+    <img src="/assets/mascot/miro-cheering.webp" style="width:220px;margin-top:18px">
+  </div>
+  <div class="cta"><div class="btn">Los geht’s</div><div class="btn ghost">Ich habe schon ein Profil</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">B3 · So geht’s</span>
+<section class="scr" id="b3" data-name="Begrüßung 3 · So geht’s">
+  <div class="lhead"><svg class="x" width="20" height="20" style="color:var(--subtle)"><use href="#i-x"/></svg><div class="prog"><b style="width:33%;background:var(--brand)"></b></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:110px">
+    <div class="row" style="align-items:flex-end"><img src="/assets/mascot/miro-listening.webp" style="width:96px"><div class="speech" style="margin-bottom:30px">So trainierst du dein Gedächtnis bei mir:</div></div>
+    <div class="list" style="margin-top:18px">
+      <div class="item"><div class="ico" style="background:var(--dove)"><svg width="28" height="28" style="color:#fff"><use href="#i-spk"/></svg></div><div><div class="t">Zuhören</div><div class="d">Leute erzählen dir von sich. Der Text bleibt verdeckt.</div></div></div>
+      <div class="item"><div class="ico" style="background:var(--brand)"><svg width="28" height="28" style="color:#fff"><use href="#i-check"/></svg></div><div><div class="t">Erinnern</div><div class="d">Danach fragen sie dich, was du noch weißt.</div></div></div>
+      <div class="item"><div class="ico" style="background:var(--fox)"><svg width="28" height="28"><use href="#i-face"/></svg></div><div><div class="t">Wiedersehen</div><div class="d">Nach 1, 2, 4 … Tagen triffst du sie wieder.</div></div></div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">B4 · Tagesziel</span>
+<section class="scr" id="b4" data-name="Begrüßung 4 · Tagesziel">
+  <div class="lhead"><svg class="x" width="20" height="20" style="color:var(--subtle)"><use href="#i-x"/></svg><div class="prog"><b style="width:66%;background:var(--brand)"></b></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:110px">
+    <div class="row" style="align-items:flex-end"><img src="/assets/mascot/miro-neutral.webp" style="width:96px"><div class="speech" style="margin-bottom:30px">Wie viel Zeit hast du am Tag?</div></div>
+    <div class="list" style="margin-top:18px">
+      <div class="tile" style="display:flex;justify-content:space-between;text-align:left">5 Min. am Tag<span style="color:var(--muted)">Locker</span></div>
+      <div class="tile sel" style="display:flex;justify-content:space-between;text-align:left">10 Min. am Tag<span>Normal</span></div>
+      <div class="tile" style="display:flex;justify-content:space-between;text-align:left">15 Min. am Tag<span style="color:var(--muted)">Ernsthaft</span></div>
+      <div class="tile" style="display:flex;justify-content:space-between;text-align:left">20 Min. am Tag<span style="color:var(--muted)">Intensiv</span></div>
+    </div>
+    <div class="set" style="margin-top:18px;border:2px solid var(--line);border-radius:16px;padding:14px 16px">Erinnerung um 19:00<div class="tog"></div></div>
+  </div>
+  <div class="cta"><div class="btn">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">B5 · Erstes Gespräch</span>
+<section class="scr" id="b5" data-name="Begrüßung 5 · Erstes Gespräch">
+  <div class="lhead"><svg class="x" width="20" height="20" style="color:var(--subtle)"><use href="#i-x"/></svg><div class="prog"><b style="width:100%;background:var(--brand)"></b></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:110px">
+    <div class="row" style="align-items:flex-end"><img src="/assets/mascot/miro-cheering.webp" style="width:96px"><div class="speech" style="margin-bottom:30px">Emre wartet schon auf dem Flohmarkt. Komm mit!</div></div>
+    <div class="thumb" style="margin-top:18px;height:250px">
+      <img src="/assets/scenes/flohmarkt-hinten.webp" style="position:absolute;left:0;top:-40px;width:357px">
+      <img src="/assets/people/emre/emre-neutral.webp" style="position:absolute;left:86px;top:36px;width:186px">
+      <img src="/assets/scenes/flohmarkt-vorne.webp" style="position:absolute;left:0;top:-40px;width:357px">
+    </div>
+    <div class="h2" style="margin-top:16px">Flohmarkt im Park</div>
+    <div class="sub">Emre verkauft alte Platten und hat zu jeder eine Geschichte. Etwa 4 Minuten.</div>
+  </div>
+  <div class="cta"><div class="btn blue">Zu Emre</div></div>
+</section></div>
+
+<!-- ======================= VIERTEL (Phase 2) ======================= -->
+<div class="wrap"><span class="cap">V1 · Karte</span>
+<section class="scr" id="v1" data-name="Viertel 1 · Karte" style="background:#8CC152">
+  <img class="map" src="/assets/map/viertel-karte.webp" style="top:60px">
+  <!-- Orte: Koordinaten aus der Karte (768 px breit → 393 px) -->
+  <div class="pin new" style="left:92px;top:622px"><div class="head"><img src="/assets/people/emre/emre-kopf.png"></div><div class="badge">!</div><div class="tag">Flohmarkt</div></div>
+  <div class="pin" style="left:318px;top:640px"><div class="head" style="background:#B467F0">FB</div><div class="tag">Treppenhaus</div></div>
+  <div class="pin locked" style="left:312px;top:518px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Büro</div></div>
+  <div class="pin locked" style="left:80px;top:500px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Bei Marta</div></div>
+  <div class="pin locked" style="left:302px;top:388px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Café</div></div>
+  <div class="pin locked" style="left:78px;top:370px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Omas Garten</div></div>
+  <div class="pin locked" style="left:160px;top:300px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Gasthof Krone</div></div>
+  <div class="pin locked" style="left:296px;top:222px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Schule</div></div>
+  <div class="pin locked" style="left:92px;top:200px"><div class="head"><svg width="22" height="22"><use href="#i-lock"/></svg></div><div class="tag">Werkstatt</div></div>
+  <img class="miro-pin" src="/assets/mascot/miro-head-halfprofile.webp" style="left:150px;top:655px;width:58px">
+  <div class="top float"></div>
+  <div class="nav" data-on="viertel"></div>
+</section></div>
+
+<div class="wrap"><span class="cap">V2 · Ort antippen</span>
+<section class="scr" id="v2" data-name="Viertel 2 · Ort-Sheet Flohmarkt" style="background:#8CC152">
+  <img class="map" src="/assets/map/viertel-karte.webp" style="top:60px">
+  <div class="top float"></div>
+  <div class="scrim"></div>
+  <div class="sheet" style="height:500px">
+    <div class="grab"></div>
+    <div class="thumb">
+      <img src="/assets/scenes/flohmarkt-hinten.webp" style="position:absolute;left:0;top:-70px;width:357px">
+      <img src="/assets/people/emre/emre-freut.webp" style="position:absolute;left:106px;top:2px;width:146px">
+      <img src="/assets/scenes/flohmarkt-vorne.webp" style="position:absolute;left:0;top:-70px;width:357px">
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><div class="h2">Flohmarkt im Park</div><span class="pill amber">Fällig</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="av"><img src="/assets/people/emre/emre-kopf.png"></div><div style="font-weight:800">Emre</div>
+      <div class="av" style="background:var(--dove);margin-left:10px">S</div><div style="font-weight:800">Sophie</div>
+    </div>
+    <div class="seg" style="margin-top:16px"><i class="done"></i><i class="cur"></i><i></i></div>
+    <div class="sub" style="margin-top:8px">Teil 2 von 3 · Emre fragt heute nach den Platten von letzter Woche.</div>
+  </div>
+  <div class="cta" style="z-index:33"><div class="btn blue">Wiedersehen starten</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">V3 · Gesperrter Ort</span>
+<section class="scr" id="v3" data-name="Viertel 3 · Gesperrter Ort" style="background:#8CC152">
+  <img class="map" src="/assets/map/viertel-karte.webp" style="top:60px">
+  <div class="top float"></div>
+  <div class="scrim"></div>
+  <div class="sheet" style="height:360px">
+    <div class="grab"></div>
+    <div class="row" style="gap:14px"><div class="av" style="width:64px;height:64px;background:var(--locked)"><svg width="30" height="30" style="color:#fff"><use href="#i-lock"/></svg></div>
+      <div><div class="h2">Omas Garten</div><div class="sub">Oma Ilse und Leon · 6 Gespräche</div></div></div>
+    <div style="margin-top:18px;padding:14px;border-radius:16px;background:var(--polar)">
+      <div style="font-weight:900">Noch 2 Gespräche bis hierher</div>
+      <div class="seg" style="margin-top:10px"><i class="done"></i><i></i><i></i></div>
+      <div class="sub" style="margin-top:8px">Alle 3 Gespräche schaltet sich ein neuer Ort frei.</div>
+    </div>
+  </div>
+  <div class="cta" style="z-index:33"><div class="btn off">Noch gesperrt</div></div>
+</section></div>
+
+<!-- ======================= SZENE (Phase 1, gebaut) ======================= -->
+<div class="wrap"><span class="cap">S1 · Zuhören</span>
+<section class="scr" id="s1" data-name="Szene 1 · Zuhören" data-sb="light">
+  <div class="scene"><img class="bg" src="/assets/scenes/flohmarkt-hinten.webp"><img class="who" src="/assets/people/emre/emre-spricht.webp"><img class="fg" src="/assets/scenes/flohmarkt-vorne.webp">
+    <div class="bub" style="left:232px;top:132px"><span class="av" style="width:26px;height:26px;font-size:12px;background:var(--fox)">E</span><span class="wave"><i style="height:6px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:4px"></i></span></div>
+  </div>
+  <div class="lhead on-scene"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:30%"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="panel">
+    <div class="h2">Hör Emre und Sophie zu</div>
+    <div class="sub" style="margin-top:4px">Der Text bleibt verdeckt. Zwischendurch kommt eine Frage.</div>
+    <div class="ctl"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#1CA2EF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11a9 9 0 1 1-1 7"/><path d="M6 5v6h6"/></svg><div class="play"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="8" y="6" width="5" height="18" rx="1.5" fill="currentColor"/><rect x="17" y="6" width="5" height="18" rx="1.5" fill="currentColor"/></svg></div><svg width="30" height="30" viewBox="0 0 30 30" fill="#1CA2EF"><path d="M4 20c0-6 5-11 11-11 5 0 9 3 10 7l2-1v4H4z"/><circle cx="24" cy="12" r="3"/></svg></div>
+    <div class="dots"><span class="d"></span><span class="d"></span><span class="d"></span><span class="c"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+</section></div>
+
+<div class="wrap"><span class="cap">S2 · Stimmt das?</span>
+<section class="scr" id="s2" data-name="Szene 2 · Zwischenfrage Stimmt das" data-sb="light">
+  <div class="scene"><img class="bg" src="/assets/scenes/flohmarkt-hinten.webp"><img class="who" src="/assets/people/emre/emre-neugierig.webp"><img class="fg" src="/assets/scenes/flohmarkt-vorne.webp"></div>
+  <div class="lhead on-scene"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:40%"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="panel up">
+    <div class="h2">Stimmt das?</div>
+    <div class="stmt"><div class="spk"><svg width="18" height="18"><use href="#i-spk"/></svg></div>Emre hat den Plattenspieler von seinem Onkel geerbt.</div>
+    <div class="tf"><div style="color:var(--dove)"><svg width="44" height="44" viewBox="0 0 24 24"><use href="#i-check"/></svg></div><div style="color:var(--coral)"><svg width="40" height="40" viewBox="0 0 20 20"><use href="#i-x"/></svg></div></div>
+  </div>
+  <div class="cta"><div class="btn off">Prüfen</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">S3 · Richtig</span>
+<section class="scr" id="s3" data-name="Szene 3 · Zwischenfrage richtig" data-sb="light">
+  <div class="scene"><img class="bg" src="/assets/scenes/flohmarkt-hinten.webp"><img class="who" src="/assets/people/emre/emre-freut.webp"><img class="fg" src="/assets/scenes/flohmarkt-vorne.webp"></div>
+  <div class="lhead on-scene"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:50%"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="panel up">
+    <div class="h2">Stimmt das?</div>
+    <div class="stmt"><div class="spk"><svg width="18" height="18"><use href="#i-spk"/></svg></div>Emre hat den Plattenspieler von seinem Onkel geerbt.</div>
+    <div class="tf"><div class="tile right" style="padding:0;display:grid;place-items:center;width:124px;height:96px"><svg width="44" height="44" viewBox="0 0 24 24"><use href="#i-check"/></svg></div><div class="tile dim" style="padding:0;display:grid;place-items:center;width:124px;height:96px;color:var(--coral)"><svg width="40" height="40" viewBox="0 0 20 20"><use href="#i-x"/></svg></div></div>
+  </div>
+  <div class="fb ok"><h3><span class="ic"><svg width="20" height="20"><use href="#i-check"/></svg></span>Richtig!</h3><div class="txt" style="margin-top:6px">3 in Folge · Emre freut sich.</div></div>
+  <div class="cta"><div class="btn green">Weiterhören</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">S4 · Wähle zwei</span>
+<section class="scr" id="s4" data-name="Szene 4 · Zwischenfrage Wähle zwei" data-sb="light">
+  <div class="scene"><img class="bg" src="/assets/scenes/flohmarkt-hinten.webp"><img class="who" src="/assets/people/emre/emre-neugierig.webp"><img class="fg" src="/assets/scenes/flohmarkt-vorne.webp"></div>
+  <div class="lhead on-scene"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:70%"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="panel up">
+    <div class="h2">Was liegt an Emres Stand?</div>
+    <div class="sub" style="margin-top:4px">Wähle 2</div>
+    <div class="chips" style="margin-top:20px"><div class="tile sel">Schallplatten</div><div class="tile">Briefmarken</div><div class="tile sel">Stempeluhr</div><div class="tile">Kameras</div></div>
+  </div>
+  <div class="cta"><div class="btn green">Prüfen</div></div>
+</section></div>
+
+<!-- ======================= FRAGEN (R.1, gebaut) ======================= -->
+<div class="wrap"><span class="cap">F1 · Erinnern</span>
+<section class="scr" id="f1" data-name="Fragen 1 · Erinnern (Freitext)">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:20%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="qbody">
+    <div class="meta"><span class="pill blue">Neue Karte</span><span>Teil 1 · Frage 1 von 5</span></div>
+    <div class="asker"><div class="fig"><img src="/assets/people/emre/emre-neugierig.webp"></div><div class="say"><small>Emre</small>Und, weißt du noch? Aus welchem Jahr ist mein Plattenspieler?</div></div>
+    <div class="field">1972</div>
+    <div style="text-align:center;margin-top:14px;font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dove)">Weiß ich nicht mehr</div>
+  </div>
+  <div class="cta"><div class="btn">Prüfen</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">F2 · Auswählen</span>
+<section class="scr" id="f2" data-name="Fragen 2 · Auswählen (Kacheln)">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:40%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="qbody">
+    <div class="meta"><span class="pill amber">Wiederholung</span><span>Teil 2 · Frage 2 von 4</span></div>
+    <div class="asker"><div class="fig"><img src="/assets/people/emre/emre-neugierig.webp"></div><div class="say"><small>Emre</small>Sophies Stempeluhr kommt aus einer Fabrik. Was hat die hergestellt?</div></div>
+    <div class="grid2" style="margin-top:22px"><div class="tile">Nähmaschinen</div><div class="tile sel">Fahrräder</div><div class="tile">Radios</div><div class="tile">Uhren</div></div>
+  </div>
+  <div class="cta"><div class="btn">Prüfen</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">F3 · Feedback richtig</span>
+<section class="scr" id="f3" data-name="Fragen 3 · Feedback richtig">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:60%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="qbody" style="top:40px">
+    <div class="asker"><div class="fig"><img src="/assets/people/emre/emre-freut.webp"></div><div class="say"><small>Emre</small>Sophies Stempeluhr kommt aus einer Fabrik. Was hat die hergestellt?</div></div>
+    <div class="grid2" style="margin-top:22px"><div class="tile dim">Nähmaschinen</div><div class="tile right">Fahrräder</div><div class="tile dim">Radios</div><div class="tile dim">Uhren</div></div>
+  </div>
+  <div class="fb ok"><h3><span class="ic"><svg width="20" height="20"><use href="#i-check"/></svg></span>Genau!</h3><div class="txt" style="margin-top:6px">„Fahrräder, wie die von meinem Opa.“</div></div>
+  <div class="cta"><div class="btn green">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">F4 · Feedback falsch</span>
+<section class="scr" id="f4" data-name="Fragen 4 · Feedback falsch">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:60%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>4</div></div>
+  <div class="qbody" style="top:40px">
+    <div class="asker"><div class="fig"><img src="/assets/people/emre/emre-neutral.webp"></div><div class="say"><small>Emre</small>Und, weißt du noch? Aus welchem Jahr ist mein Plattenspieler?</div></div>
+    <div class="field" style="border-color:#FFB2B2;background:var(--coral-soft)">1982</div>
+  </div>
+  <div class="fb bad"><h3><span class="ic"><svg width="18" height="18"><use href="#i-x"/></svg></span>Nicht ganz</h3><div class="lbl">Richtig ist:</div><div class="txt">1972, ein Dual aus dem Schwarzwald.</div></div>
+  <div class="cta"><div class="btn red">Verstanden</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">F5 · Reihenfolge</span>
+<section class="scr" id="f5" data-name="Fragen 5 · Reihenfolge">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:80%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>4</div></div>
+  <div class="qbody">
+    <div class="meta"><span class="pill blue">Neue Karte</span><span>Teil 1 · Frage 4 von 5</span></div>
+    <div class="h2" style="margin-top:14px">Was hat Emre in welcher Reihenfolge gemacht?</div>
+    <div class="sub" style="margin-top:4px">Tipp die Ereignisse der Reihe nach an.</div>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
+      <div class="slot"><span class="n f">1</span><div class="card">Stand aufgebaut</div></div>
+      <div class="slot"><span class="n f">2</span><div class="card">Sophie begrüßt</div></div>
+      <div class="slot"><span class="n">3</span></div>
+    </div>
+    <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px">
+      <div class="card ghost">x</div><div class="card">Plattenspieler verkauft</div><div class="card ghost">x</div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn off">Prüfen</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">F6 · Wiedersehen</span>
+<section class="scr" id="f6" data-name="Fragen 6 · Wiedersehen (Chat)">
+  <div class="lhead"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:95%;background:var(--brand)"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>4</div></div>
+  <div class="qbody">
+    <div class="meta"><span class="pill blue">Wiedersehen</span><span>Teil 1 · Frage 5 von 5</span></div>
+    <div class="thumb" style="margin:12px -18px 0;height:200px;border-radius:0">
+      <img src="/assets/scenes/flohmarkt-hinten.webp" style="position:absolute;left:0;top:-116px;width:393px">
+      <img src="/assets/people/emre/emre-neutral.webp" style="position:absolute;left:84px;top:8px;width:225px">
+      <img src="/assets/scenes/flohmarkt-vorne.webp" style="position:absolute;left:0;top:-116px;width:393px">
+      <span class="pill" style="position:absolute;left:14px;top:12px;background:#fff;color:var(--emre)">Eine Woche später</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><div class="msg him"><b>Emre</b>Hey, schön dich zu sehen!</div><div class="msg me">Hast du den Dual noch verkauft?</div></div>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:9px"><div class="ans">Wie geht’s deinem Onkel?</div><div class="ans">Läuft der Stand am Sonntag?</div></div>
+  </div>
+  <div class="cta"><div class="btn">Prüfen</div></div>
+</section></div>
+
+<!-- ======================= FEIERN (R.2) ======================= -->
+<div class="wrap"><span class="cap">C1 · Gespräch geschafft</span>
+<section class="scr" id="c1" data-name="Feiern 1 · Gespräch geschafft">
+  <div class="center" style="top:150px">
+    <img src="/assets/mascot/miro-cheering.webp" style="width:220px">
+    <div class="big-title" style="color:var(--amber-shade)">Gespräch geschafft!</div>
+    <div class="sub" style="margin-top:6px">Du hast dir 5 Dinge über Emre gemerkt.</div>
+    <div class="stats">
+      <div class="stat" style="border-color:var(--amber)"><div class="k" style="background:var(--amber)">FEDERN</div><div class="v" style="color:var(--amber-shade)"><svg width="20" height="20"><use href="#i-feather"/></svg>24</div></div>
+      <div class="stat" style="border-color:var(--green)"><div class="k" style="background:var(--green)">GENAU</div><div class="v" style="color:var(--green)"><svg width="20" height="20" style="color:var(--green)"><use href="#i-target"/></svg>92%</div></div>
+      <div class="stat" style="border-color:var(--dove)"><div class="k" style="background:var(--dove)">ZEIT</div><div class="v" style="color:var(--dove)"><svg width="20" height="20" style="color:var(--dove)"><use href="#i-clock"/></svg>4:12</div></div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C2 · Wiedersehen geplant</span>
+<section class="scr" id="c2" data-name="Feiern 2 · Wiedersehen geplant">
+  <div class="center" style="top:130px">
+    <div class="speech" style="max-width:290px">Bis morgen! Dann erzähl ich dir, wer den Dual gekauft hat.</div>
+    <div style="width:200px;height:200px;border-radius:50%;background:#FBE3C4;margin-top:18px;overflow:hidden;position:relative"><img src="/assets/people/emre/emre-freut.webp" style="position:absolute;left:10px;top:6px;width:180px"></div>
+    <div class="big-title" style="color:var(--fox)">Morgen siehst du Emre wieder</div>
+    <div class="week">
+      <div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Sa</div>
+      <div><span class="t" style="background:#FBE3C4;overflow:hidden"><img src="/assets/people/emre/emre-kopf.png" style="width:34px"></span>So</div>
+      <div><span></span>Mo</div><div><span></span>Di</div><div><span></span>Mi</div><div><span></span>Do</div><div><span></span>Fr</div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C3 · Streak</span>
+<section class="scr" id="c3" data-name="Feiern 3 · Streak">
+  <div class="center" style="top:120px">
+    <div class="speech">Drei Tage am Stück! Schaffst du die Woche?</div>
+    <div style="position:relative;width:240px;height:220px;margin-top:10px">
+      <svg width="200" height="210" viewBox="0 0 24 24" style="position:absolute;left:20px;top:0"><use href="#i-flame"/></svg>
+      <img src="/assets/mascot/miro-proud.webp" style="position:absolute;left:96px;top:96px;width:140px">
+    </div>
+    <div style="font-weight:900;font-size:96px;line-height:1;color:var(--fox)">3</div>
+    <div style="font-weight:900;font-size:24px;color:var(--fox)">Tage in Folge</div>
+    <div class="week">
+      <div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Do</div><div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Fr</div><div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Sa</div><div><span></span>So</div><div><span></span>Mo</div><div><span></span>Di</div><div><span></span>Mi</div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn fox">Bin dabei</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C4 · Tagesziel</span>
+<section class="scr" id="c4" data-name="Feiern 4 · Tagesziel erreicht">
+  <div class="center" style="top:150px">
+    <div class="ring" style="border:15px solid var(--green)"><div style="width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center"><img src="/assets/mascot/miro-proud.webp" style="width:130px"></div></div>
+    <div class="big-title" style="color:var(--green)">Tagesziel erreicht!</div>
+    <div class="sub" style="margin-top:6px">10 von 10 Minuten. Miro ist stolz auf dich.</div>
+    <div class="stats"><div class="stat" style="border-color:var(--green)"><div class="k" style="background:var(--green)">HEUTE</div><div class="v" style="color:var(--green)">10 Min.</div></div><div class="stat" style="border-color:var(--amber)"><div class="k" style="background:var(--amber)">BONUS</div><div class="v" style="color:var(--amber-shade)"><svg width="20" height="20"><use href="#i-feather"/></svg>+10</div></div></div>
+  </div>
+  <div class="cta"><div class="btn green">Weiter</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C5 · Neuer Ort</span>
+<section class="scr" id="c5" data-name="Feiern 5 · Neuer Ort frei">
+  <div style="position:absolute;inset:0;background:var(--brand)"></div>
+  <div class="center" style="top:120px;color:#fff">
+    <div style="font-weight:900;font-size:14px;letter-spacing:.1em;opacity:.8">NEU IM VIERTEL</div>
+    <div style="width:300px;height:300px;border-radius:28px;overflow:hidden;position:relative;margin-top:16px;box-shadow:0 0 0 6px rgba(255,255,255,.25)"><img src="/assets/map/viertel-karte.webp" style="position:absolute;left:-470px;top:-1110px;width:768px"></div>
+    <div class="big-title">Das Treppenhaus</div>
+    <div style="font-weight:700;font-size:16px;opacity:.85;margin-top:6px">Frau Berger wohnt im zweiten Stock und hat immer etwas zu erzählen.</div>
+  </div>
+  <div class="cta"><div class="btn white" style="color:var(--brand)">Hingehen</div><div class="btn ghost" style="color:#fff">Später</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C6 · Neuer Kontakt</span>
+<section class="scr" id="c6" data-name="Feiern 6 · Neuer Kontakt">
+  <div class="center" style="top:110px">
+    <div style="font-weight:900;font-size:14px;letter-spacing:.1em;color:var(--muted)">NEUER KONTAKT</div>
+    <div style="width:100%;margin-top:16px;border:2px solid var(--line);border-bottom-width:6px;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center">
+      <div style="width:120px;height:120px;border-radius:50%;background:#FBE3C4;overflow:hidden;position:relative"><img src="/assets/people/emre/emre-kopf.png" style="width:120px"></div>
+      <div class="h1" style="margin-top:10px">Emre</div><div class="sub">Flohmarkt im Park</div>
+      <div style="width:100%;margin-top:12px;text-align:left">
+        <div class="fact"><span class="ck"><svg width="16" height="16"><use href="#i-check"/></svg></span><p>Verkauft Platten, seit er 19 ist</p></div>
+        <div class="fact"><span class="ck"><svg width="16" height="16"><use href="#i-check"/></svg></span><p>Sein Dual ist von 1972</p></div>
+        <div class="fact" style="border:0"><span class="ck no"><svg width="14" height="14"><use href="#i-lock"/></svg></span><p class="fade">Noch 3 Dinge zu entdecken</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn">Zu den Kontakten</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C7 · Meilenstein</span>
+<section class="scr" id="c7" data-name="Feiern 7 · Streak-Meilenstein 7 Tage" data-sb="light" style="background:var(--fox)">
+  <div class="center" style="top:150px;color:#fff">
+    <svg width="160" height="170" viewBox="0 0 24 24"><path fill="#fff" fill-opacity=".9" d="M12 2c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"/><path fill="#FFC800" d="M12 13c1 1 2 2 2 3.5a2 2 0 0 1-4 0c0-1.2.8-2 2-3.5z"/></svg>
+    <div style="font-weight:900;font-size:110px;line-height:1">7</div>
+    <div style="font-weight:900;font-size:26px">Tage in Folge!</div>
+    <div style="font-weight:700;font-size:16px;opacity:.9;margin-top:8px">Eine ganze Woche. Ab jetzt merkt sich dein Kopf das Üben von selbst.</div>
+  </div>
+  <div class="cta"><div class="btn white">Weiter</div></div>
+  <div class="hi light"></div>
+</section></div>
+
+<div class="wrap"><span class="cap">C8 · Für immer gemerkt</span>
+<section class="scr" id="c8" data-name="Feiern 8 · Für immer gemerkt (∞)" data-sb="light" style="background:var(--brand-deep)">
+  <div class="center" style="top:140px;color:#fff">
+    <div style="width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:900;font-size:110px;color:var(--amber)">∞</div>
+    <div class="big-title" style="margin-top:16px">Emre vergisst du nicht mehr</div>
+    <div style="font-weight:700;font-size:16px;opacity:.85;margin-top:8px">Nach 60 Tagen weißt du noch alles über ihn. Er kommt nur noch ab und zu vorbei.</div>
+    <div class="row" style="margin-top:20px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px"><div class="av" style="background:#FBE3C4;overflow:hidden"><img src="/assets/people/emre/emre-kopf.png"></div><div style="font-weight:800;text-align:left">5 von 5 Dingen<br><span style="opacity:.7">dauerhaft gemerkt</span></div></div>
+  </div>
+  <div class="cta"><div class="btn" style="background:var(--amber);color:var(--brand-deep);box-shadow:0 5px 0 var(--amber-shade)">Weiter</div></div>
+  <div class="hi light"></div>
+</section></div>
+
+<!-- ======================= ZUSTÄNDE (R.3) ======================= -->
+<div class="wrap"><span class="cap">Z1 · Alles erledigt</span>
+<section class="scr" id="z1" data-name="Zustand 1 · Alles erledigt" style="background:#8CC152">
+  <img class="map" src="/assets/map/viertel-karte.webp" style="top:60px">
+  <div class="top float"></div>
+  <div class="scrim" style="background:rgba(22,20,48,.35)"></div>
+  <div class="sheet" style="height:420px;text-align:center">
+    <div class="grab"></div>
+    <img src="/assets/mascot/miro-proud.webp" style="width:150px">
+    <div class="h1" style="margin-top:6px">Für heute ist alles gemerkt</div>
+    <div class="sub" style="margin-top:6px">Morgen wartet Emre wieder. Wenn du willst, kannst du im Üben-Tab weitermachen.</div>
+  </div>
+  <div class="cta" style="z-index:33"><div class="btn line">Zum Üben</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">Z2 · Herzen leer</span>
+<section class="scr" id="z2" data-name="Zustand 2 · Herzen leer">
+  <div class="center" style="top:150px">
+    <img src="/assets/mascot/miro-sleepy.webp" style="width:200px">
+    <div class="row" style="gap:4px;margin-top:6px"><svg width="26" height="24" style="opacity:.25"><use href="#i-heart"/></svg><svg width="26" height="24" style="opacity:.25"><use href="#i-heart"/></svg><svg width="26" height="24" style="opacity:.25"><use href="#i-heart"/></svg><svg width="26" height="24" style="opacity:.25"><use href="#i-heart"/></svg><svg width="26" height="24" style="opacity:.25"><use href="#i-heart"/></svg></div>
+    <div class="big-title">Keine Herzen mehr</div>
+    <div class="sub" style="margin-top:6px">Miro macht ein Nickerchen. In 2 Std. 14 Min. ist ein Herz wieder da.</div>
+    <div class="item" style="width:100%;margin-top:22px;text-align:left"><div class="ico" style="background:var(--brand)"><svg width="26" height="26" style="color:#fff"><use href="#i-brain"/></svg></div><div><div class="t">Herz zurückholen</div><div class="d">Eine Wiederholung ohne Fehler</div></div></div>
+  </div>
+  <div class="cta"><div class="btn">Wiederholen</div><div class="btn ghost">Später</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">Z3 · Streak gerissen</span>
+<section class="scr" id="z3" data-name="Zustand 3 · Streak gerissen">
+  <div class="center" style="top:140px">
+    <img src="/assets/mascot/miro-disappointed.webp" style="width:200px">
+    <div class="big-title">Deine Serie ist gerissen</div>
+    <div class="sub" style="margin-top:6px">12 Tage waren es. Emre und Sophie warten trotzdem auf dich.</div>
+    <div class="week">
+      <div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Mi</div><div><span class="d"><svg width="18" height="18"><use href="#i-check"/></svg></span>Do</div><div><span style="background:var(--coral)"><svg width="16" height="16"><use href="#i-x"/></svg></span>Fr</div><div><span class="t"></span>Sa</div><div><span></span>So</div><div><span></span>Mo</div><div><span></span>Di</div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn fox">Neu anfangen</div></div>
+</section></div>
+
+<!-- ======================= TABS: ÜBEN, KONTAKTE, PROFIL ======================= -->
+<div class="wrap"><span class="cap">T1 · Üben</span>
+<section class="scr" id="t1" data-name="Üben · Übersicht">
+  <div class="top"></div>
+  <div class="content">
+    <div class="page-title">Üben</div>
+    <div class="item" style="margin-top:14px;background:var(--amber-soft);border-color:#FFE3A3"><div class="ico" style="background:var(--amber)"><svg width="26" height="26" style="color:#fff"><use href="#i-clock"/></svg></div><div style="flex:1"><div class="t">Fällig heute</div><div class="d">2 Wiedersehen · etwa 5 Min.</div></div><div class="btn" style="height:40px;padding:0 14px;font-size:14px;background:var(--amber);box-shadow:0 4px 0 var(--amber-shade)">Los</div></div>
+    <div class="sec">Techniken</div>
+    <div class="list">
+      <div class="item"><div class="ico" style="background:var(--violet)"><svg width="26" height="26"><use href="#i-book"/></svg></div><div><div class="t">Lesen und behalten</div><div class="d">5 Kapitel · Kapitel 2</div></div></div>
+      <div class="item"><div class="ico" style="background:var(--brand)"><svg width="26" height="26"><use href="#i-home"/></svg></div><div><div class="t">Gedächtnispalast</div><div class="d">Dinge in Räumen ablegen</div></div></div>
+      <div class="item locked"><div class="ico" style="background:var(--locked)"><svg width="26" height="26"><use href="#i-face"/></svg></div><div><div class="t">Namen und Gesichter</div><div class="d">Ab 5 Kontakten</div></div></div>
+      <div class="item locked"><div class="ico" style="background:var(--locked)"><svg width="26" height="26"><use href="#i-hash"/></svg></div><div><div class="t">Zahlen und Listen</div><div class="d">Kommt bald</div></div></div>
+    </div>
+  </div>
+  <div class="nav" data-on="ueben"></div>
+</section></div>
+
+<div class="wrap"><span class="cap">T2 · Kontakte</span>
+<section class="scr" id="t2" data-name="Kontakte · Übersicht">
+  <div class="top"></div>
+  <div class="content">
+    <div class="page-title">Kontakte</div>
+    <div class="sub">2 von 37 Leuten im Viertel getroffen</div>
+    <div class="item" style="margin-top:14px"><div class="av" style="width:52px;height:52px;background:#FBE3C4;overflow:hidden"><img src="/assets/people/emre/emre-kopf.png"></div><div style="flex:1"><div class="t">Nächstes Wiedersehen</div><div class="d">Emre · morgen</div></div></div>
+    <div class="sec">Flohmarkt im Park</div>
+    <div class="people">
+      <div class="person"><div class="face" style="background:#FBE3C4;overflow:hidden"><img src="/assets/people/emre/emre-kopf.png"></div><b>Emre</b><small>5 von 8</small></div>
+      <div class="person"><div class="face" style="background:var(--dove)">S</div><b>Sophie</b><small>2 von 6</small></div>
+    </div>
+    <div class="sec">Noch nicht getroffen</div>
+    <div class="people">
+      <div class="person lk"><div class="face">?</div><b style="color:var(--muted)">Treppenhaus</b><small>1 Person</small></div>
+      <div class="person lk"><div class="face">?</div><b style="color:var(--muted)">Büro</b><small>6 Personen</small></div>
+      <div class="person lk"><div class="face">?</div><b style="color:var(--muted)">Café</b><small>8 Personen</small></div>
+    </div>
+  </div>
+  <div class="nav" data-on="kontakte"></div>
+</section></div>
+
+<div class="wrap"><span class="cap">T3 · Kontakt Emre</span>
+<section class="scr" id="t3" data-name="Kontakte · Emre">
+  <div style="position:absolute;left:0;right:0;top:0;height:290px;background:#FBE3C4;overflow:hidden">
+    <img src="/assets/people/emre/emre-freut.webp" style="position:absolute;left:96px;top:60px;width:200px">
+  </div>
+  <div class="lhead"><svg width="22" height="22" viewBox="0 0 24 24" style="color:var(--ink)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div style="position:absolute;left:0;right:0;top:270px;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px">
+    <div class="row" style="justify-content:space-between"><div><div class="h1">Emre</div><div class="sub">Flohmarkt im Park · seit 3 Tagen</div></div><span class="pill green">5 von 8</span></div>
+    <div class="sec" style="margin-top:16px">Was du über Emre weißt</div>
+    <div class="fact"><span class="ck"><svg width="16" height="16"><use href="#i-check"/></svg></span><p>Verkauft Platten, seit er 19 ist</p></div>
+    <div class="fact"><span class="ck"><svg width="16" height="16"><use href="#i-check"/></svg></span><p>Sein Dual-Plattenspieler ist von 1972</p></div>
+    <div class="fact"><span class="ck fade"><svg width="16" height="16"><use href="#i-clock"/></svg></span><p class="fade">Hat den Stand von seinem Onkel übernommen</p></div>
+    <div class="fact"><span class="ck no"><svg width="14" height="14"><use href="#i-lock"/></svg></span><p class="fade">Noch 3 Dinge zu entdecken</p></div>
+  </div>
+  <div class="cta"><div class="btn amber" style="background:var(--amber);box-shadow:0 5px 0 var(--amber-shade)">Wiedersehen · fällig</div></div>
+</section></div>
+
+<div class="wrap"><span class="cap">T4 · Profil</span>
+<section class="scr" id="t4" data-name="Profil und Einstellungen">
+  <div class="top"></div>
+  <div class="content">
+    <div class="row" style="justify-content:space-between"><div class="row" style="gap:14px"><div class="av" style="width:64px;height:64px;background:var(--brand-soft);overflow:hidden"><img src="/assets/mascot/miro-head-halfprofile.webp"></div><div><div class="h1">Du</div><div class="sub">Im Viertel seit Dezember</div></div></div><svg width="26" height="26" style="color:var(--subtle)"><use href="#i-gear"/></svg></div>
+    <div class="sec">Übersicht</div>
+    <div class="statgrid">
+      <div class="sg"><svg width="28" height="28"><use href="#i-flame"/></svg><div><b>3</b><small>Tage in Folge</small></div></div>
+      <div class="sg"><svg width="28" height="28"><use href="#i-feather"/></svg><div><b>240</b><small>Federn</small></div></div>
+      <div class="sg"><svg width="28" height="28" style="color:var(--dove)"><use href="#i-people"/></svg><div><b>2</b><small>Kontakte</small></div></div>
+      <div class="sg"><svg width="28" height="28" style="color:var(--violet)"><use href="#i-brain"/></svg><div><b>14</b><small>Dinge gemerkt</small></div></div>
+    </div>
+    <div class="sec">Einstellungen</div>
+    <div class="box">
+      <div class="set">Tagesziel<span class="val">10 Min.</span></div>
+      <div class="set">Erinnerung<span class="val">19:00</span></div>
+      <div class="set">Töne<div class="tog"></div></div>
+      <div class="set">Vibration<div class="tog off"></div></div>
+    </div>
+  </div>
+  <div class="nav" data-on="profil"></div>
+</section></div>
+
+<!-- ======================= WIEDERSEHEN IN DER SZENE (Phase 4) ======================= -->
+<div class="wrap"><span class="cap">W1 · Wiedersehen in der Szene</span>
+<section class="scr" id="w1" data-name="Wiedersehen · In der Szene" data-sb="light">
+  <div class="scene"><img class="bg" src="/assets/scenes/flohmarkt-hinten.webp"><img class="who" src="/assets/people/emre/emre-freut.webp"><img class="fg" src="/assets/scenes/flohmarkt-vorne.webp">
+    <div class="bub" style="left:206px;top:118px;color:var(--ink);font-size:15px">Hey, schön dich zu sehen!</div>
+  </div>
+  <div class="lhead on-scene"><svg class="x" width="20" height="20"><use href="#i-x"/></svg><div class="prog"><b style="width:10%"></b></div><div class="hearts"><svg width="22" height="20"><use href="#i-heart"/></svg>5</div></div>
+  <div class="panel up">
+    <div class="h2">Worauf sprichst du Emre an?</div>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="tile sel" style="text-align:left">Hast du den Dual von 1972 verkauft?</div>
+      <div class="tile" style="text-align:left">Wie war der Urlaub in Italien?</div>
+      <div class="tile" style="text-align:left">Hat dein Onkel den Laden noch?</div>
+    </div>
+  </div>
+  <div class="cta"><div class="btn">Ansprechen</div></div>
+</section></div>
+
+<script>
+// <use> durch den Inhalt des Symbols ersetzen (Figma kennt keine <use>-Verweise)
+function inlineUses(rootEl){ rootEl.querySelectorAll('svg').forEach(svg => { const u = svg.querySelector(':scope > use'); if (!u) return; const sym = document.querySelector(u.getAttribute('href')); if (!sym) return; if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', sym.getAttribute('viewBox')); u.replaceWith(...[...sym.cloneNode(true).childNodes]); }); }
+// Gemeinsame Teile einsetzen
+const tpl = id => document.getElementById(id).content.firstElementChild;
+document.querySelectorAll('.scr').forEach(s => {
+  const sb = tpl('sb').cloneNode(true); if (s.dataset.sb === 'light') sb.classList.add('light'); s.prepend(sb);
+  if (!s.querySelector('.hi')) { const hi = document.createElement('div'); hi.className = 'hi' + (s.dataset.sb === 'light' && !s.querySelector('.panel') ? ' light' : ''); s.append(hi); }
+});
+document.querySelectorAll('.top').forEach(t => { if (!t.children.length) t.append(...tpl('top').cloneNode(true).children); });
+document.querySelectorAll('.nav[data-on]').forEach(n => { const c = tpl('nav').cloneNode(true); c.querySelector(`[data-k="${n.dataset.on}"]`).classList.add('on'); n.append(...c.children); });
+inlineUses(document.body);
+// Einzelansicht ?s=id
+const one = new URLSearchParams(location.search).get('s');
+if (one) { document.body.classList.add('one'); document.querySelectorAll('.wrap').forEach(w => { if (!w.querySelector('#' + one)) w.remove(); }); }
+</script>
+</body>
+</html>

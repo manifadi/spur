@@ -6,6 +6,11 @@ der Flohmarkt, auch wenn wir Wochen später in einem neuen Gemini-Chat weitermac
 **Kosten: null.** Gemini im Browser (gratis, mit Google-Login), Freistellen lokal mit Apple
 Vision. Keine Bezahldienste.
 
+**Gemini-Chat mit Emre, Miro und dem Flohmarkt:** https://gemini.google.com/app/7f920f78b99a86be
+(Chat „Emre and Miro“). Mimiken und Varianten bestehender Bilder dort weitermachen, weil der
+Chat den Stil hält. Für eine neue Figur oder einen neuen Ort einen neuen Chat nach Abschnitt 2
+bzw. 3 öffnen.
+
 ---
 
 ## 1. Der Stil in einem Satz
