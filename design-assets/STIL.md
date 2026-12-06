@@ -241,20 +241,22 @@ also Mitte x und Breite relativ zur Bildbreite, Oberkante y relativ zur Bildhöh
 
 ## 3b. Die Weltkarte
 
-Die Karte ist **ein** Bild für alle vier Stufen, locker angeordnet (keine Bänder, das war Manuel
-zu streng). Entstanden in einem **neuen** Chat nur mit Text; im Chat „Emre and Miro“ kamen immer
-wieder Konturen dazu, weil er an der alten Karte hing, und Änderungswünsche im selben Chat
-behalten die alte Anordnung. Prompt-Kern: *flat vector, strictly NO outlines, layout organic and
-playful, NOT in rows or bands, one cream footpath winds in big S-curves from bottom to top, places
-scattered left and right along it, each on its own little patch of ground*, dazu die Orte grob
-von unten nach oben. Werden Orte aufgezählt, schreibt Gemini gern Beschriftungen ins
-Bild; dann im selben Chat: *Edit this image minimally: remove every piece of text and every
-label … keep everything else exactly the same.* Reste (Schilder) lokal mit der Schildfarbe füllen.
+Eine kleine Stadt von oben, ein Bild für alle Stufen. Neuer Chat nur mit Text (Prompt im Chat
+https://gemini.google.com/app/4adc6555e0201e76). Kern: *portrait 3:4, small compact town seen
+almost straight from above with a slight tilt, like a classic top-down town map in a role-playing
+game; enclosed by a thick ring of forest; simple grid of grey streets with white crosswalks;
+paved blocks; small park with fountain in the centre*, dann die Orte grob von unten nach oben.
+Änderungen danach immer im selben Chat mit „keep everything exactly the same“, so bleibt der
+Aufbau. Gemini zeichnet hier feine Konturen, auch wenn man es verbietet; akzeptiert. Farben
+danach lokal anheben (Sättigung ×1,45, Helligkeit ×1,06, Kontrast ×1,06), dann passt die Karte
+zu Flohmarkt und Figuren. Schrift auf Schildern taucht immer wieder auf: lokal mit der
+Wandfarbe übermalen. Für die App auf 2× hochrechnen (Lanczos, leichtes Nachschärfen).
 
 **Herunterladen im eingebauten Browser von Claude:** Downloads und Einfügen aus der
 Zwischenablage gehen dort nicht, und Gemini blockiert lokale Bilder. Was geht: das Bild per
 Skript bildschirmfüllend in Originalgröße einblenden (Breite = 768 / (800 / innerWidth) CSS-px)
-und mit dem Zoom-Bildschirmfoto (PNG, verlustfrei) in zwei Kacheln abholen, dann zusammensetzen.
+und mit dem Zoom-Bildschirmfoto (PNG, verlustfrei, Maßstab 1, sonst wird die Datei klein
+gespeichert) in Kacheln abholen, dann zusammensetzen.
 
 ---
 

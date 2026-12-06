@@ -99,19 +99,24 @@ aktualisiert und committet.
   andere Gespräche bekommen einen Ersatztext (Figur, Ort, Titel). Testlevel: „Lange Pause“.
   Offen: Knopf „Geschichte nochmal hören“ nach falscher Antwort (A3), Miros Stimme für recap,
   recap-Texte für die übrigen 66 Gespräche (mit Phase 3 je Ort).
-- **2.1 Weltkarte erledigt** (2026-12-06): **eine** hohe Karte für alle Stufen (hält den Stil,
-  Gemini driftet sonst). Auf Manuels Wunsch **locker angeordnet** wie der erste Entwurf, keine
-  Bänder: Orte als kleine Inseln links und rechts am geschwungenen Weg, mit Teich und Brücken.
-  Die Stufen liegen grob von unten (Haus) nach oben (Stadt). Gesperrtes kommt unter Nebel, der
-  sich um die offenen Orte lichtet (Vorschau gerechnet, funktioniert). Datei
-  `public/assets/map/welt-karte.webp` (768 × 1376, 67 KB), Original
-  `design-assets/raw/map/karte-organisch.png`. Flach, ohne Konturen, textfrei (Schulschild lokal
-  geleert). Jeder Ort hat in `world.json` `map: {x, y}` (Anteil der Bildbreite/-höhe, Mitte des
-  Gebäudes). Die Feier „Welt wächst“ nutzt die neue Karte und zoomt aus der vorigen Stufe heraus.
-  Gemini-Chat: https://gemini.google.com/app/d87303be2317593f. Die alte `viertel-karte.webp`
-  wird nicht mehr benutzt.
+- **2.1 Weltkarte erledigt** (2026-12-06): Nach zwei Zwischenständen (Bänder, dann locker
+  verstreut) hat Manuel sich für eine **kleine Stadt von oben** entschieden, Vorbild im Aufbau
+  ist eine klassische Rollenspiel-Stadtkarte (nicht nachgebaut): Waldring rundherum,
+  Straßenraster mit Zebrastreifen, Park mit Brunnen in der Mitte, dazwischen normale Häuser.
+  Stufen = Stadtteile: unten Altbau, Neubau, Flohmarkt; Mitte Marta, Café am Park, Garten;
+  oben Büro, Schule, Werkstatt, Sportplatz; am oberen Waldrand der Gasthof. Die Karte darf
+  größer als der Bildschirm sein und wird in beide Richtungen gescrollt (Plan: etwa 1,5
+  Bildschirme breit, öffnet beim nächsten fälligen Ort). Stil: gleiche Farbfamilie wie Figuren
+  und Szenen, aber feine Konturen (Gemini zeichnet Stadtkarten von oben immer so; von Manuel
+  akzeptiert, Karte ist eine eigene Ebene). Farben lokal kräftiger gemacht (Sättigung ×1,45,
+  Helligkeit ×1,06, Kontrast ×1,06), Café-Schrift lokal entfernt, auf 2× hochgerechnet.
+  Datei `public/assets/map/welt-karte.webp` (1792 × 2400, 230 KB), Original
+  `design-assets/raw/map/stadt.png` (896 × 1200, `stadt-roh.png` ohne Farbanpassung). Jeder Ort
+  hat in `world.json` `map: {x, y}` (Anteil an Breite/Höhe). Die Feier „Welt wächst“ nutzt die
+  Karte bildschirmfüllend. Gemini-Chat: https://gemini.google.com/app/4adc6555e0201e76.
 - **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.2 Karten-Screen** erst in
-  Figma (Karte scrollbar, Köpfe an `map`-Punkten, Nebel um gesperrte Orte, Zustände).
+  Figma (Karte in beide Richtungen scrollbar, Köpfe an `map`-Punkten, Nebel über gesperrten
+  Stadtteilen, Zustände, Knopf zurück zum nächsten Ort).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe

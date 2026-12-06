@@ -407,7 +407,7 @@ export function ChapterDone({ chapterId, onNext }) {
 const STAGE_NAMES = ['Haus', 'Block', 'Viertel', 'Stadt'];
 // Mittlere Höhe der Orte jeder Stufe auf der Weltkarte (Anteil der Bildhöhe, Stufe 1 unten, aus
 // den `map`-Punkten in world.json). Die Feier zoomt aus der vorigen Stufe heraus.
-const BAND_Y = [0.77, 0.49, 0.26, 0.09];
+const BAND_Y = [0.76, 0.42, 0.26, 0.09];
 
 export function WorldGrows({ stage, places = [], onNext }) {
   const { state } = useStore();
@@ -419,14 +419,14 @@ export function WorldGrows({ stage, places = [], onNext }) {
   const name = STAGE_NAMES[stage - 1] || 'Viertel';
   const by = BAND_Y[Math.max(0, stage - 2)] ?? 0.5;
   const fy = `${Math.round(by * 100)}%`;
-  // Die Karte ist breitenfüllend und etwa 0,83 Bildschirmhöhen hoch (768 × 1376 auf ~390 × 844).
-  const fyScreen = `${Math.round(by * 83)}%`;
+  // Die Karte füllt die volle Höhe (object-fit: cover), Höhen-Anteile gelten darum 1:1 auf dem Bildschirm.
+  const fyScreen = fy;
   const list = places.length > 2 ? `${places.slice(0, -1).join(', ')} und ${places[places.length - 1]}` : places.join(' und ');
   return (
-    <div className="screen" style={{ background: '#B9C49C', overflow: 'hidden' }}>
+    <div className="screen" style={{ background: '#6E8A4E', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-        <div className="feier-anim" style={{ position: 'absolute', left: 0, right: 0, top: 0, transformOrigin: `50% ${fy}`, animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
-          <img src={asset('map/welt-karte.webp')} alt="" draggable={false} style={{ width: '100%', display: 'block' }} />
+        <div className="feier-anim" style={{ position: 'absolute', inset: 0, transformOrigin: `50% ${fy}`, animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
+          <img src={asset('map/welt-karte.webp')} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </div>
         <div className="feier-anim rm-hide" style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% ${fyScreen}, rgba(20,18,48,0) 0, rgba(20,18,48,0) 26%, rgba(20,18,48,.55) 27%)`,
           animation: 'world-fog 2.2s cubic-bezier(.65,0,.35,1) .4s both' }} />
