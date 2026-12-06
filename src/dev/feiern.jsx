@@ -6,6 +6,7 @@ import { StoreProvider } from '../store.jsx';
 import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, InfinityUnlocked } from '../screens/Celebrations.jsx';
 import { AllDone, HeartsEmpty, StreakBroken } from '../screens/States.jsx';
 import { SettingsSheet } from '../screens/Settings.jsx';
+import { Onboarding } from '../screens/Onboarding.jsx';
 import { INDEX } from '../content/index.js';
 import { addDays, dayKey } from '../engine/dates.js';
 import { initialState, freshProgress } from '../engine/game.js';
@@ -38,6 +39,7 @@ const SCREENS = [
   { id: 'herzen', label: 'Herzen', init: heartsState, render: (k) => <HeartsEmpty key={k} onReviews={noop} onPath={noop} /> },
   { id: 'gerissen', label: 'Gerissen', init: brokenState, render: (k) => <StreakBroken key={k} onNext={noop} /> },
   { id: 'profil', label: 'Profil', render: (k) => <div key={k} className="screen"><SettingsSheet open onClose={noop} /></div> },
+  { id: 'begruessung', label: 'Begrüßung', render: (k) => <Onboarding key={k} onDone={noop} /> },
   { id: 'unendlich', label: '∞', render: (k) => <InfinityUnlocked key={k} days={7} onNext={() => {}} /> },
 ];
 

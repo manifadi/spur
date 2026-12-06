@@ -70,8 +70,15 @@ aktualisiert und committet.
   Gruppen „Lernen“ und „App“ in umrandeten Kästen, Zurücksetzen eigener Kasten. Unterseiten
   (Tagesziel, Erinnerung, Training, Zurücksetzen) unverändert. Die Kopfzeile bleibt, bis die
   untere Navigation (2.3) kommt; dann wird das Profil ein eigener Tab. `/feiern?s=profil`.
-- **Nächster Schritt:** **R.5 Begrüßung** (Miro führt in 3 Schritten ins Viertel), Vorlage
-  Figma-Reihe „Begrüßung“.
+- **R.5 eingebaut** (`Onboarding.jsx`, `Splash.jsx`) nach Figma B1–B5: Ladebildschirm mit
+  Miro und „Gedächtnis fürs echte Leben“; Miro begrüßt (animiert, Sprechblase) → So geht’s
+  (Zuhören, Erinnern, Wiedersehen) → Tagesziel in Minuten (2/5/10/15 Min. = 1/3/5/8 Karten)
+  mit Erinnerungs-Schalter 19:30 → „Emre wartet schon“ mit Flohmarkt-Szene. „Zu Emre“ startet
+  direkt das erste Gespräch (`openFirstTalk` in `App.jsx`), „Erst mal umschauen“ geht ins Viertel.
+  Neue Nutzer haben das Viertel ab jetzt an; Training-Auswahl entfällt (Standard „Beides“, in
+  den Einstellungen änderbar). Geprüft im Testlevel, Szenario „Onboarding“.
+- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), parallel **Phase 2.1 Karte
+  entwerfen** (Orte für Stufe 1 Wohnhaus und Stufe 2 Block festlegen, Karte per Gemini).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -237,7 +244,7 @@ Welcher Screen wo erneuert wird:
   besser wäre später ein eigens in Teilen gezeichneter Miro.
 - [x] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
 - [x] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
-- [ ] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
+- [x] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
 - [ ] **R.6 Durchgang am Handy.** Jeden Screen einmal öffnen und gegen den Prototyp halten.
 
 ## Phase 2 · Die Karte „Miros Viertel“ (2–3 Sitzungen)
@@ -362,6 +369,8 @@ sondern die, die im Gespräch vorkommen.
 - 2026-12-06 · Die Welt wächst in Stufen: Wohnhaus → Block → Viertel → Stadt.
 - 2026-12-06 · Auffrischen nach Pause verrät keine abgefragten Details, ist überspringbar.
 - 2026-12-06 · Miro in Feiern animiert aus Teilen (kein GIF), damit scharf und steuerbar.
+- 2026-12-06 · Begrüßung fragt kein Training mehr ab und schaltet das Viertel an; Tagesziel
+  wird in Minuten gezeigt, intern bleiben es Karten.
 - 2026-12-06 · Konzept (Figma Reihen 1–9, Feier-Prototyp) abgenickt; Bau nach Plan.
 - 2026-12-06 · „Runde geschafft“ feiert (Konfetti, Strahlen) erst ab 60 % Genauigkeit,
   darunter ruhig mit stolzem Miro, damit Feiern nicht leer wirkt.

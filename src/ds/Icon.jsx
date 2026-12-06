@@ -1,6 +1,6 @@
 import {
   Flame, Feather, Heart, Infinity as InfinityIcon, Menu, X, Ear, BookOpen, Book, History, Lock, Unlock,
-  Check, CheckCircle2, Circle, Volume2, VolumeX, Play, Sparkles, Clock, Calendar, Shuffle, ChevronRight,
+  Check, CheckCircle2, Circle, Volume2, VolumeX, Play, Sparkles, Clock, Calendar, Shuffle, ChevronRight, ChevronLeft,
   RotateCcw, AlertTriangle, Shield, Target, Trophy, Bell, Square, Pause, MessageCircle, Timer, Zap, Brain, MapPin,
 } from 'lucide-react';
 
@@ -9,7 +9,7 @@ const ICONS = {
   flame: Flame, feather: Feather, heart: Heart, infinity: InfinityIcon, menu: Menu, x: X, ear: Ear,
   'book-open': BookOpen, book: Book, history: History, lock: Lock, unlock: Unlock, check: Check,
   'check-circle-2': CheckCircle2, circle: Circle, 'volume-2': Volume2, 'volume-x': VolumeX, play: Play,
-  sparkles: Sparkles, clock: Clock, calendar: Calendar, shuffle: Shuffle, 'chevron-right': ChevronRight,
+  sparkles: Sparkles, clock: Clock, calendar: Calendar, shuffle: Shuffle, 'chevron-right': ChevronRight, 'chevron-left': ChevronLeft,
   'rotate-ccw': RotateCcw, 'alert-triangle': AlertTriangle, shield: Shield, target: Target, trophy: Trophy,
   bell: Bell, square: Square, pause: Pause, 'message-circle': MessageCircle, timer: Timer, zap: Zap, brain: Brain,
   'map-pin': MapPin,

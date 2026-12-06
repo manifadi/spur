@@ -8,6 +8,8 @@ import { Viertel } from './screens/Viertel.jsx';
 import { Lesson } from './screens/Lesson.jsx';
 import { SessionEnd, Reunion, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
 import { AllDone, StreakBroken, HeartsEmpty } from './screens/States.jsx';
+import { placesWithNodes } from './engine/world.js';
+import { WORLD } from './lib/voice.js';
 import {
   buildLessonSession, buildPartSession, buildDueSession, buildCheckpointSession, buildReviewSession, buildVoluntarySession,
   canStartNew, dueCardIds, doneTodayCount, hasAnyProgress, markLessonDone, isMastered, buildPopupSession, buildPath,
@@ -185,10 +187,17 @@ function Main() {
   // Für "Für heute ist alles gemerkt": Gibt es ein angefangenes oder neues Level?
   const continueNode = route.name === 'allDone' ? buildPath(index, state).flatMap((g) => g.nodes).find((x) => x.status === 'current' && x.lesson.type !== 'checkpoint') : null;
 
+  // Nach der Begrüßung direkt ins erste Gespräch (Emre am Flohmarkt), wie im Viertel freigeschaltet.
+  const openFirstTalk = () => {
+    const nodes = buildPath(index, { ...state, settings: { ...state.settings, track: 'both' } }).flatMap((g) => g.nodes);
+    const first = placesWithNodes(WORLD, nodes, { perPlace: true }).find((e) => e.place.id === 'flohmarkt')?.next;
+    if (first) openNode(first); else home();
+  };
+
   let screen;
   switch (route.name) {
     case 'onboarding':
-      screen = <Onboarding onDone={() => home()} />;
+      screen = <Onboarding onDone={(start) => (start === 'first' ? openFirstTalk() : home())} />;
       break;
     case 'lesson':
       screen = <Lesson key={route.key} session={route.session} onFinish={finishSession} onExit={() => home()} />;
