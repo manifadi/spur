@@ -14,7 +14,7 @@
       "voiceProfile": { "gender": "female", "voiceNameHints": ["Petra", "Anna", "Helena", "Google Deutsch"], "edgeVoice": "de-DE-KatjaNeural" } },
     { "id": "mia", "name": "Mia", "relationToUser": "Freundin", "personality": "energisch-jung",
       "voiceProfile": { "gender": "female", "voiceNameHints": ["Anna", "Helena", "Google Deutsch"], "edgeVoice": "de-DE-AmalaNeural" } },
-    { "id": "frau-berger", "name": "Frau Berger", "relationToUser": "Nachbarin", "personality": "hibbelig-aufgeregt",
+    { "id": "frau-berger", "name": "Frau Berger", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Nachbarin", "personality": "hibbelig-aufgeregt",
       "voiceProfile": { "gender": "female", "voiceNameHints": ["Anna", "Helena", "Petra", "Google Deutsch"], "edgeVoice": "de-AT-IngridNeural" } },
 
     { "id": "oma-ilse", "name": "Oma Ilse", "relationToUser": "Großmutter", "personality": "warm-ruhig",
@@ -49,7 +49,7 @@
     { "id": "herr-oezdemir", "name": "Herr Özdemir", "relationToUser": "Kassenwart", "personality": "monoton-trocken", "voiceProfile": { "gender": "male" } },
     { "id": "herr-kraus", "name": "Herr Kraus", "relationToUser": "Vereinsmitglied", "personality": "müde-genervt", "voiceProfile": { "gender": "male" } },
     { "id": "emre", "name": "Emre", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Freund", "personality": "energisch-jung", "voiceProfile": { "gender": "male" } },
-    { "id": "sophie", "name": "Sophie", "relationToUser": "Freundin", "personality": "hibbelig-aufgeregt", "voiceProfile": { "gender": "female" } },
+    { "id": "sophie", "name": "Sophie", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Freundin", "personality": "hibbelig-aufgeregt", "voiceProfile": { "gender": "female" } },
     { "id": "kolja", "name": "Kolja", "relationToUser": "Kollege", "personality": "warm-ruhig", "voiceProfile": { "gender": "male" } },
     { "id": "ida", "name": "Ida", "relationToUser": "Kollegin", "personality": "monoton-trocken", "voiceProfile": { "gender": "female" } }
   ],

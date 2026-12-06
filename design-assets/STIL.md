@@ -86,6 +86,32 @@ Immer nennen: Alter, Hautton, Haare, ein Erkennungsmerkmal (Brille, Bart, Ohrrin
 Kleidung mit Farbe. Die Kleidungsfarbe so wählen, dass sich die Figuren im selben Ort
 unterscheiden.
 
+### Schritt A2 · Im eingebauten Browser von Claude (ohne Hochladen)
+
+Hochladen geht dort nicht. Stattdessen im Chat „Emre and Miro“ bleiben und auf Emre verweisen
+(so entstanden Sophie und Frau Berger, Stand 2026-12-06):
+
+```text
+Create an image of a new character for the same app as the Emre portrait (the man with curly
+black hair and mustard shirt earlier in this chat). Match that Emre image exactly in style,
+scale, pose and framing: bold flat vector illustration, clean geometric shapes, thick rounded
+forms, flat colors with one soft shade per shape, no outlines, no textures, no patterns. Same
+pose as Emre: standing straight, facing the viewer, both arms hanging relaxed straight down at
+the sides, hands visible at the bottom near the hips. Same size: top of the head at about 12%
+from the top, body cut at the upper thighs at the bottom edge, same head size as Emre. Relaxed
+neutral friendly expression, mouth closed. The person: <PERSON>. No props, no animals.
+Completely plain flat light grey background (#EEEEEE), no shadow on the background. Portrait
+format 3:4. No text.
+```
+
+Ohne „arms hanging down“ verschränkt Gemini gern die Hände, ohne „no textures“ bekommen
+Strickjacken Rillen. Abholen: Bild per Skript auf eine Canvas mit 640 × 857 px zeichnen,
+bildschirmfüllend einblenden (Breite 640 / (800 / innerWidth) CSS-px) und mit einem
+Zoom-Bildschirmfoto bei Maßstab 1 holen; das ergibt direkt die 640-px-Datei für `raw/`.
+
+**Gratis-Limit für Bilder:** nach etwa 10 Bildern am Tag meldet Gemini „I can create more
+images as soon as your limit resets“. Dann am nächsten Tag im selben Chat weitermachen.
+
 ### Schritt B · Mimiken (im selben Chat)
 
 Jede Mimik wird **vom neutralen Bild aus** bearbeitet, nie von einer anderen Mimik aus.

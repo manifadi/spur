@@ -120,7 +120,15 @@ aktualisiert und committet.
   Haken), offen, gesperrt (grauer Kreis mit Schloss im Nebel); Nebel über Stufe 3+4 mit Hinweis
   „Ab Stufe 3 · noch 4 Gespräche“; Knopf „Zum Flohmarkt“ beim Wegscrollen; Ort-Sheet und
   gesperrtes Sheet wie Viertel 2/3. Stufen-Chip entfällt auf der Karte.
-- **Nächster Schritt:** Manuel nickt Reihe 10 ab, dann **2.2 bauen**; R.6 Durchgang am Handy offen.
+- **Karte in Figma abgenickt** (2026-12-06), dazu: Köpfe in der Bildschirmmitte größer, am Rand
+  bis 72 % kleiner; der nächste fällige Ort bleibt immer voll groß.
+- **Bilder aller Figuren (Phase 3) gestartet** (Manuels Wunsch: erst alle Bilder, dann ist die App
+  mit den heutigen Geschichten fertig). Fertig: Emre, **Sophie, Frau Berger** (je 4 Mimiken).
+  Gemini erlaubt gratis nur ~10 Bilder am Tag → ~4 Figuren pro Tag. Offen: 34 Figuren, dann
+  10 Szenen (je 2 Ebenen). Reihenfolge nach Stufen: Frau Sommer, Jonte, Lea; dann Café,
+  Bei Marta, Omas Garten; dann Stufe 3 und 4. Personenbeschreibungen: Abschnitt „Figuren-Steckbriefe“.
+- **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
+  `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -335,6 +343,47 @@ Aufwand Bilder: 37 Personen × 4 Mimiken + 11 Orte × 2 Ebenen ≈ 170 Bilder. B
 brauchbaren Bildern pro Gemini-Sitzung sind das ~7 Sitzungen. Reihenfolge: zuerst die Orte, die
 früh freigeschaltet werden. Orte mit vielen Personen: nicht alle gleichzeitig in der Szene,
 sondern die, die im Gespräch vorkommen.
+
+### Figuren-Steckbriefe (für den Gemini-Prompt, `<PERSON>`)
+
+Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig = ✓.
+
+- ✓ `sophie` Sophie, a woman around 28, light skin with a few freckles, auburn hair in a loose bun, simple round glasses, plain teal cardigan over a white t-shirt, dark jeans
+- ✓ `frau-berger` Frau Berger, a woman around 68, light skin, short curly silver-grey hair, red-framed glasses, lilac blouse under a plain beige cardigan, grey trousers
+- `frau-sommer` Frau Sommer, a real estate agent, woman around 45, light skin, sleek blonde chin-length bob, small pearl earrings, navy blazer over a white blouse, dark grey trousers
+- `jonte` Jonte, a man around 25, light skin, messy dark blond hair, light stubble, plain mustard-yellow hoodie, light jeans
+- `lea` Lea, a woman around 26, light olive skin, long dark brown hair in a high ponytail, small gold hoop earrings, coral denim jacket over a plain white top
+- `mia` Mia, a woman around 24, light skin, short pink-dyed pixie hair, small nose stud, oversized lime-green sweater
+- `paul` Paul, a man around 32, light skin, short brown hair with a neat side part, thin metal glasses, light blue button-up shirt
+- `aylin` Aylin, a woman around 27, warm olive skin, long wavy black hair, gold hoop earrings, red top under a denim jacket
+- `kim` Kim, a woman around 23, East Asian, black bob with blunt bangs, oversized purple sweater
+- `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
+- `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
+- `jakob` Jakob, a man around 27, light skin, short ginger hair, freckles, open red flannel shirt over a white t-shirt
+- `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
+- `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
+- `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt
+- `yusuf` Yusuf, a man around 40, medium brown skin, short black hair greying at the temples, trimmed beard, grey quarter-zip sweater
+- `oma-ilse` Oma Ilse, a woman around 78, light skin, white hair in a bun, rosy cheeks, gentle smile lines, green gardening apron over a pale yellow blouse
+- `leon` Leon, a boy around 16, light skin, tousled light brown hair, plain black hoodie
+- `thomas` Thomas, a man around 50, light skin, short grey hair and receding hairline, rectangular glasses, beige shirt with a brown tie
+- `sandra` Sandra, a woman around 42, light skin, brown hair in a messy clip, slightly tired eyes, slate-grey cardigan over a white blouse
+- `jana` Jana, a team lead, woman around 45, dark brown skin, short natural black hair, statement earrings, emerald-green blazer
+- `tobias` Tobias, a man around 35, light skin, short dark hair, clean-shaven, plain navy polo shirt
+- `kolja` Kolja, a man around 33, light skin, longer blond hair in a small bun, cream knit sweater
+- `ida` Ida, a woman around 29, light skin, long straight black hair, black turtleneck, thin gold necklace
+- `frau-demir` Frau Demir, a teacher, woman around 40, olive skin, shoulder-length dark hair, glasses, teal blouse
+- `herr-lindqvist` Herr Lindqvist, a father, man around 45, light skin, thin light blond hair, short blond beard, grey zip fleece
+- `frau-petrovic` Frau Petrović, a mother, woman around 38, light skin, dark brown wavy hair, mustard-yellow knitted sweater
+- `meister-kowalski` Meister Kowalski, a car mechanic master, man around 58, light skin, grey crew cut, bushy grey moustache, dark blue work overalls
+- `frau-heller` Frau Heller, a customer, woman around 50, light skin, short auburn hair, sunglasses pushed up on her head, red trench coat
+- `azubi-timo` Timo, an apprentice mechanic, young man around 18, light skin, short brown hair, small grease smudge on one cheek, grey work overalls with orange details
+- `frau-albrecht` Frau Albrecht, a sports club chairwoman, woman around 55, light skin, short grey-blonde hair, navy sports jacket, whistle on a lanyard
+- `herr-oezdemir` Herr Özdemir, a club treasurer, man around 52, medium tan skin, black hair greying, moustache, glasses, burgundy v-neck sweater over a shirt
+- `herr-kraus` Herr Kraus, a club member, man around 62, light skin, bald with a grey fringe, grey stubble, green tracksuit jacket
+- `tante-vera` Tante Vera, a woman around 60, light skin, voluminous curly dyed-red hair, big earrings, purple blouse
+- `ole` Ole, a man around 28, light skin, shaggy dark blond hair, sleepy eyes, plain grey hoodie
+- `pia` Pia, a woman around 21, light skin, blonde hair in a long braid, turquoise sweater
 
 - [ ] 3.1 Flohmarkt fertig (Sophie ergänzen)
 - [ ] 3.2 Treppenhaus
