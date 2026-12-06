@@ -99,18 +99,19 @@ aktualisiert und committet.
   andere Gespräche bekommen einen Ersatztext (Figur, Ort, Titel). Testlevel: „Lange Pause“.
   Offen: Knopf „Geschichte nochmal hören“ nach falscher Antwort (A3), Miros Stimme für recap,
   recap-Texte für die übrigen 66 Gespräche (mit Phase 3 je Ort).
-- **2.1 Weltkarte erledigt** (2026-12-06): **eine** hohe Karte statt einer pro Stufe (hält den
-  Stil, Gemini driftet sonst). Vier Bänder von unten nach oben = Stufe 1–4, getrennt durch je
-  eine Baumreihe; gesperrte Stufen kommen unter Nebel (Vorschau gerechnet, sieht gut aus).
-  Datei `public/assets/map/welt-karte.webp` (768 × 1376, 63 KB), Original
-  `design-assets/raw/map/karte-stufen.png`. Flach, ohne Konturen, textfrei (Café-Schild lokal
-  geleert). Band-Oberkanten in px: Stufe 1 ab 1026, Stufe 2 ab 690, Stufe 3 ab 368, Stufe 4 ab 0.
-  Jeder Ort hat in `world.json` jetzt `map: {x, y}` (Anteil der Bildbreite/-höhe, Mitte des
+- **2.1 Weltkarte erledigt** (2026-12-06): **eine** hohe Karte für alle Stufen (hält den Stil,
+  Gemini driftet sonst). Auf Manuels Wunsch **locker angeordnet** wie der erste Entwurf, keine
+  Bänder: Orte als kleine Inseln links und rechts am geschwungenen Weg, mit Teich und Brücken.
+  Die Stufen liegen grob von unten (Haus) nach oben (Stadt). Gesperrtes kommt unter Nebel, der
+  sich um die offenen Orte lichtet (Vorschau gerechnet, funktioniert). Datei
+  `public/assets/map/welt-karte.webp` (768 × 1376, 67 KB), Original
+  `design-assets/raw/map/karte-organisch.png`. Flach, ohne Konturen, textfrei (Schulschild lokal
+  geleert). Jeder Ort hat in `world.json` `map: {x, y}` (Anteil der Bildbreite/-höhe, Mitte des
   Gebäudes). Die Feier „Welt wächst“ nutzt die neue Karte und zoomt aus der vorigen Stufe heraus.
-  Gemini-Chat: https://gemini.google.com/app/3de7a57f7c4a7cc3 („Illustrated Game Map“).
-  Die alte `viertel-karte.webp` wird nicht mehr benutzt.
+  Gemini-Chat: https://gemini.google.com/app/d87303be2317593f. Die alte `viertel-karte.webp`
+  wird nicht mehr benutzt.
 - **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.2 Karten-Screen** erst in
-  Figma (Karte scrollbar, Köpfe an `map`-Punkten, Nebel über gesperrten Stufen, Zustände).
+  Figma (Karte scrollbar, Köpfe an `map`-Punkten, Nebel um gesperrte Orte, Zustände).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe

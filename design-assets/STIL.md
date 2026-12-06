@@ -241,11 +241,13 @@ also Mitte x und Breite relativ zur Bildbreite, Oberkante y relativ zur Bildhöh
 
 ## 3b. Die Weltkarte
 
-Die Karte ist **ein** Bild für alle vier Stufen (Bänder von unten nach oben). Entstanden in einem
-**neuen** Chat nur mit Text; im Chat „Emre and Miro“ kamen immer wieder Konturen dazu, weil er an
-der alten Karte hing. Prompt-Kern: *flat vector, strictly NO outlines, four horizontal bands
-separated by a narrow strip of lawn with one row of round trees, one cream footpath from bottom
-to top*, dazu die Orte je Band. Werden Orte aufgezählt, schreibt Gemini gern Beschriftungen ins
+Die Karte ist **ein** Bild für alle vier Stufen, locker angeordnet (keine Bänder, das war Manuel
+zu streng). Entstanden in einem **neuen** Chat nur mit Text; im Chat „Emre and Miro“ kamen immer
+wieder Konturen dazu, weil er an der alten Karte hing, und Änderungswünsche im selben Chat
+behalten die alte Anordnung. Prompt-Kern: *flat vector, strictly NO outlines, layout organic and
+playful, NOT in rows or bands, one cream footpath winds in big S-curves from bottom to top, places
+scattered left and right along it, each on its own little patch of ground*, dazu die Orte grob
+von unten nach oben. Werden Orte aufgezählt, schreibt Gemini gern Beschriftungen ins
 Bild; dann im selben Chat: *Edit this image minimally: remove every piece of text and every
 label … keep everything else exactly the same.* Reste (Schilder) lokal mit der Schildfarbe füllen.
 

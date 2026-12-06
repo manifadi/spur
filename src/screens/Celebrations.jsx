@@ -405,9 +405,9 @@ export function ChapterDone({ chapterId, onNext }) {
    Die Karte zoomt aus einem Nebel-Spot heraus, Miro fliegt quer drüber, dann kommt von unten
    die Karte mit der neuen Stufe und den neuen Orten. */
 const STAGE_NAMES = ['Haus', 'Block', 'Viertel', 'Stadt'];
-// Mitte der Stufen-Bänder auf der Weltkarte (Anteil der Bildhöhe, Stufe 1 unten). Die Feier zoomt
-// aus der vorigen Stufe heraus.
-const BAND_Y = [0.87, 0.62, 0.38, 0.13];
+// Mittlere Höhe der Orte jeder Stufe auf der Weltkarte (Anteil der Bildhöhe, Stufe 1 unten, aus
+// den `map`-Punkten in world.json). Die Feier zoomt aus der vorigen Stufe heraus.
+const BAND_Y = [0.77, 0.49, 0.26, 0.09];
 
 export function WorldGrows({ stage, places = [], onNext }) {
   const { state } = useStore();
@@ -423,7 +423,7 @@ export function WorldGrows({ stage, places = [], onNext }) {
   const fyScreen = `${Math.round(by * 83)}%`;
   const list = places.length > 2 ? `${places.slice(0, -1).join(', ')} und ${places[places.length - 1]}` : places.join(' und ');
   return (
-    <div className="screen" style={{ background: '#BBC48F', overflow: 'hidden' }}>
+    <div className="screen" style={{ background: '#B9C49C', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
         <div className="feier-anim" style={{ position: 'absolute', left: 0, right: 0, top: 0, transformOrigin: `50% ${fy}`, animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
           <img src={asset('map/welt-karte.webp')} alt="" draggable={false} style={{ width: '100%', display: 'block' }} />
