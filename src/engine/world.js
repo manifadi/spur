@@ -206,3 +206,35 @@ export function contactsOf(world, index, cards) {
     .map(([cid, s]) => ({ character: world.byId.get(cid), place: world.homeOf.get(cid), ...s }))
     .sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0);
 }
+
+/* ---- Auffrischen nach langer Pause (Plan 4.3) ----------------------------------------- */
+export const REFRESH_AFTER_DAYS = 7;
+
+/** Tage seit dem letzten Üben, wenn es mindestens REFRESH_AFTER_DAYS sind, sonst 0. */
+export function pauseDays(progress, today) {
+  if (!progress?.lastActiveDay) return 0;
+  const d = daysBetween(progress.lastActiveDay, today);
+  return d >= REFRESH_AFTER_DAYS ? d : 0;
+}
+
+/**
+ * Was Miro vor den Wiederholungen nacherzählt: je Gespräch der Runde (Reihenfolge des ersten
+ * Auftretens) Figur, Ort und Text. `recap` aus dem Inhalt verrät keine abgefragten Details;
+ * ohne recap erzählt Miro nur, wen du wo getroffen hast und worum es ging (Titel).
+ */
+export function recapsOf(world, index, cardIds) {
+  const seen = new Set();
+  const out = [];
+  for (const id of cardIds) {
+    const item = index.cards.get(id)?.item;
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
+    const character = world.byId.get(item.characterId) || null;
+    const place = world.homeOf.get(item.characterId) || null;
+    const who = character?.name || 'jemandem';
+    const text = item.recap
+      || (item.title ? `Du warst bei ${who}${place ? ` (${place.name})` : ''}. Es ging um „${item.title}“.` : `Du hast ${who} zugehört.`);
+    out.push({ itemId: item.id, character, place, title: item.title || null, text });
+  }
+  return out;
+}

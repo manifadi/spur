@@ -158,3 +158,22 @@ test('contactsOf: nur getroffene Figuren, gezählt und nach Fälligkeit sortiert
   assert.equal(r[1].total, 2);
   assert.equal(r[1].place.id, 'flohmarkt');
 });
+
+import { pauseDays, recapsOf } from './world.js';
+
+test('pauseDays: ab 7 Tagen Pause, sonst 0', () => {
+  assert.equal(pauseDays({ lastActiveDay: '2026-12-01' }, '2026-12-07'), 0);
+  assert.equal(pauseDays({ lastActiveDay: '2026-11-24' }, '2026-12-06'), 12);
+  assert.equal(pauseDays({ lastActiveDay: null }, '2026-12-06'), 0);
+});
+
+test('recapsOf: ein Eintrag pro Gespräch, recap oder Ersatztext ohne Details', () => {
+  const a = { id: 'a', characterId: 'emre', title: 'Flohmarkt', recap: 'Emre war auf dem Flohmarkt.' };
+  const b = { id: 'b', characterId: 'frau-berger', title: 'Der Keller' };
+  const index = { cards: new Map([['a:1', { item: a }], ['a:2', { item: a }], ['b:1', { item: b }]]) };
+  const r = recapsOf(world, index, ['a:1', 'a:2', 'b:1', 'x:1']);
+  assert.equal(r.length, 2);
+  assert.equal(r[0].text, 'Emre war auf dem Flohmarkt.');
+  assert.equal(r[0].place.id, 'flohmarkt');
+  assert.equal(r[1].text, 'Du warst bei Frau Berger (Treppenhaus). Es ging um „Der Keller“.');
+});

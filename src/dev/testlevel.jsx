@@ -101,6 +101,11 @@ const SCENARIOS = [
       const s = learned(fresh(), ['test-gespraeche'], 0);
       return { ...s, progress: { ...s.progress, streak: 5, longestStreak: 9, lastActiveDay: addDays(today(), -3) } };
     } },
+  { id: 'pause', title: 'Lange Pause (Auffrischen)', desc: '12 Tage nicht geübt, alles fällig. Ein fälliges Level antippen → „Schön, dass du wieder da bist!“ und „Was bisher geschah“.',
+    make: () => {
+      const s = learned(fresh(), ALL_LEVELS, 0);
+      return { ...s, progress: { ...s.progress, streak: 0, longestStreak: 5, lastActiveDay: addDays(today(), -12), refreshedDay: null } };
+    } },
   { id: 'onboarding', title: 'Onboarding', desc: 'Erster Start der App.', make: () => initialState() },
 ];
 

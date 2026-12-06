@@ -72,7 +72,7 @@ function Ueben({ onReviews }) {
 }
 
 /** Kopf einer Figur: Porträt-Ausschnitt oder Initialen. */
-function Face({ character, size = 52 }) {
+export function Face({ character, size = 52 }) {
   const t = personTone(character.id);
   const src = portraitOf(character, 'neutral');
   return (

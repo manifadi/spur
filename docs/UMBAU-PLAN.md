@@ -92,9 +92,15 @@ aktualisiert und committet.
   Techniken als „kommt bald“. Kontakte: getroffene Leute mit Kopf, Ort, „x von y gemerkt“ und
   nächstem Wiedersehen (`contactsOf` in `engine/world.js` + Test), Fällige antippbar. Profil:
   dieselbe Seite wie das Sheet (`ProfileBody`), Unterseiten als Sheet. `/feiern?s=tabs&tab=…`.
+- **4.3 eingebaut** (`screens/Refresh.jsx`, `pauseDays`/`recapsOf` in `engine/world.js` +
+  Tests): Startet man nach ≥ 7 Tagen Pause Wiederholungen, kommt einmal am Tag „Schön, dass du
+  wieder da bist!“ (Figma A1) und auf Wunsch „Was bisher geschah“ je Gespräch mit Szene und
+  Miros Nacherzählung (A2). Texte im neuen Feld `recap` am Gespräch, bisher nur Flohmarkt (3);
+  andere Gespräche bekommen einen Ersatztext (Figur, Ort, Titel). Testlevel: „Lange Pause“.
+  Offen: Knopf „Geschichte nochmal hören“ nach falscher Antwort (A3), Miros Stimme für recap,
+  recap-Texte für die übrigen 66 Gespräche (mit Phase 3 je Ort).
 - **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.1 Karte entwerfen** mit
-  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie oben. Ohne Gemini
-  machbar: **4.3 Auffrischen nach langer Pause** (Logik + Screen, Text vorerst ohne Ton).
+  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie in 2.4.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -331,7 +337,7 @@ sondern die, die im Gespräch vorkommen.
   (füllt sich, wenn du Fragen richtig hast; vergessene Fakten verblassen, wenn eine
   Wiederholung fällig ist). Das ist die Belohnung, die man sammeln will.
 
-- [ ] **4.3 Auffrischen nach langer Pause**: War man länger als ~7 Tage weg (oder stauen sich
+- [~] **4.3 Auffrischen nach langer Pause** *(Ablauf fertig; A3-Knopf, Stimme, weitere Texte offen)*: War man länger als ~7 Tage weg (oder stauen sich
   viele fällige Wiedersehen), kommt vor dem Üben „Was bisher geschah“: Miro erzählt in 20–30 s,
   wer die Person ist, wo man sie traf und worum es ging, mit Szene. **Ohne die abgefragten
   Details** (sonst wird aus Erinnern Wiedererkennen). Knopf „Ich weiß noch alles“ zum

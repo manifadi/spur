@@ -11,6 +11,7 @@
    "items": [
     {
      "id": "q1-flohmarkt-d",
+     "recap": "Emre und Sophie waren zusammen auf dem Flohmarkt. Emre hat sich etwas Altes zum Musikhören gekauft und um den Preis gefeilscht. Für Sophie hat er auch etwas entdeckt, weil er sich gemerkt hat, was sie sammelt. Und in seiner Tüte war noch mehr.",
      "type": "dialog",
      "title": "Flohmarkt",
      "characterId": "emre",
@@ -159,6 +160,7 @@
     },
     {
      "id": "q1-flohmarkt-d2",
+     "recap": "Sophie wollte wissen, woher ihr Geschenk vom Flohmarkt stammt. Emre wusste es noch, sogar, was dort früher gemacht wurde. Und Sophie hatte gleich eine lustige Idee, wofür sie es benutzen könnte.",
      "type": "dialog",
      "title": "Die Stempeluhr",
      "characterId": "sophie",
@@ -291,6 +293,7 @@
     },
     {
      "id": "q1-flohmarkt-d3",
+     "recap": "Ein paar Tage später: Sophies Geschenk funktioniert wieder, jemand hat es repariert. Dabei hat sie noch etwas über die alte Fabrik erfahren. Und Emres Neuerwerbung läuft jetzt auch, mit einer ganz bestimmten ersten Platte.",
      "type": "dialog",
      "title": "Die Glocke läutet",
      "characterId": "sophie",

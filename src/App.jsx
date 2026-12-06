@@ -8,7 +8,9 @@ import { TabShell } from './screens/Tabs.jsx';
 import { Lesson } from './screens/Lesson.jsx';
 import { SessionEnd, Reunion, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
 import { AllDone, StreakBroken, HeartsEmpty } from './screens/States.jsx';
-import { placesWithNodes } from './engine/world.js';
+import { placesWithNodes, pauseDays, recapsOf } from './engine/world.js';
+import { dayKey } from './engine/dates.js';
+import { Refresh } from './screens/Refresh.jsx';
 import { WORLD } from './lib/voice.js';
 import {
   buildLessonSession, buildPartSession, buildDueSession, buildCheckpointSession, buildReviewSession, buildVoluntarySession,
@@ -127,8 +129,17 @@ function Main() {
       home();
       return;
     }
+    // 4.3: Nach langer Pause vor den Wiederholungen einmal am Tag „Was bisher geschah“.
+    const today = dayKey();
+    const pause = (session.kind === 'due' || session.kind === 'reviews') && state.progress.refreshedDay !== today ? pauseDays(state.progress, today) : 0;
+    const topics = pause ? recapsOf(WORLD, index, session.entries.map((e) => e.cardId)) : [];
+    if (topics.length) {
+      update((s) => ({ ...s, progress: { ...s.progress, refreshedDay: today } }));
+      setRoute({ name: 'refresh', session, days: pause, topics });
+      return;
+    }
     setRoute({ name: 'lesson', session, key: Date.now() });
-  }, [index, update, home]);
+  }, [index, state.progress, update, home]);
 
   const openNode = useCallback((node, choice) => {
     const now = new Date();
@@ -225,6 +236,9 @@ function Main() {
       break;
     case 'streakBroken':
       screen = <StreakBroken onNext={() => { update((s) => ({ ...s, progress: { ...s.progress, pendingStreakBroken: null } })); home(); }} />;
+      break;
+    case 'refresh':
+      screen = <Refresh days={route.days} topics={route.topics} onDone={() => setRoute({ name: 'lesson', session: route.session, key: Date.now() })} />;
       break;
     case 'heartsEmpty':
       screen = <HeartsEmpty onReviews={reviewsOnly} onPath={() => home()} />;
