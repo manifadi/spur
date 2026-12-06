@@ -17,6 +17,8 @@ const root = createRoot(document.getElementById('root'));
 // Zweig samt src/dev/ fällt komplett weg und landet nie im Deployment.
 if (import.meta.env.DEV && /\/testlevel\/?$/.test(location.pathname)) {
   import('./dev/testlevel.jsx').then(({ TestApp }) => root.render(<StrictMode><TestApp /></StrictMode>));
+} else if (import.meta.env.DEV && /\/feiern\/?$/.test(location.pathname)) {
+  import('./dev/feiern.jsx').then(({ FeiernApp }) => root.render(<StrictMode><FeiernApp /></StrictMode>));
 } else {
   root.render(<StrictMode><App /></StrictMode>);
 }

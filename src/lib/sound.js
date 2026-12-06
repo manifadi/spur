@@ -76,6 +76,12 @@ export const sounds = {
   done: () => play([523, 659, 784, 1047].flatMap((f, i) => bright(f, i * 0.09, i === 3 ? 0.5 : 0.18, 0.06))),
   // Kleine Fanfare (Tagesziel, Streak).
   fanfare: () => play([...bright(523, 0, 0.14, 0.06), ...bright(659, 0.12, 0.14, 0.06), ...bright(784, 0.24, 0.14, 0.06), ...bright(1047, 0.38, 0.6, 0.07), { f: 659, at: 0.38, dur: 0.6, vol: 0.03, type: 'triangle' }]),
+  // Serie: fünf Töne aufwärts, der letzte klingt lang aus.
+  streak: () => play([392, 523, 659, 784, 1047].flatMap((f, i) => bright(f, i * 0.12, i === 4 ? 0.5 : 0.2, 0.06))),
+  // Welt wird größer: langsamer, feierlicher Aufstieg.
+  world: () => play([392, 523, 659, 784, 1047].flatMap((f, i) => bright(f, i * 0.25, i === 4 ? 0.7 : 0.32, 0.06))),
+  // Zählwerk/Feder landet: winziges Klicken.
+  tick: (f = 880) => play([{ f, at: 0, dur: 0.05, vol: 0.02, type: 'square' }]),
   // Sehr leises Tippen beim Auswählen.
   select: () => play([{ f: 1320, at: 0, dur: 0.045, vol: 0.035 }]),
   // Zwischenfrage taucht auf.

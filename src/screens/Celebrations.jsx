@@ -12,22 +12,13 @@ import { sounds } from '../lib/sound.js';
 import { WORLD, personTone } from '../lib/voice.js';
 import { portraitOf } from '../engine/world.js';
 import { reunionWhen } from '../lib/format.js';
+import { Confetti, buzz } from '../lib/fx.jsx';
+import { MiroRig } from '../world/MiroRig.jsx';
 
 const rise = (delay, ms = 320) => ({ animation: `spur-rise ${ms}ms ${EASE.soft} ${delay}ms both` });
 const popin = (delay, ms = 420) => ({ animation: `spur-popin ${ms}ms ${EASE.bounce} ${delay}ms both` });
 const center = { flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'safe center', textAlign: 'center', padding: 'calc(24px + env(safe-area-inset-top)) var(--gutter-screen) 0', position: 'relative', zIndex: 2 };
 const bottom = (delay) => ({ padding: '24px var(--gutter-screen) calc(28px + env(safe-area-inset-bottom))', position: 'relative', zIndex: 2, ...rise(delay) });
-
-/* ---- 3d Federregen ------------------------------------------------------------ */
-const FEATHERS = Array.from({ length: 9 }, (_, i) => {
-  const r = (n) => (Math.sin(i * 97.3 + n * 13.1) + 1) / 2;
-  return {
-    size: 20 + Math.round(r(1) * 14),
-    outer: { position: 'absolute', top: -40, left: `${(8 + (i / 8) * 80 + (r(2) - 0.5) * 8).toFixed(1)}%`, display: 'inline-flex', color: 'var(--spur-amber)', opacity: 0.9,
-      animation: `spur-drop ${Math.round(4200 + r(4) * 1800)}ms linear ${Math.round(r(5) * 2400)}ms both` },
-    inner: { display: 'inline-flex', animation: `spur-sway ${Math.round(1100 + r(3) * 600)}ms cubic-bezier(.45,0,.55,1) ${Math.round(-r(6) * 1200)}ms infinite alternate` },
-  };
-});
 
 /** Ergebnis-Kachel wie bei Duolingo: farbiger Rahmen mit Überschrift, darunter der Wert. */
 function ResultTile({ label, color, icon, value, delay }) {
@@ -47,13 +38,34 @@ const clock = (ms) => {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 };
 
-/** 3d / 1i Lektionsende. Federregen nur bei 100 % und ohne "Bewegung reduzieren". */
+/** Strahlenkranz hinter Miro (dreht sich langsam). */
+function Rays({ color = 'var(--spur-amber)' }) {
+  return (
+    <svg className="feier-rays" viewBox="-100 -100 200 200" aria-hidden="true">
+      <g fill={color} opacity=".14">
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0L-8 -100H8z" transform={`rotate(${i * 30})`} />)}
+      </g>
+    </svg>
+  );
+}
+
+/** 3d / 1i Lektionsende. Gefeiert (Strahlen, Konfetti, Miro flattert) ab 60 % Genauigkeit. */
 export function SessionEnd({ result, onNext }) {
   const { state } = useStore();
   const acc = result.total ? Math.round(((result.good + result.partial * 0.5) / result.total) * 100) : 0;
-  const perfect = acc === 100 && !prefersReducedMotion() && result.kind !== 'popup';
-  const xp = useCountUp(result.xp, { delay: perfect ? 700 : 500, duration: 900 });
-  useEffect(() => { if (state.settings.sounds) sounds.done(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const party = acc >= 60 && result.kind !== 'popup';
+  const perfect = acc === 100 && result.kind !== 'popup';
+  const secs = Math.max(1, Math.round((result.ms || 0) / 1000));
+  const xp = useCountUp(result.xp, { delay: 1000, duration: 700 });
+  const accN = useCountUp(acc, { delay: 1150, duration: 700 });
+  const secN = useCountUp(secs, { delay: 1300, duration: 700 });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (state.settings.sounds) sounds.done();
+      if (party) buzz([30, 40, 30]);
+    }, 350);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pd = result.partDone;
   const headline = result.kind === 'popup' ? 'Kurzer Test geschafft!'
@@ -68,29 +80,28 @@ export function SessionEnd({ result, onNext }) {
 
   return (
     <div className="screen">
-      {perfect && (
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }} aria-hidden="true">
-          {FEATHERS.map((f, i) => (
-            <span key={i} style={f.outer}><span style={f.inner}><Icon name="feather" size={f.size} fill="var(--accent-xp-soft)" /></span></span>
-          ))}
-        </div>
-      )}
+      {party && <Confetti bursts={[{ at: 350, y: 230, n: perfect ? 130 : 90 }]} />}
       <div style={center}>
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 190, height: 180, flex: '0 0 auto', marginBottom: 6 }}>
-          <span className="rm-hide" aria-hidden="true" style={{ position: 'absolute', width: 160, height: 160, borderRadius: '50%', background: 'var(--accent-xp-soft)', ...popin(150, 520) }} />
-          <span style={{ position: 'relative', display: 'inline-flex', animation: perfect ? `spur-jump 760ms ${EASE.jump} 300ms 2 both` : `spur-popin 520ms ${EASE.bounce} 100ms both` }}>
-            <Mascot pose={perfect ? 'cheering' : 'proud'} size={130} />
-          </span>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 230, height: 220, flex: '0 0 auto', marginBottom: 4 }}>
+          {party && <Rays />}
+          <span className="feier-halo" aria-hidden="true" />
+          {party ? (
+            <MiroRig size={210} wings="flap" body="hop" enter={0} />
+          ) : (
+            <span style={{ position: 'relative', display: 'inline-flex', animation: `spur-popin 520ms ${EASE.bounce} 100ms both` }}>
+              <Mascot pose="proud" size={150} />
+            </span>
+          )}
         </div>
-        <h1 style={{ font: 'var(--weight-black) 30px/1.15 var(--font-display)', color: 'var(--spur-amber-shade)', letterSpacing: 'var(--tracking-tight)', textWrap: 'balance', ...rise(350) }}>{headline}</h1>
-        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: '8px 0 26px', maxWidth: 300, ...rise(450) }}>{line}</p>
+        <h1 style={{ font: 'var(--weight-black) 30px/1.15 var(--font-display)', color: 'var(--spur-amber-shade)', letterSpacing: 'var(--tracking-tight)', textWrap: 'balance', ...rise(550, 420) }}>{headline}</h1>
+        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: '8px 0 26px', maxWidth: 300, ...rise(650, 420) }}>{line}</p>
         <div style={{ display: 'flex', gap: 10, width: '100%' }} aria-label={`plus ${result.xp} Federn, ${acc} Prozent, Dauer ${clock(result.ms)}`}>
-          <ResultTile label="Federn" color="var(--spur-amber)" icon="feather" value={`+${xp}`} delay={600} />
-          <ResultTile label={praise} color="var(--spur-green)" icon="target" value={`${acc}%`} delay={720} />
-          <ResultTile label="Zeit" color="var(--spur-dove)" icon="timer" value={clock(result.ms)} delay={840} />
+          <ResultTile label="Federn" color="var(--spur-amber)" icon="feather" value={`+${xp}`} delay={850} />
+          <ResultTile label={praise} color="var(--spur-green)" icon="target" value={`${accN}%`} delay={1000} />
+          <ResultTile label="Zeit" color="var(--spur-dove)" icon="timer" value={clock(secN * 1000)} delay={1150} />
         </div>
       </div>
-      <div style={bottom(900)}><Button full onClick={onNext}>Weiter</Button></div>
+      <div style={bottom(1400)}><Button full onClick={onNext}>Weiter</Button></div>
     </div>
   );
 }
@@ -189,52 +200,44 @@ function SpeechBubbleTop({ children, style }) {
   );
 }
 
-/* ---- Tagesziel geschafft ---------------------------------------------------------- */
+/* ---- Tagesziel geschafft ----------------------------------------------------------
+   Ring füllt sich, Miro schwebt darin, dann Jingle, Konfetti und Federn fliegen zur Karte. */
 export function DailyGoal({ onNext }) {
   const { state } = useStore();
   const goal = state.settings.dailyGoal;
+  const done = state.progress.doneToday || goal;
   const [fill, setFill] = useState(prefersReducedMotion() ? 1 : 0);
+  const cards = useCountUp(done, { delay: 1750, duration: 700 });
   useEffect(() => {
-    const t = setTimeout(() => setFill(1), 450);
-    if (state.settings.sounds) setTimeout(() => sounds.fanfare(), 900);
-    return () => clearTimeout(t);
+    const t1 = setTimeout(() => setFill(1), 200);
+    const t2 = setTimeout(() => { if (state.settings.sounds) sounds.fanfare(); buzz(40); }, 1200);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="screen">
+      <Confetti bursts={[{ at: 1200, y: 220, n: 70 }]} />
       <div style={center}>
-        <div style={{ position: 'relative', width: 200, height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
-          <span className="rm-hide" aria-hidden="true" style={{ position: 'absolute', width: 170, height: 170, borderRadius: '50%', border: '6px solid var(--spur-green)', animation: `spur-burst 700ms ${EASE.soft} 1050ms both` }} />
-          <GoalRing value={fill} size={176} thickness={14} tone="correct" style={popin(0, 520)}>
-            <span style={{ display: 'inline-flex', marginTop: 6 }}><Mascot pose="cheering" size={112} interactive={false} /></span>
+        <div style={{ position: 'relative', width: 210, height: 210, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
+          <span className="rm-hide" aria-hidden="true" style={{ position: 'absolute', width: 190, height: 190, borderRadius: '50%', border: '6px solid var(--spur-green)', animation: `spur-burst 700ms ${EASE.soft} 1200ms both` }} />
+          <GoalRing value={fill} size={200} thickness={16} tone="correct" style={popin(0, 520)}>
+            <MiroRig size={156} wings="calm" body="idle" style={{ marginTop: -10 }} />
           </GoalRing>
         </div>
-        <div className="stack" style={{ alignItems: 'center', gap: 8, marginTop: 22, ...rise(950) }}>
-          <span className="overline" style={{ color: 'var(--spur-green-shade)' }}>Tagesziel · {goal} {goal === 1 ? 'Karte' : 'Karten'}</span>
-          <h2 style={{ font: 'var(--type-title)', textWrap: 'balance' }}>Tagesziel geschafft!</h2>
-          <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', maxWidth: 290 }}>Alles, was du heute noch machst, ist Zugabe. Miro ist zufrieden.</p>
+        <h1 style={{ font: 'var(--weight-black) 30px/1.15 var(--font-display)', color: 'var(--spur-green-shade)', letterSpacing: 'var(--tracking-tight)', marginTop: 22, ...rise(1300, 420) }}>Tagesziel erreicht!</h1>
+        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: '8px 0 24px', maxWidth: 290, ...rise(1400, 420) }}>Alles, was du heute noch machst, ist Zugabe. Miro ist stolz auf dich.</p>
+        <div style={{ display: 'flex', gap: 10, width: '100%' }} aria-label={`${done} von ${goal} Karten`}>
+          <ResultTile label="Heute" color="var(--spur-green)" icon="check" value={`${cards} / ${goal}`} delay={1600} />
+          <ResultTile label="Serie" color="var(--spur-amber)" icon="flame" value={`${state.progress.streak || 1}`} delay={1750} />
         </div>
       </div>
-      <div style={bottom(1100)}><Button variant="correct" full onClick={onNext}>Weiter</Button></div>
+      <div style={bottom(2000)}><Button variant="correct" full onClick={onNext}>Weiter</Button></div>
     </div>
   );
 }
 
-/* ---- 3g Streak-Meilenstein ------------------------------------------------------ */
-const FLAME_OUTER = [
-  'M60 126 C30 126 14 104 18 80 C22 58 40 46 44 20 C58 34 64 48 62 62 C70 56 74 46 74 36 C94 54 106 78 102 96 C98 114 82 126 60 126 Z',
-  'M60 126 C30 126 14 104 18 80 C22 58 44 42 52 14 C62 32 66 48 62 62 C70 54 76 44 80 34 C96 54 106 78 102 96 C98 114 82 126 60 126 Z',
-  'M60 126 C30 126 14 104 18 80 C22 58 36 48 38 24 C54 36 62 50 62 62 C70 58 72 50 70 40 C92 56 106 78 102 96 C98 114 82 126 60 126 Z',
-];
-const FLAME_INNER = [
-  'M60 122 C45 122 38 110 40 98 C42 86 52 80 54 66 C64 76 74 88 74 100 C74 112 68 122 60 122 Z',
-  'M60 122 C45 122 38 110 40 98 C42 86 54 76 60 60 C68 74 74 88 74 100 C74 112 68 122 60 122 Z',
-  'M60 122 C45 122 38 110 40 98 C42 86 50 82 50 70 C62 78 74 88 74 100 C74 112 68 122 60 122 Z',
-];
-const morph = (paths, dur) => (
-  <animate attributeName="d" dur={dur} repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1"
-    keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values={[paths[0], paths[1], paths[2], paths[0]].join(';')} />
-);
-
+/* ---- 3g Serie ----------------------------------------------------------------------
+   Duolingo-Aufbau auf Orange: Flamme lodert auf, Zahl rollt von gestern auf heute, der heutige
+   Punkt der Woche füllt sich, Miro fliegt von unten herein. */
 const MILESTONE_TEXT = {
   7: 'Eine Woche ohne Lücke. Miro ist beeindruckt.',
   14: 'Zwei Wochen ohne Lücke. So fest sitzt inzwischen auch das Gemerkte.',
@@ -245,54 +248,70 @@ const MILESTONE_TEXT = {
 
 const DAILY_TEXT = (days) => (days === 1 ? 'Der erste Tag. Morgen machen wir zwei draus.'
   : days === 2 ? 'Zwei Tage am Stück. So fängt jede Gewohnheit an.'
+  : days < 7 ? `${days} Tage am Stück. Schaffst du die ganze Woche?`
   : `${days} Tage am Stück. Miro zählt mit.`);
+
+const WHITE_CHECK = <Icon name="check" size={20} strokeWidth={3.4} />;
 
 /** Streak-Screen: einmal am Tag nach der ersten Runde (daily), groß bei Meilensteinen. */
 export function StreakMilestone({ days, daily = false, onNext }) {
   const { state } = useStore();
-  const reduced = prefersReducedMotion();
-  useEffect(() => { if (state.settings.sounds) setTimeout(() => sounds.fanfare(), 850); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const t1 = setTimeout(() => { if (state.settings.sounds) sounds.streak(); buzz(40); }, 900);
+    const t2 = setTimeout(() => buzz([20, 30, 20]), 1500);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const week = useMemo(() => {
     const today = dayKey();
     const monday = addDays(today, -weekdayMon(today));
     const practiced = new Set(state.progress.practicedDays || []);
-    return ['M', 'D', 'M', 'D', 'F', 'S', 'S'].map((d, i) => {
+    return LETTER.map((d, i) => {
       const key = addDays(monday, i);
       return { d, key, today: key === today, done: key !== today && practiced.has(key) };
     });
   }, [state.progress.practicedDays]);
+  const fox = 'var(--spur-fox)';
   return (
-    <div className="screen" style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 var(--gutter-screen)' }}>
-      <div style={{ ...center, padding: 'calc(24px + env(safe-area-inset-top)) 0 0', width: '100%' }}>
-        <span style={{ display: 'inline-flex', color: 'var(--state-streak)', ...popin(0, 520) }}>
-          <span className="rm-static" style={{ display: 'inline-flex', width: 120, height: 132, transformOrigin: '50% 100%', animation: 'spur-flicker 1400ms ease-in-out 600ms infinite, spur-glow 1800ms ease-in-out 600ms infinite' }}>
-            <svg width="120" height="132" viewBox="0 0 120 132" aria-hidden="true">
-              <path d={FLAME_OUTER[0]} fill="var(--state-streak)">{!reduced && morph(FLAME_OUTER, '1.6s')}</path>
-              <path d={FLAME_INNER[0]} fill="var(--accent-xp-soft)">{!reduced && morph(FLAME_INNER, '1.2s')}</path>
+    <div className="screen" style={{ background: fox, color: '#fff' }}>
+      <Confetti bursts={[{ at: 1500, y: 330, n: 70, colors: ['#fff', '#FFC800', '#FFE08A'] }]} />
+      <div style={{ ...center, padding: 'calc(36px + env(safe-area-inset-top)) var(--gutter-screen) 0' }}>
+        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
+          <span className="feier-anim" style={{ display: 'inline-flex', width: 210, height: 210, marginBottom: -36, transformOrigin: '50% 90%', animation: 'feier-flame-in .7s cubic-bezier(.34,1.56,.64,1) .1s both' }}>
+            <svg viewBox="0 0 24 24" width="210" height="210" aria-hidden="true" style={{ overflow: 'visible' }}>
+              <path className="feier-anim" fill="#fff" fillOpacity=".92" style={{ transformOrigin: '50% 95%', animation: 'feier-flick .5s ease-in-out infinite alternate' }}
+                d="M12 2c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z" />
+              <path className="feier-anim" fill="#FFC800" style={{ transformOrigin: '50% 95%', animation: 'feier-flick .38s ease-in-out infinite alternate-reverse' }}
+                d="M12 13c1 1 2 2 2 3.5a2 2 0 0 1-4 0c0-1.2.8-2 2-3.5z" />
             </svg>
           </span>
-        </span>
-        <div style={{ position: 'relative', height: 88, overflow: 'hidden', marginTop: 14, width: 180 }} aria-label={`${days} Tage am Stück`}>
-          <span style={{ position: 'absolute', inset: 0, font: 'var(--weight-black) 80px/88px var(--font-display)', color: 'var(--state-streak)', animation: `spur-outup 360ms var(--ease-in-out) 800ms both` }}>{days - 1}</span>
-          <span style={{ position: 'absolute', inset: 0, font: 'var(--weight-black) 80px/88px var(--font-display)', color: 'var(--state-streak)', animation: `spur-inup 420ms ${EASE.bounce} 900ms both` }}>{days}</span>
+          <MiroRig size={118} wings="calm" body="idle" enter={1900} sparks={false} style={{ position: 'absolute', right: -6, top: 92 }} />
         </div>
-        <span style={{ font: 'var(--type-headline)', color: 'var(--text-muted)', marginTop: 2 }}>{days === 1 ? 'Tag am Stück' : 'Tage am Stück'}</span>
-        <div style={{ display: 'flex', gap: 8, marginTop: 30 }}>
+        <div style={{ height: 112, overflow: 'hidden', font: 'var(--weight-black) 104px/112px var(--font-display)', fontVariantNumeric: 'tabular-nums' }} aria-label={`${days} Tage am Stück`}>
+          <div className="feier-anim" style={{ display: 'flex', flexDirection: 'column', animation: days > 1 ? 'feier-roll .6s cubic-bezier(.34,1.56,.64,1) .9s both' : 'none' }}>
+            {days > 1 && <span>{days - 1}</span>}<span>{days}</span>
+          </div>
+        </div>
+        <span style={{ font: 'var(--weight-black) 26px/1.2 var(--font-display)', ...rise(1100, 420) }}>{days === 1 ? 'Tag in Folge!' : 'Tage in Folge!'}</span>
+        <p style={{ font: 'var(--type-body-l)', fontWeight: 700, color: 'rgba(255,255,255,.92)', margin: '8px 0 0', maxWidth: 300, ...rise(1250, 420) }}>
+          {(!daily && MILESTONE_TEXT[days]) || DAILY_TEXT(days)}
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>
           {week.map((w) => (
             <span key={w.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <span style={{ position: 'relative', width: 38, height: 38, borderRadius: '50%', background: 'var(--surface-locked)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {w.done && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--state-streak)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}><Icon name="check" size={18} strokeWidth={3} /></span>}
-                {w.today && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--state-streak)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', ...popin(1100, 460) }}><Icon name="flame" size={18} fill="currentColor" /></span>}
+              <span className="feier-anim" style={{ width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', color: fox,
+                background: w.done ? '#fff' : 'rgba(255,255,255,.25)',
+                ...(w.today ? { animation: 'feier-dot .45s cubic-bezier(.34,1.56,.64,1) 1.5s both' } : null) }}>
+                {w.done && WHITE_CHECK}
+                {w.today && <span style={{ display: 'inline-flex', ...popin(1650, 400) }}>{WHITE_CHECK}</span>}
               </span>
-              <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-subtle)' }}>{w.d}</span>
+              <span style={{ font: 'var(--type-label)', fontWeight: 800, color: w.today ? '#fff' : 'rgba(255,255,255,.85)' }}>{w.today ? 'Heute' : w.d}</span>
             </span>
           ))}
         </div>
-        <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', margin: '26px 0 0', maxWidth: 290, ...rise(1200) }}>
-          {(!daily && MILESTONE_TEXT[days]) || DAILY_TEXT(days)}
-        </p>
       </div>
-      <div style={{ ...bottom(1300), width: '100%', padding: '24px 0 calc(28px + env(safe-area-inset-bottom))' }}><Button full onClick={onNext}>Weiter</Button></div>
+      <div style={bottom(2100)}>
+        <Button variant="inverse" full onClick={onNext} style={{ '--btn-accent': fox }}>{days < 7 ? 'Bin dabei' : 'Weiter'}</Button>
+      </div>
     </div>
   );
 }
@@ -338,10 +357,15 @@ export function ChapterDone({ chapterId, onNext }) {
   const shade = `var(--track-${tone}-shade)`;
   const soft = `var(--track-${tone}-soft)`;
   const words = ['Null', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht'];
+  useEffect(() => {
+    const t = setTimeout(() => { if (state.settings.sounds) sounds.fanfare(); buzz([30, 40, 30]); }, 550);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="screen">
+      <Confetti bursts={[{ at: 550, y: 260, n: 110 }]} />
       <div style={center}>
-        <span style={{ display: 'inline-flex', animation: `spur-jump 760ms ${EASE.jump} 900ms 1 both` }}><Mascot pose="proud" size={130} /></span>
+        <MiroRig size={170} wings="flap" body="hop" enter={0} />
         <div style={{ position: 'relative', width: '100%', height: 84, marginTop: 22 }}>
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '0 16px', borderRadius: 'var(--radius-lg)', background: soft, textAlign: 'left', animation: `spur-fadeout 320ms ${EASE.soft} 500ms both` }}>
             <span className="stack" style={{ gap: 2 }}>
