@@ -3,7 +3,7 @@ import { useStore } from '../store.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { Button } from '../ds/Button.jsx';
 import { OptionTile, Switch } from '../ds/core.jsx';
-import { Sheet } from '../ds/feedback.jsx';
+import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { notificationsSupported, requestNotificationPermission, registerBackgroundReminder } from '../lib/reminders.js';
 import { ttsSupported } from '../lib/tts.js';
 
@@ -122,48 +122,104 @@ export function SettingsSheet({ open, onClose }) {
   }
 
   const trackLabel = TRACKS.find((t) => t.v === s.track)?.title;
+  const p = state.progress;
+  const learned = Object.keys(state.cards || {}).length;
   return (
-    <Sheet open={open} contentKey={view} title="Einstellungen" onClose={onClose}>
-      <div className="stack" style={{ marginTop: -4 }}>
-        <button type="button" style={row} onClick={() => setView('track')}>
-          <span style={rowLabel}>Training</span>
-          <span style={rowValue}>{trackLabel}<Icon name="chevron-right" /></span>
-        </button>
-        <button type="button" style={row} onClick={() => setView('goal')}>
-          <span style={rowLabel}>Tagesziel</span>
-          <span style={rowValue}>{s.dailyGoal} {s.dailyGoal === 1 ? 'Karte' : 'Karten'}<Icon name="chevron-right" /></span>
-        </button>
-        {notificationsSupported() && (
-          <button type="button" style={row} onClick={() => setView('reminder')}>
-            <span style={rowLabel}>Erinnerungszeit</span>
-            <span style={rowValue}>{s.reminder || 'Aus'}<Icon name="chevron-right" /></span>
-          </button>
-        )}
-        {ttsSupported() && (
-          <div style={{ ...row, cursor: 'default' }}>
-            <span style={rowLabel}>Miro liest vor</span>
-            <Switch checked={s.tts} label="Miro liest vor" onChange={(v) => setSettings({ tts: v })} />
+    <Sheet open={open} contentKey={view} title="Profil" onClose={onClose}>
+      <div className="stack" style={{ gap: 18, marginTop: -4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <span style={{ width: 64, height: 64, borderRadius: '50%', overflow: 'hidden', background: 'var(--spur-brand-soft)', flex: '0 0 auto', display: 'grid', placeItems: 'center' }}>
+            <Mascot pose="head" size={64} interactive={false} />
+          </span>
+          <span className="stack" style={{ gap: 2 }}>
+            <span style={{ font: 'var(--weight-black) 24px/1.15 var(--font-display)', color: 'var(--text-ink)' }}>Du</span>
+            <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>Alles bleibt auf diesem Gerät</span>
+          </span>
+        </div>
+
+        <section className="stack" style={{ gap: 10 }}>
+          <h3 style={groupTitle}>Übersicht</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <Stat icon="flame" color="var(--state-streak)" value={p.streak} label={p.streak === 1 ? 'Tag in Folge' : 'Tage in Folge'} />
+            <Stat icon="feather" color="var(--spur-amber)" value={p.xp} label="Federn" />
+            <Stat icon="trophy" color="var(--spur-amber-shade)" value={p.longestStreak} label="Längste Serie" />
+            <Stat icon="brain" color="var(--spur-brand)" value={learned} label="Dinge gemerkt" />
           </div>
-        )}
-        <div style={{ ...row, cursor: 'default' }}>
-          <span style={rowLabel}>Töne</span>
-          <Switch checked={s.sounds} label="Töne" onChange={(v) => setSettings({ sounds: v })} />
+        </section>
+
+        <section className="stack" style={{ gap: 10 }}>
+          <h3 style={groupTitle}>Lernen</h3>
+          <div style={box}>
+            <button type="button" style={boxRow} onClick={() => setView('track')}>
+              <span style={rowLabel}>Training</span>
+              <span style={rowValue}>{trackLabel}<Icon name="chevron-right" /></span>
+            </button>
+            <button type="button" style={boxRow} onClick={() => setView('goal')}>
+              <span style={rowLabel}>Tagesziel</span>
+              <span style={rowValue}>{s.dailyGoal} {s.dailyGoal === 1 ? 'Karte' : 'Karten'}<Icon name="chevron-right" /></span>
+            </button>
+            {notificationsSupported() && (
+              <button type="button" style={boxRow} onClick={() => setView('reminder')}>
+                <span style={rowLabel}>Erinnerung</span>
+                <span style={rowValue}>{s.reminder || 'Aus'}<Icon name="chevron-right" /></span>
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="stack" style={{ gap: 10 }}>
+          <h3 style={groupTitle}>App</h3>
+          <div style={box}>
+            {ttsSupported() && (
+              <div style={{ ...boxRow, cursor: 'default' }}>
+                <span style={rowLabel}>Miro liest vor</span>
+                <Switch checked={s.tts} label="Miro liest vor" onChange={(v) => setSettings({ tts: v })} />
+              </div>
+            )}
+            <div style={{ ...boxRow, cursor: 'default' }}>
+              <span style={rowLabel}>Töne</span>
+              <Switch checked={s.sounds} label="Töne" onChange={(v) => setSettings({ sounds: v })} />
+            </div>
+            <div style={{ ...boxRow, cursor: 'default' }}>
+              <span style={rowLabel}>Dark Mode</span>
+              <Switch checked={isDark(s.theme)} label="Dark Mode" onChange={(v) => setSettings({ theme: v ? 'dark' : 'light' })} />
+            </div>
+            <div style={{ ...boxRow, cursor: 'default' }}>
+              <span className="stack" style={{ gap: 1 }}>
+                <span style={rowLabel}>Neues Viertel (Beta)</span>
+                <span style={{ font: 'var(--type-label)', fontWeight: 600, color: 'var(--text-muted)' }}>Orte und Menschen statt Pfad</span>
+              </span>
+              <Switch checked={!!s.viertel} label="Neues Viertel (Beta)" onChange={(v) => setSettings({ viertel: v })} />
+            </div>
+          </div>
+        </section>
+
+        <div style={box}>
+          <button type="button" onClick={() => setView('reset')}
+            style={{ ...boxRow, color: 'var(--spur-coral)', justifyContent: 'flex-start', font: 'var(--type-body)', fontSize: 'var(--text-body-l)', fontWeight: 800 }}>
+            <Icon name="rotate-ccw" />
+            Fortschritt zurücksetzen
+          </button>
         </div>
-        <div style={{ ...row, cursor: 'default' }}>
-          <span style={rowLabel}>Neues Viertel (Beta)</span>
-          <Switch checked={!!s.viertel} label="Neues Viertel (Beta)" onChange={(v) => setSettings({ viertel: v })} />
-        </div>
-        <div style={{ ...row, cursor: 'default' }}>
-          <span style={rowLabel}>Dark Mode</span>
-          <Switch checked={isDark(s.theme)} label="Dark Mode" onChange={(v) => setSettings({ theme: v ? 'dark' : 'light' })} />
-        </div>
-        <button type="button" onClick={() => setView('reset')}
-          style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '14px 0 6px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%', color: 'var(--spur-coral)', font: 'var(--type-body)', fontSize: 'var(--text-body-l)', fontWeight: 800 }}>
-          <Icon name="rotate-ccw" />
-          Fortschritt zurücksetzen
-        </button>
-        <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)', paddingTop: 10 }}>spur 1.0 · Stand {__BUILD__} · Alles bleibt auf diesem Gerät.</span>
+        <span style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)', textAlign: 'center' }}>spur 1.0 · Stand {__BUILD__}</span>
       </div>
     </Sheet>
+  );
+}
+
+const groupTitle = { font: 'var(--weight-black) 20px/1.2 var(--font-display)', color: 'var(--text-ink)', margin: 0 };
+const box = { border: '2px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: '0 16px', background: 'var(--surface-card)', display: 'flex', flexDirection: 'column' };
+const boxRow = { ...row, borderBottom: '2px solid var(--border-default)', marginBottom: -2 };
+
+/** Kachel wie im Duolingo-Profil: Symbol links, große Zahl, kleine Beschriftung. */
+function Stat({ icon, color, value, label }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 12px', border: '2px solid var(--border-default)', borderRadius: 'var(--radius-lg)', background: 'var(--surface-card)' }}>
+      <span style={{ color, display: 'inline-flex' }}><Icon name={icon} size={26} strokeWidth={2.4} fill={icon === 'flame' || icon === 'feather' ? 'currentColor' : 'none'} /></span>
+      <span className="stack" style={{ gap: 0, minWidth: 0 }}>
+        <span style={{ font: 'var(--weight-black) 20px/1.15 var(--font-display)', color: 'var(--text-ink)', fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+        <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+      </span>
+    </div>
   );
 }

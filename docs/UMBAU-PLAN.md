@@ -65,7 +65,13 @@ aktualisiert und committet.
   längste Serie bleibt, oranger Knopf „Neu anfangen“). Auch unter `/feiern` ansehbar
   (`?s=erledigt|herzen|gerissen`). Die Karten-Variante von „Alles erledigt“ (Figma Z1) kommt mit
   Phase 2.
-- **Nächster Schritt:** **R.4 Einstellungen und Kopfzeile** nach Figma-Reihe „Tabs“ (T4 Profil).
+- **R.4 eingebaut** (`Settings.jsx`): Das Einstellungs-Sheet heißt jetzt „Profil“ wie Figma T4:
+  Miro-Kopf + „Du“, Übersicht als 2×2-Kacheln (Serie, Federn, längste Serie, Dinge gemerkt),
+  Gruppen „Lernen“ und „App“ in umrandeten Kästen, Zurücksetzen eigener Kasten. Unterseiten
+  (Tagesziel, Erinnerung, Training, Zurücksetzen) unverändert. Die Kopfzeile bleibt, bis die
+  untere Navigation (2.3) kommt; dann wird das Profil ein eigener Tab. `/feiern?s=profil`.
+- **Nächster Schritt:** **R.5 Begrüßung** (Miro führt in 3 Schritten ins Viertel), Vorlage
+  Figma-Reihe „Begrüßung“.
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -230,7 +236,7 @@ Welcher Screen wo erneuert wird:
   Prototyp-Screen s4. Miro ist aus der Jubel-Pose geschnitten, Flügelkanten nicht perfekt;
   besser wäre später ein eigens in Teilen gezeichneter Miro.
 - [x] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
-- [ ] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
+- [x] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
 - [ ] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
 - [ ] **R.6 Durchgang am Handy.** Jeden Screen einmal öffnen und gegen den Prototyp halten.
 
