@@ -137,6 +137,11 @@ aktualisiert und committet.
   (`scene.duo` in world.json, Flohmarkt: Emre links, Sophie rechts), jede mit eigenem Mund und
   eigener Blase. Orte ohne eigene Bilder zeigen die Figur vor einer schlichten warmen Fläche
   (`PLAIN` in `Scene.jsx`), sobald sie ein Porträt hat (Frau Berger im Treppenhaus).
+- **Gemini-Nachtlauf 2026-12-07:** Frau Sommer und Jonte fertig (4 Mimiken, eingebaut). Lea
+  offen: zwei Versuche mit grünlicher Haut („olive“ macht Gemini grün), Rohbilder nicht
+  gespeichert. Beim nächsten Mal im Steckbrief „warm light tan skin (#E2B48C)“ statt „light
+  olive“ schreiben, dann weiter mit Mia, Paul … Merke: Gemini lässt das Gesicht manchmal weg;
+  „full friendly face like Sophie and Frau Sommer“ in den Prompt (steht jetzt in `__P2`).
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
@@ -360,9 +365,9 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 
 - ✓ `sophie` Sophie, a woman around 28, light skin with a few freckles, auburn hair in a loose bun, simple round glasses, plain teal cardigan over a white t-shirt, dark jeans
 - ✓ `frau-berger` Frau Berger, a woman around 68, light skin, short curly silver-grey hair, red-framed glasses, lilac blouse under a plain beige cardigan, grey trousers
-- `frau-sommer` Frau Sommer, a real estate agent, woman around 45, light skin, sleek blonde chin-length bob, small pearl earrings, navy blazer over a white blouse, dark grey trousers
-- `jonte` Jonte, a man around 25, light skin, messy dark blond hair, light stubble, plain mustard-yellow hoodie, light jeans
-- `lea` Lea, a woman around 26, light olive skin, long dark brown hair in a high ponytail, small gold hoop earrings, coral denim jacket over a plain white top
+- ✓ `frau-sommer` Frau Sommer, a real estate agent, woman around 45, light skin, sleek blonde chin-length bob, small pearl earrings, navy blazer over a white blouse, dark grey trousers
+- ✓ `jonte` Jonte, a man around 25, light skin, messy dark blond hair, light stubble, plain mustard-yellow hoodie, light jeans
+- `lea` Lea, a woman around 26, warm light tan skin (#E2B48C), long dark brown hair in a high ponytail, small gold hoop earrings, coral denim jacket over a plain white top
 - `mia` Mia, a woman around 24, light skin, short pink-dyed pixie hair, small nose stud, oversized lime-green sweater
 - `paul` Paul, a man around 32, light skin, short brown hair with a neat side part, thin metal glasses, light blue button-up shirt
 - `aylin` Aylin, a woman around 27, warm olive skin, long wavy black hair, gold hoop earrings, red top under a denim jacket
