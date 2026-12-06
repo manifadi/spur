@@ -441,12 +441,12 @@ img{-webkit-user-drag:none}
 @keyframes world-fly{0%{transform:translate(0,0) rotate(8deg)}35%{transform:translate(170px,-40px) rotate(-4deg)}70%{transform:translate(330px,10px) rotate(6deg)}100%{transform:translate(560px,-60px) rotate(-6deg)}}
 
 /* 2.2 Karte der Stadt (src/screens/Viertel.jsx). */
-.map-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:#6E8A4E;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.map-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:none;background:#6E8A4E;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .map-scroll::-webkit-scrollbar{display:none}
 .map-plane{position:relative}
 .map-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .map-fog{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(rgba(246,246,252,.86),rgba(246,246,252,.78) 78%,rgba(246,246,252,0))}
-.map-fog-chip{position:absolute;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 12px;border-radius:999px;
+.map-fog-chip{position:absolute;z-index:5;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 12px;border-radius:999px;
   background:rgba(56,54,79,.84);color:#fff;font:var(--type-overline);font-weight:900;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
 .map-mark{--s:1;position:absolute;width:0;height:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transform:scale(var(--s));transition:transform 160ms var(--ease-out)}
