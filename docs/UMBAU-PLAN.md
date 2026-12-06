@@ -59,8 +59,13 @@ aktualisiert und committet.
   (Ring füllt sich, Miro schwebt darin, Kacheln Heute/Serie), Kapitel geschafft (Miro +
   Konfetti). Ansehen ohne Spielen: `/feiern` im Dev-Server (`src/dev/feiern.jsx`, `?s=runde|
   perfekt|zaeh|serie|woche|ziel|kapitel|unendlich`). „Welt wird größer“ kommt mit 2.4.
-- **Nächster Schritt:** R.2 am Handy ansehen (Push), dann **R.3 Zustände** (Herzen leer, Alles
-  erledigt, Streak gerissen) nach Figma-Reihe „Zustände“.
+- **R.3 eingebaut** (`States.jsx`): Alles erledigt (Miro schläft groß, Zs steigen auf,
+  Tagesziel-Plakette), Keine Herzen mehr (Miro schläft, leere Herzen, Karte „Wiederholen geht
+  immer“, Knöpfe Wiederholen/Später), Serie gerissen (Miro enttäuscht, letzte 7 Tage mit ✓/✗,
+  längste Serie bleibt, oranger Knopf „Neu anfangen“). Auch unter `/feiern` ansehbar
+  (`?s=erledigt|herzen|gerissen`). Die Karten-Variante von „Alles erledigt“ (Figma Z1) kommt mit
+  Phase 2.
+- **Nächster Schritt:** **R.4 Einstellungen und Kopfzeile** nach Figma-Reihe „Tabs“ (T4 Profil).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -224,7 +229,7 @@ Welcher Screen wo erneuert wird:
   *Erledigt* (siehe Stand). Offen: die Feier „Deine Welt wird größer“ baut 2.4 aus dem
   Prototyp-Screen s4. Miro ist aus der Jubel-Pose geschnitten, Flügelkanten nicht perfekt;
   besser wäre später ein eigens in Teilen gezeichneter Miro.
-- [ ] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
+- [x] **R.3 Zustände.** Je ein Bild von Miro (müde, traurig, stolz) statt Text-Screens.
 - [ ] **R.4 Einstellungen und Kopfzeile.** Duolingo-Profil-Look, große Schalter, Gruppen.
 - [ ] **R.5 Begrüßung.** Miro führt in 3 Schritten ins Viertel, direkt ins erste Gespräch.
 - [ ] **R.6 Durchgang am Handy.** Jeden Screen einmal öffnen und gegen den Prototyp halten.

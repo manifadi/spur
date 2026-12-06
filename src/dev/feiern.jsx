@@ -4,13 +4,24 @@
 import { useState } from 'react';
 import { StoreProvider } from '../store.jsx';
 import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, InfinityUnlocked } from '../screens/Celebrations.jsx';
+import { AllDone, HeartsEmpty, StreakBroken } from '../screens/States.jsx';
 import { INDEX } from '../content/index.js';
+import { addDays, dayKey } from '../engine/dates.js';
 import { initialState, freshProgress } from '../engine/game.js';
 
 const fresh = () => {
   const s = initialState();
   return { ...s, onboarded: true, settings: { ...s.settings, sounds: true, dailyGoal: 10 }, progress: { ...freshProgress(), streak: 3, doneToday: 10 } };
 };
+
+const noop = () => {};
+const brokenState = () => {
+  const s = fresh();
+  const t = dayKey();
+  return { ...s, progress: { ...s.progress, streak: 0, longestStreak: 15, pendingStreakBroken: { was: 12, longest: 15 },
+    practicedDays: [-6, -5, -4].map((d) => addDays(t, d)), lastActiveDay: addDays(t, -4) } };
+};
+const heartsState = () => { const s = fresh(); return { ...s, progress: { ...s.progress, hearts: 0, heartsRefillAt: new Date(Date.now() + 8040000).toISOString() } }; };
 
 const RESULT = { kind: 'lesson', total: 6, good: 5, partial: 1, xp: 24, ms: 252000, lessonDone: false, partDone: null };
 
@@ -22,6 +33,9 @@ const SCREENS = [
   { id: 'woche', label: '7 Tage', render: (k) => <StreakMilestone key={k} days={7} onNext={() => {}} /> },
   { id: 'ziel', label: 'Tagesziel', render: (k) => <DailyGoal key={k} onNext={() => {}} /> },
   { id: 'kapitel', label: 'Kapitel', render: (k) => <ChapterDone key={k} chapterId={INDEX.chapters[0].id} onNext={() => {}} /> },
+  { id: 'erledigt', label: 'Erledigt', render: (k) => <AllDone key={k} onVoluntary={noop} onPath={noop} onContinue={noop} /> },
+  { id: 'herzen', label: 'Herzen', init: heartsState, render: (k) => <HeartsEmpty key={k} onReviews={noop} onPath={noop} /> },
+  { id: 'gerissen', label: 'Gerissen', init: brokenState, render: (k) => <StreakBroken key={k} onNext={noop} /> },
   { id: 'unendlich', label: '∞', render: (k) => <InfinityUnlocked key={k} days={7} onNext={() => {}} /> },
 ];
 
@@ -32,7 +46,7 @@ export function FeiernApp() {
   const go = (id) => { setCur(id); setN((x) => x + 1); history.replaceState(null, '', `?s=${id}`); };
   return (
     <div className="app">
-      <StoreProvider storageKey="feiern-state" initial={fresh}>
+      <StoreProvider key={sc.id} storageKey={`feiern-${sc.id}`} initial={sc.init || fresh}>
         {(state) => state && (
           <>
             <div className="screen-wrap">{sc.render(`${cur}-${n}`)}</div>
