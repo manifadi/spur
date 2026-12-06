@@ -405,6 +405,9 @@ export function ChapterDone({ chapterId, onNext }) {
    Die Karte zoomt aus einem Nebel-Spot heraus, Miro fliegt quer drüber, dann kommt von unten
    die Karte mit der neuen Stufe und den neuen Orten. */
 const STAGE_NAMES = ['Haus', 'Block', 'Viertel', 'Stadt'];
+// Mitte der Stufen-Bänder auf der Weltkarte (Anteil der Bildhöhe, Stufe 1 unten). Die Feier zoomt
+// aus der vorigen Stufe heraus.
+const BAND_Y = [0.87, 0.62, 0.38, 0.13];
 
 export function WorldGrows({ stage, places = [], onNext }) {
   const { state } = useStore();
@@ -414,14 +417,18 @@ export function WorldGrows({ stage, places = [], onNext }) {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const name = STAGE_NAMES[stage - 1] || 'Viertel';
+  const by = BAND_Y[Math.max(0, stage - 2)] ?? 0.5;
+  const fy = `${Math.round(by * 100)}%`;
+  // Die Karte ist breitenfüllend und etwa 0,83 Bildschirmhöhen hoch (768 × 1376 auf ~390 × 844).
+  const fyScreen = `${Math.round(by * 83)}%`;
   const list = places.length > 2 ? `${places.slice(0, -1).join(', ')} und ${places[places.length - 1]}` : places.join(' und ');
   return (
-    <div className="screen" style={{ background: '#8CC152', overflow: 'hidden' }}>
+    <div className="screen" style={{ background: '#BBC48F', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-        <div className="feier-anim" style={{ position: 'absolute', left: 0, right: 0, top: 0, transformOrigin: '81% 46%', animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
-          <img src={asset('map/viertel-karte.webp')} alt="" draggable={false} style={{ width: '100%', display: 'block' }} />
+        <div className="feier-anim" style={{ position: 'absolute', left: 0, right: 0, top: 0, transformOrigin: `50% ${fy}`, animation: 'world-zoom 2.2s cubic-bezier(.65,0,.35,1) .4s both' }}>
+          <img src={asset('map/welt-karte.webp')} alt="" draggable={false} style={{ width: '100%', display: 'block' }} />
         </div>
-        <div className="feier-anim rm-hide" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 81% 46%, rgba(20,18,48,0) 0, rgba(20,18,48,0) 26%, rgba(20,18,48,.55) 27%)',
+        <div className="feier-anim rm-hide" style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% ${fyScreen}, rgba(20,18,48,0) 0, rgba(20,18,48,0) 26%, rgba(20,18,48,.55) 27%)`,
           animation: 'world-fog 2.2s cubic-bezier(.65,0,.35,1) .4s both' }} />
       </div>
       <span className="feier-anim" style={{ position: 'absolute', left: -130, top: 180, zIndex: 4, animation: 'world-fly 2.6s cubic-bezier(.45,0,.55,1) .6s both' }}>

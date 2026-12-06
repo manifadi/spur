@@ -99,8 +99,18 @@ aktualisiert und committet.
   andere Gespräche bekommen einen Ersatztext (Figur, Ort, Titel). Testlevel: „Lange Pause“.
   Offen: Knopf „Geschichte nochmal hören“ nach falscher Antwort (A3), Miros Stimme für recap,
   recap-Texte für die übrigen 66 Gespräche (mit Phase 3 je Ort).
-- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.1 Karte entwerfen** mit
-  Gemini (braucht Manuels Login): pro Stufe ein Kartenausschnitt, Orte wie in 2.4.
+- **2.1 Weltkarte erledigt** (2026-12-06): **eine** hohe Karte statt einer pro Stufe (hält den
+  Stil, Gemini driftet sonst). Vier Bänder von unten nach oben = Stufe 1–4, getrennt durch je
+  eine Baumreihe; gesperrte Stufen kommen unter Nebel (Vorschau gerechnet, sieht gut aus).
+  Datei `public/assets/map/welt-karte.webp` (768 × 1376, 63 KB), Original
+  `design-assets/raw/map/karte-stufen.png`. Flach, ohne Konturen, textfrei (Café-Schild lokal
+  geleert). Band-Oberkanten in px: Stufe 1 ab 1026, Stufe 2 ab 690, Stufe 3 ab 368, Stufe 4 ab 0.
+  Jeder Ort hat in `world.json` jetzt `map: {x, y}` (Anteil der Bildbreite/-höhe, Mitte des
+  Gebäudes). Die Feier „Welt wächst“ nutzt die neue Karte und zoomt aus der vorigen Stufe heraus.
+  Gemini-Chat: https://gemini.google.com/app/3de7a57f7c4a7cc3 („Illustrated Game Map“).
+  Die alte `viertel-karte.webp` wird nicht mehr benutzt.
+- **Nächster Schritt:** **R.6 Durchgang am Handy** (Manuel), dann **2.2 Karten-Screen** erst in
+  Figma (Karte scrollbar, Köpfe an `map`-Punkten, Nebel über gesperrten Stufen, Zustände).
 - **Offen/blockiert:**
   - Welche Adresse am Handy installiert ist, hier eintragen: `____`
   - Freischaltung im Viertel ist vorläufig: Jeder Ort schaltet seine Gespräche selbst der Reihe
@@ -271,7 +281,7 @@ Welcher Screen wo erneuert wird:
 
 ## Phase 2 · Die Karte „Miros Viertel“ (2–3 Sitzungen)
 
-- [ ] **2.1 Karte entwerfen**: Orte festlegen (Liste unten), grobe Anordnung in Figma oder als
+- [x] **2.1 Karte entwerfen**: Orte festlegen (Liste unten), grobe Anordnung in Figma oder als
   Skizze, dann eine große Karte per Gemini im Stil C (von schräg oben, ohne Text, Orte gut
   unterscheidbar). Lieber eine hohe Karte zum Scrollen als eine winzige.
 - [ ] **2.2 `Map`-Screen**: Karte scrollbar, Orte als Tipp-Flächen, Köpfe der Personen auf der

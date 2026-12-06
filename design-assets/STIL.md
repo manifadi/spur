@@ -239,6 +239,23 @@ also Mitte x und Breite relativ zur Bildbreite, Oberkante y relativ zur Bildhöh
 
 ---
 
+## 3b. Die Weltkarte
+
+Die Karte ist **ein** Bild für alle vier Stufen (Bänder von unten nach oben). Entstanden in einem
+**neuen** Chat nur mit Text; im Chat „Emre and Miro“ kamen immer wieder Konturen dazu, weil er an
+der alten Karte hing. Prompt-Kern: *flat vector, strictly NO outlines, four horizontal bands
+separated by a narrow strip of lawn with one row of round trees, one cream footpath from bottom
+to top*, dazu die Orte je Band. Werden Orte aufgezählt, schreibt Gemini gern Beschriftungen ins
+Bild; dann im selben Chat: *Edit this image minimally: remove every piece of text and every
+label … keep everything else exactly the same.* Reste (Schilder) lokal mit der Schildfarbe füllen.
+
+**Herunterladen im eingebauten Browser von Claude:** Downloads und Einfügen aus der
+Zwischenablage gehen dort nicht, und Gemini blockiert lokale Bilder. Was geht: das Bild per
+Skript bildschirmfüllend in Originalgröße einblenden (Breite = 768 / (800 / innerWidth) CSS-px)
+und mit dem Zoom-Bildschirmfoto (PNG, verlustfrei) in zwei Kacheln abholen, dann zusammensetzen.
+
+---
+
 ## 4. Was schiefgehen kann
 
 - **Stil driftet** (plötzlich Konturen, 3D-Schattierung, zu realistisch): Satz anhängen:
