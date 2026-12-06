@@ -9,7 +9,6 @@ import { Sheet } from '../ds/feedback.jsx';
 import { Button } from '../ds/Button.jsx';
 import { Face } from './Tabs.jsx';
 import { PathHeader } from './Home.jsx';
-import { SettingsSheet } from './Settings.jsx';
 
 // „Miros Viertel“: die Stadt als Karte (2.2, Figma-Reihe „Karte“). Ein Tipp auf einen Ort
 // öffnet ein Sheet, „Los“ startet das passende Level über denselben Weg wie der Pfad
@@ -135,6 +134,7 @@ function PlaceSheet({ m, stage, onClose, onOpen }) {
 function WorldMap({ entries, stage, onOpen }) {
   const box = useRef(null);
   const marks = useRef(new Map());
+  const chip = useRef(null);
   const [W, setW] = useState(0);
   const [sel, setSel] = useState(null);
   const [away, setAway] = useState(false);
@@ -160,6 +160,8 @@ function WorldMap({ entries, stage, onOpen }) {
     const el = box.current;
     if (!el || !W) return;
     const cw = el.clientWidth, ch = el.clientHeight;
+    // Nebel-Hinweis bleibt waagrecht in der Mitte des sichtbaren Ausschnitts.
+    if (chip.current) chip.current.style.left = `${el.scrollLeft + cw / 2}px`;
     let out = false;
     for (const [id, node] of marks.current) {
       const m = list.find((x) => x.entry.place.id === id);
@@ -206,7 +208,7 @@ function WorldMap({ entries, stage, onOpen }) {
             {fog.length > 0 && (
               <>
                 <div className="map-fog" style={{ height: `${fogBottom * 100}%` }} aria-hidden="true" />
-                <span className="map-fog-chip" style={{ top: `${chipY * 100}%` }}>
+                <span ref={chip} className="map-fog-chip" style={{ top: `${chipY * 100}%` }}>
                   <Icon name="lock" size={13} strokeWidth={3} /> AB STUFE {nextStage}{left > 0 ? ` · NOCH ${left} LEVEL` : ''}
                 </span>
               </>
@@ -232,7 +234,6 @@ function WorldMap({ entries, stage, onOpen }) {
 
 export function Viertel({ anim, onOpenNode }) {
   const { state, index, update } = useStore();
-  const [settings, setSettings] = useState(false);
   // Im Viertel gelten alle Kapitel (auch „Querbeet“), egal welches Training eingestellt ist.
   // Jeder Ort schaltet seine Gespräche selbst frei, die Orte selbst kommen in Stufen dazu (2.4).
   const nodes = buildPath(index, { ...state, settings: { ...state.settings, track: 'both' } }).flatMap((g) => g.nodes);
@@ -246,9 +247,8 @@ export function Viertel({ anim, onOpenNode }) {
 
   return (
     <div className="screen">
-      <PathHeader xpFrom={anim?.xpFrom} streakBump={anim?.streakBump} onMenu={() => setSettings(true)} />
       <WorldMap entries={entries} stage={stage} onOpen={onOpenNode} />
-      <SettingsSheet open={settings} onClose={() => setSettings(false)} />
+      <PathHeader xpFrom={anim?.xpFrom} streakBump={anim?.streakBump} floating />
     </div>
   );
 }

@@ -58,15 +58,15 @@ function WeekRow({ practiced, today }) {
 /** Antippbarer Wert in der Kopfzeile (Streak, Federn, Herzen): klappt eine Info darunter auf. */
 function HeaderStat({ active, label, onClick, children }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} aria-expanded={active} className="press-scale"
-      style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 10px', borderRadius: 'var(--radius-md)', border: 'none', cursor: 'pointer',
-        background: active ? 'var(--surface-sunken)' : 'transparent' }}>
+    <button type="button" onClick={onClick} aria-label={label} aria-expanded={active} className={`press-scale hstat${active ? ' on' : ''}`}
+      style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 10px', borderRadius: 'var(--radius-md)', border: 'none', cursor: 'pointer' }}>
       {children}
     </button>
   );
 }
 
-export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu }) {
+/** floating: über der Karte (2.2) als einzelne weiße Pillen ohne Fläche und ohne Menü. */
+export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, floating = false }) {
   const { state, index } = useStore();
   const p = state.progress;
   const infinite = isInfinite(p);
@@ -136,14 +136,14 @@ export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu }
   }
 
   return (
-    <header className="path-header">
+    <header className={`path-header${floating ? ' floating' : ''}`}>
       {/* Wie bei Duolingo: Werte gleichmäßig verteilt, jeweils Symbol + Zahl in der eigenen Farbe. */}
       <HeaderStat active={panel === 'streak'} label={`Streak ${p.streak} Tage`} onClick={() => toggle('streak')}><StreakPill days={p.streak} active={p.streak > 0} bump={bump} /></HeaderStat>
       <HeaderStat active={panel === 'xp'} label={`${p.xp} Federn`} onClick={() => toggle('xp')}><XPPill xp={xp} /></HeaderStat>
       <HeaderStat active={panel === 'hearts'} label={infinite ? 'Aufmerksamkeit unendlich' : `Aufmerksamkeit ${p.hearts} von ${MAX_HEARTS}`} onClick={() => toggle('hearts')}>
         {infinite ? <InfinityPill /> : <HeartCount value={p.hearts} />}
       </HeaderStat>
-      <IconButton icon="menu" label="Menü" size={44} onClick={() => { setPanel(null); onMenu(); }} style={{ marginRight: -8 }} />
+      {!floating && <IconButton icon="menu" label="Menü" size={44} onClick={() => { setPanel(null); onMenu(); }} style={{ marginRight: -8 }} />}
       {panelShown && (
         <>
           <div aria-hidden="true" onClick={() => setPanel(null)}

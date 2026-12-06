@@ -109,6 +109,14 @@ img{-webkit-user-drag:none}
 .path-header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:56px;
   padding:calc(8px + env(safe-area-inset-top)) var(--gutter-screen) 8px;background:var(--surface-page);
   border-bottom:2px solid var(--border-default);flex:0 0 auto;position:relative;z-index:5}
+.hstat{background:transparent}
+.hstat.on{background:var(--surface-sunken)}
+/* Über der Karte: keine Fläche, nur Pillen; ein schmaler Verlauf hält die Statusleiste lesbar. */
+.path-header.floating{position:absolute;left:0;right:0;top:0;border-bottom:0;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0) calc(env(safe-area-inset-top) + 6px))}
+.path-header.floating .hstat{pointer-events:auto;height:40px;border-radius:999px;padding:0 14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.path-header.floating .hstat.on{background:var(--surface-sunken)}
+.path-header.floating>div{pointer-events:auto}
 
 /* Toast / Tooltip */
 .toast{position:absolute;left:var(--gutter-screen);right:var(--gutter-screen);bottom:calc(24px + env(safe-area-inset-bottom));
