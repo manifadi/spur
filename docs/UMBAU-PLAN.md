@@ -367,10 +367,10 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `frau-berger` Frau Berger, a woman around 68, light skin, short curly silver-grey hair, red-framed glasses, lilac blouse under a plain beige cardigan, grey trousers
 - ✓ `frau-sommer` Frau Sommer, a real estate agent, woman around 45, light skin, sleek blonde chin-length bob, small pearl earrings, navy blazer over a white blouse, dark grey trousers
 - ✓ `jonte` Jonte, a man around 25, light skin, messy dark blond hair, light stubble, plain mustard-yellow hoodie, light jeans
-- `lea` Lea, a woman around 26, warm light tan skin (#E2B48C), long dark brown hair in a high ponytail, small gold hoop earrings, coral denim jacket over a plain white top
-- `mia` Mia, a woman around 24, light skin, short pink-dyed pixie hair, small nose stud, oversized lime-green sweater
-- `paul` Paul, a man around 32, light skin, short brown hair with a neat side part, thin metal glasses, light blue button-up shirt
-- `aylin` Aylin, a woman around 27, warm olive skin, long wavy black hair, gold hoop earrings, red top under a denim jacket
+- ✓ `lea` Lea, a woman around 26, warm light tan skin (#E2B48C), long dark brown hair in a high ponytail, small gold hoop earrings, coral denim jacket over a plain white top
+- ✓ `mia` Mia, a woman around 24, light skin, short pink-dyed pixie hair, small nose stud, oversized lime-green sweater
+- ✓ `paul` Paul, a man around 32, light skin, short brown hair with a neat side part, thin metal glasses, light blue button-up shirt
+- ✓ `aylin` Aylin, a woman around 27, warm olive skin, long wavy black hair, gold hoop earrings, red top under a denim jacket
 - `kim` Kim, a woman around 23, East Asian, black bob with blunt bangs, oversized purple sweater
 - `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
 - `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
