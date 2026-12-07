@@ -137,11 +137,18 @@ aktualisiert und committet.
   (`scene.duo` in world.json, Flohmarkt: Emre links, Sophie rechts), jede mit eigenem Mund und
   eigener Blase. Orte ohne eigene Bilder zeigen die Figur vor einer schlichten warmen Fläche
   (`PLAIN` in `Scene.jsx`), sobald sie ein Porträt hat (Frau Berger im Treppenhaus).
-- **Gemini 2026-12-07:** Nachts Frau Sommer und Jonte, am Tag Lea, Mia, Paul und Aylin (je 4
-  Mimiken, eingebaut). Stufe 1 und 2 haben damit alle Porträts bis auf Kim, Deniz, Carla, Jakob
-  usw. Limit war diesmal 16 Bilder. Merke: „olive skin“ macht Gemini grün, Hautton als Hex
-  angeben (#E2B48C, #D9A57C); manchmal fehlt das Gesicht, daher „full friendly face like Sophie
-  and Frau Sommer“ im Prompt. Weiter mit Kim.
+- **Gemini 2026-12-07:** Nachts Frau Sommer und Jonte, am Tag Lea, Mia, Paul, Aylin, um 10 Uhr
+  Kim, Deniz, Carla, Jakob (je 4 Mimiken, eingebaut) und die **Szenen Wohnungsbesichtigung**
+  (Umzugskartons vorne) und **Café am Platz** (Theke vorne), beide mit `stand` und `duo`.
+  **Nele** halb fertig: neutral, spricht, freut liegen in `design-assets/raw/nele/`, es fehlt
+  `neugierig` (Prompt `__M.neugierig('Nele')` im selben Chat), dann `addp.sh nele`.
+  Danach: Marta, Ben, Yusuf, Oma Ilse, Leon, Szene Treppenhaus, Bei Marta, Omas Garten.
+  Merke: „olive skin“ macht Gemini grün, Hautton als Hex angeben; manchmal fehlt das Gesicht,
+  daher „full friendly face like Sophie and Frau Sommer“ im Prompt. Vision stellt bei Szenen
+  manchmal das Falsche frei (Pflanze statt Kartons): dann `python3 scripts/vorne-diff.py <ort>`
+  (Vordergrund aus dem Unterschied voll/hinten) und `npm run assets:scene -- <ort> --force`.
+  Ist das Browserfenster niedriger als 857 px, das Bild in Streifen abholen (oben 640×800 plus
+  vier 160×57-Streifen rechts daneben, dann per ffmpeg zusammensetzen).
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
@@ -374,7 +381,7 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `kim` Kim, a woman around 23, East Asian, black bob with blunt bangs, oversized purple sweater
 - ✓ `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
 - ✓ `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
-- `jakob` Jakob, a man around 27, light skin, short ginger hair, freckles, open red flannel shirt over a white t-shirt
+- ✓ `jakob` Jakob, a man around 27, light skin, short ginger hair, freckles, open red flannel shirt over a white t-shirt
 - `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
 - `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
 - `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt

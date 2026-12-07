@@ -43,7 +43,7 @@
     { "id": "ole", "name": "Ole", "relationToUser": "Cousin", "personality": "müde-genervt", "voiceProfile": { "gender": "male" } },
     { "id": "pia", "name": "Pia", "relationToUser": "Cousine", "personality": "energisch-jung", "voiceProfile": { "gender": "female" } },
     { "id": "carla", "name": "Carla", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Freundin", "personality": "hibbelig-aufgeregt", "voiceProfile": { "gender": "female" } },
-    { "id": "jakob", "name": "Jakob", "relationToUser": "Freund", "personality": "energisch-jung", "voiceProfile": { "gender": "male" } },
+    { "id": "jakob", "name": "Jakob", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Freund", "personality": "energisch-jung", "voiceProfile": { "gender": "male" } },
     { "id": "nele", "name": "Nele", "relationToUser": "Freundin", "personality": "warm-ruhig", "voiceProfile": { "gender": "female" } },
     { "id": "frau-albrecht", "name": "Frau Albrecht", "relationToUser": "Vereinsvorsitzende", "personality": "sachlich-neutral", "voiceProfile": { "gender": "female" } },
     { "id": "herr-oezdemir", "name": "Herr Özdemir", "relationToUser": "Kassenwart", "personality": "monoton-trocken", "voiceProfile": { "gender": "male" } },
