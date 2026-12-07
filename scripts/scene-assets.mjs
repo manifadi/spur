@@ -70,8 +70,14 @@ for (const dir of readdirSync(raw, { withFileTypes: true })) {
         if (!wanted(name.replace(/-hinten$/, ''))) continue;
         const out = join(pub, 'scenes', `${name}.webp`);
         if (!fresh(src, out)) await write(src, out, SCENE);
+      } else if (name.endsWith('-vorne')) {
+        // Fertiger Vordergrund (scripts/vorne-diff.py), ersetzt die Vision-Maske.
+        if (!wanted(name.replace(/-vorne$/, ''))) continue;
+        const out = join(pub, 'scenes', `${name}.webp`);
+        if (!fresh(src, out)) await write(src, out, SCENE);
       } else {
         if (!wanted(name)) continue;
+        if (files.includes(`${name}-vorne.png`)) continue;
         const out = join(pub, 'scenes', `${name}-vorne.webp`);
         if (!fresh(src, out)) await write(cutout(src), out, SCENE);
       }

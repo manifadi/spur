@@ -371,9 +371,9 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `mia` Mia, a woman around 24, light skin, short pink-dyed pixie hair, small nose stud, oversized lime-green sweater
 - ✓ `paul` Paul, a man around 32, light skin, short brown hair with a neat side part, thin metal glasses, light blue button-up shirt
 - ✓ `aylin` Aylin, a woman around 27, warm olive skin, long wavy black hair, gold hoop earrings, red top under a denim jacket
-- `kim` Kim, a woman around 23, East Asian, black bob with blunt bangs, oversized purple sweater
-- `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
-- `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
+- ✓ `kim` Kim, a woman around 23, East Asian, black bob with blunt bangs, oversized purple sweater
+- ✓ `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
+- ✓ `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
 - `jakob` Jakob, a man around 27, light skin, short ginger hair, freckles, open red flannel shirt over a white t-shirt
 - `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
 - `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
