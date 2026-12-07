@@ -137,11 +137,11 @@ aktualisiert und committet.
   (`scene.duo` in world.json, Flohmarkt: Emre links, Sophie rechts), jede mit eigenem Mund und
   eigener Blase. Orte ohne eigene Bilder zeigen die Figur vor einer schlichten warmen Fläche
   (`PLAIN` in `Scene.jsx`), sobald sie ein Porträt hat (Frau Berger im Treppenhaus).
-- **Gemini-Nachtlauf 2026-12-07:** Frau Sommer und Jonte fertig (4 Mimiken, eingebaut). Lea
-  offen: zwei Versuche mit grünlicher Haut („olive“ macht Gemini grün), Rohbilder nicht
-  gespeichert. Beim nächsten Mal im Steckbrief „warm light tan skin (#E2B48C)“ statt „light
-  olive“ schreiben, dann weiter mit Mia, Paul … Merke: Gemini lässt das Gesicht manchmal weg;
-  „full friendly face like Sophie and Frau Sommer“ in den Prompt (steht jetzt in `__P2`).
+- **Gemini 2026-12-07:** Nachts Frau Sommer und Jonte, am Tag Lea, Mia, Paul und Aylin (je 4
+  Mimiken, eingebaut). Stufe 1 und 2 haben damit alle Porträts bis auf Kim, Deniz, Carla, Jakob
+  usw. Limit war diesmal 16 Bilder. Merke: „olive skin“ macht Gemini grün, Hautton als Hex
+  angeben (#E2B48C, #D9A57C); manchmal fehlt das Gesicht, daher „full friendly face like Sophie
+  and Frau Sommer“ im Prompt. Weiter mit Kim.
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
