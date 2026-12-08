@@ -382,9 +382,9 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `deniz` Deniz, a man around 35, warm tan skin, short black hair, full neat black beard, forest-green henley shirt
 - ✓ `carla` Carla, a woman around 30, medium brown skin, big curly dark brown hair with a yellow headband, plain orange top
 - ✓ `jakob` Jakob, a man around 27, light skin, short ginger hair, freckles, open red flannel shirt over a white t-shirt
-- `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
-- `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
-- `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt
+- ✓ `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
+- ✓ `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
+- ✓ `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt
 - `yusuf` Yusuf, a man around 40, medium brown skin, short black hair greying at the temples, trimmed beard, grey quarter-zip sweater
 - `oma-ilse` Oma Ilse, a woman around 78, light skin, white hair in a bun, rosy cheeks, gentle smile lines, green gardening apron over a pale yellow blouse
 - `leon` Leon, a boy around 16, light skin, tousled light brown hair, plain black hoodie

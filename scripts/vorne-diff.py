@@ -22,6 +22,13 @@ a, b = np.asarray(full, dtype=np.int16), np.asarray(back, dtype=np.int16)
 diff = np.abs(a - b).sum(axis=2)
 mask = (diff > thr).astype(np.uint8) * 255
 mask[: int(full.height * top)] = 0  # Vordergrund liegt unten
+# Lücken schließen: Ab der Oberkante des Vordergrunds ist jede Spalte bis unten deckend. Die
+# volle Szene zeigt dort ohnehin Boden, so scheint nichts von der Figur durch.
+h = mask.shape[0]
+for x in range(mask.shape[1]):
+    ys = np.flatnonzero(mask[:, x])
+    if len(ys) and (mask[ys[0]:, x] > 0).mean() > 0.3:
+        mask[ys[0]:, x] = 255
 m = Image.fromarray(mask)
 # Löcher schließen, Krümel weg, Kante weich.
 m = m.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
