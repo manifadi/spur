@@ -149,6 +149,14 @@ aktualisiert und committet.
   (Vordergrund aus dem Unterschied voll/hinten) und `npm run assets:scene -- <ort> --force`.
   Ist das Browserfenster niedriger als 857 px, das Bild in Streifen abholen (oben 640×800 plus
   vier 160×57-Streifen rechts daneben, dann per ffmpeg zusammensetzen).
+- **Gemini 2026-12-08:** Nele fertig, dazu Marta, Ben, Yusuf, Oma Ilse (je 4 Mimiken) und die
+  **Szenen Bei Marta** (gedeckter Esstisch vorne) und **Omas Garten** (Hochbeet vorne). Beim
+  Garten kam das Limit vor dem Bild ohne Hochbeet: Der Vordergrund ist dort über die Rasenfarbe
+  freigestellt, als Hintergrund dient die volle Szene (das Hochbeet liegt deckungsgleich
+  darüber). `vorne-diff.py` füllt jetzt jede Spalte ab der Oberkante nach unten, damit keine
+  Figur durch Lücken im Tisch scheint. Stand: 18 Figuren mit Porträt, 5 Orte mit Szene.
+  **Nächster Lauf:** Leon, Szene Treppenhaus (Frau Berger), dann Stufe 3: Büro (Thomas, Sandra,
+  Jana, Tobias, Kolja, Ida), Schule, Werkstatt, Sportplatz, später Gasthof Krone.
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
@@ -385,8 +393,8 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `nele` Nele, a woman around 34, light skin, straight shoulder-length light brown hair, soft beige turtleneck sweater
 - ✓ `marta` Marta, a woman around 38, light skin, dark brown hair in a side braid, rosy cheeks, dusty-rose sweater
 - ✓ `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt
-- `yusuf` Yusuf, a man around 40, medium brown skin, short black hair greying at the temples, trimmed beard, grey quarter-zip sweater
-- `oma-ilse` Oma Ilse, a woman around 78, light skin, white hair in a bun, rosy cheeks, gentle smile lines, green gardening apron over a pale yellow blouse
+- ✓ `yusuf` Yusuf, a man around 40, medium brown skin, short black hair greying at the temples, trimmed beard, grey quarter-zip sweater
+- ✓ `oma-ilse` Oma Ilse, a woman around 78, light skin, white hair in a bun, rosy cheeks, gentle smile lines, green gardening apron over a pale yellow blouse
 - `leon` Leon, a boy around 16, light skin, tousled light brown hair, plain black hoodie
 - `thomas` Thomas, a man around 50, light skin, short grey hair and receding hairline, rectangular glasses, beige shirt with a brown tie
 - `sandra` Sandra, a woman around 42, light skin, brown hair in a messy clip, slightly tired eyes, slate-grey cardigan over a white blouse
