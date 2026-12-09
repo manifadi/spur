@@ -155,8 +155,14 @@ aktualisiert und committet.
   freigestellt, als Hintergrund dient die volle Szene (das Hochbeet liegt deckungsgleich
   darüber). `vorne-diff.py` füllt jetzt jede Spalte ab der Oberkante nach unten, damit keine
   Figur durch Lücken im Tisch scheint. Stand: 18 Figuren mit Porträt, 5 Orte mit Szene.
-  **Nächster Lauf:** Leon, Szene Treppenhaus (Frau Berger), dann Stufe 3: Büro (Thomas, Sandra,
-  Jana, Tobias, Kolja, Ida), Schule, Werkstatt, Sportplatz, später Gasthof Krone.
+- **Gemini 2026-12-09:** Leon, Thomas, Sandra (je 4 Mimiken), **Szene Treppenhaus** (Flur mit
+  rundem Fenster, Holzgeländer vorne; Vordergrund ab der Geländer-Oberkante ganz deckend, Figur
+  endet am Handlauf) und **Szene Büro** (Schreibtisch mit Laptop vorne). Beim Büro kam das Limit
+  (16. Bild) vor dem Bild ohne Tisch: Vordergrund per Umriss des Tisches plus Farbabstand für
+  Tasse und Pflanze, Hintergrund = volle Szene. Tests wählen Figur/Ort ohne Bild jetzt dynamisch.
+  Stand: 21 Figuren mit Porträt, 7 Orte mit Szene.
+  **Nächster Lauf:** Büro fertig (Jana, Tobias, Kolja, Ida), dann Schule, Werkstatt, Sportplatz,
+  später Gasthof Krone; optional echtes `buero-hinten` und `omas-garten-hinten` nachholen.
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
@@ -395,9 +401,9 @@ Kleidungsfarben je Ort verschieden, damit man die Leute auseinanderhält. Fertig
 - ✓ `ben` Ben, a man around 30, dark brown skin, short black curly hair, bright cobalt-blue t-shirt
 - ✓ `yusuf` Yusuf, a man around 40, medium brown skin, short black hair greying at the temples, trimmed beard, grey quarter-zip sweater
 - ✓ `oma-ilse` Oma Ilse, a woman around 78, light skin, white hair in a bun, rosy cheeks, gentle smile lines, green gardening apron over a pale yellow blouse
-- `leon` Leon, a boy around 16, light skin, tousled light brown hair, plain black hoodie
-- `thomas` Thomas, a man around 50, light skin, short grey hair and receding hairline, rectangular glasses, beige shirt with a brown tie
-- `sandra` Sandra, a woman around 42, light skin, brown hair in a messy clip, slightly tired eyes, slate-grey cardigan over a white blouse
+- ✓ `leon` Leon, a boy around 16, light skin, tousled light brown hair, plain black hoodie
+- ✓ `thomas` Thomas, a man around 50, light skin, short grey hair and receding hairline, rectangular glasses, beige shirt with a brown tie
+- ✓ `sandra` Sandra, a woman around 42, light skin, brown hair in a messy clip, slightly tired eyes, slate-grey cardigan over a white blouse
 - `jana` Jana, a team lead, woman around 45, dark brown skin, short natural black hair, statement earrings, emerald-green blazer
 - `tobias` Tobias, a man around 35, light skin, short dark hair, clean-shaven, plain navy polo shirt
 - `kolja` Kolja, a man around 33, light skin, longer blond hair in a small bun, cream knit sweater

@@ -22,7 +22,8 @@ test('portraitOf: Mimik, Rückfall auf neutral, null ohne Bild', () => {
   assert.equal(portraitOf(emre, 'freut'), 'people/emre/emre-freut.webp');
   assert.equal(portraitOf(emre, 'enttaeuscht'), 'people/emre/emre-neutral.webp');
   assert.equal(portraitOf(emre), 'people/emre/emre-neutral.webp');
-  assert.equal(portraitOf(world.byId.get('thomas'), 'freut'), null);
+  const ohne = world.characters.find((c) => !c.portrait?.length);
+  assert.equal(portraitOf(ohne, 'freut'), null);
   assert.equal(portraitOf(undefined), null);
 });
 
@@ -33,8 +34,9 @@ test('sceneOf: Gespräch spielt am Ort der Hauptfigur', () => {
   assert.equal(s.scene.front, 'scenes/flohmarkt-vorne.webp');
   assert.deepEqual(s.cast.map((c) => c.id), ['emre', 'sophie']);
   // Monolog an einem Ort ohne Bilder: Ort ja, Szene noch nicht
-  const m = sceneOf(world, { characterId: 'frau-berger', text: '…' });
-  assert.equal(m.place.id, 'treppenhaus');
+  const kahl = world.places.find((p) => !p.scene);
+  const m = sceneOf(world, { characterId: kahl.people[0], text: '…' });
+  assert.equal(m.place.id, kahl.id);
   assert.equal(m.scene, null);
   assert.equal(sceneOf(world, { characterId: 'niemand', text: '' }), null);
 });
