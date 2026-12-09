@@ -1,0 +1,13 @@
+# Weckt alle 30 Minuten den Push-Server (api/push/tick). Er schickt nur, was laut
+# src/engine/nudge.js gerade fällig ist — höchstens drei Mitteilungen am Tag.
+name: push-tick
+on:
+  schedule:
+    - cron: '5,35 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 60 https://spur-lyart.vercel.app/api/push/tick

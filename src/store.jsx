@@ -4,6 +4,7 @@ import { hydrate, tick, initialState, freshProgress, seedOptionalCards } from '.
 import { INDEX } from './content/index.js';
 import MIGRATIONS from './content/migrations.json';
 import { checkReminder } from './lib/reminders.js';
+import { syncPush } from './lib/push.js';
 
 const Ctx = createContext(null);
 
@@ -59,6 +60,7 @@ export function StoreProvider({ children, index = INDEX, storageKey, dev = null,
     const flush = () => {
       if (latest.current) saveState(latest.current, storageKey);
       if (document.visibilityState === 'visible') setState((s) => (s ? tick(s) : s));
+      else if (latest.current && !dev) syncPush(latest.current); // nach dem Üben: Push-Server weiß Bescheid
     };
     document.addEventListener('visibilitychange', flush);
     window.addEventListener('pagehide', flush);
@@ -68,6 +70,15 @@ export function StoreProvider({ children, index = INDEX, storageKey, dev = null,
     }, 30000);
     return () => { document.removeEventListener('visibilitychange', flush); window.removeEventListener('pagehide', flush); clearInterval(id); };
   }, []);
+
+  // Einmal nach dem Start: beim Push-Server anmelden bzw. auffrischen.
+  const pushed = useRef(false);
+  useEffect(() => {
+    if (!state || pushed.current || dev) return undefined;
+    pushed.current = true;
+    const t = setTimeout(() => syncPush(latest.current), 3000);
+    return () => clearTimeout(t);
+  }, [state]);
 
   useEffect(() => {
     if (!state) return undefined;

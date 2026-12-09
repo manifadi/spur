@@ -28,6 +28,7 @@ export async function registerBackgroundReminder() {
 export async function checkReminder(state) {
   if (!notificationsSupported() || Notification.permission !== 'granted') return;
   if (document.visibilityState === 'visible') return; // App ist offen, keine Mitteilung nötig
+  if (await getItem('pushOn')) return; // Push-Server übernimmt (src/lib/push.js)
   const now = new Date();
   const last = await getItem('lastReminderDay');
   if (!reminderDue(state, last, now)) return;

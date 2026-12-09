@@ -6,6 +6,7 @@ import { OptionTile, Switch } from '../ds/core.jsx';
 import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { notificationsSupported, requestNotificationPermission, registerBackgroundReminder } from '../lib/reminders.js';
 import { ttsSupported } from '../lib/tts.js';
+import { enablePush, disablePush, testPush, pushSupported } from '../lib/push.js';
 
 const TIMES = [
   { v: '08:00', label: '08:00 — morgens' },
@@ -65,12 +66,18 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
         if (perm === 'denied') setPermNote('Mitteilungen sind für spur gerade blockiert. Du kannst sie in den Geräte-Einstellungen erlauben.');
         else if (perm === 'unsupported') setPermNote('Dieses Gerät erlaubt spur hier keine Mitteilungen. Auf dem iPhone klappt es erst, wenn spur zum Home-Bildschirm hinzugefügt ist.');
         else { setPermNote(null); registerBackgroundReminder(); }
-      } else setPermNote(null);
+      } else { setPermNote(null); disablePush(); }
       setSettings({ reminder: v });
+      if (v) enablePush({ ...state, settings: { ...state.settings, reminder: v } });
+    };
+    const probe = async () => {
+      setPermNote('Einen Moment …');
+      const r = await testPush({ ...state, settings: { ...state.settings, reminder: s.reminder || '18:00' } });
+      setPermNote(r?.ok ? `Unterwegs: „${r.title}“` : 'Das hat nicht geklappt. Ist spur am Home-Bildschirm und sind Mitteilungen erlaubt?');
     };
     return (
       <Sheet open={open} contentKey={view} title="Erinnerungszeit" onClose={back}>
-        <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', marginTop: -8 }}>Miro meldet sich einmal am Tag. Mehr nicht.</p>
+        <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', marginTop: -8 }}>Miro und deine Leute aus dem Viertel melden sich bis zu dreimal am Tag – nur, wenn du noch nicht geübt hast. Nach einer Pause seltener.</p>
         <div className="stack" role="radiogroup">
           {TIMES.map((t) => (
             <button key={t.v} type="button" role="radio" aria-checked={s.reminder === t.v} onClick={() => pick(t.v)} style={row}>
@@ -85,8 +92,9 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
         </div>
         {permNote && <p role="status" style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--spur-coral-shade)' }}>{permNote}</p>}
         <p style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)' }}>
-          Die Erinnerung kommt direkt von deinem Gerät, ohne Server. Ob und wann sie erscheint, entscheidet dein Betriebssystem — am ehesten, wenn spur installiert ist.
+          Die Erinnerungen kommen über einen kleinen Push-Dienst. Er kennt nur deine Erinnerungszeit, wann du zuletzt geübt hast und die Namen deiner Leute im Viertel – keine Antworten.
         </p>
+        {s.reminder && pushSupported() && <Button variant="secondary" full onClick={probe}>Probe-Mitteilung schicken</Button>}
       </Sheet>
     );
   }

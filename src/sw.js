@@ -23,6 +23,7 @@ cleanupOutdatedCaches();
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 
 async function maybeRemind() {
+  if (await getItem('pushOn')) return; // Push-Server übernimmt
   const state = await loadState();
   const last = await getItem('lastReminderDay');
   const now = new Date();
@@ -42,10 +43,24 @@ self.addEventListener('message', (e) => {
   if (e.data === 'spur-check-reminder') e.waitUntil?.(maybeRemind());
 });
 
+// Web Push vom Server (api/push): Text kommt fertig mit.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data?.json() || {}; } catch { d = { title: 'spur', body: e.data?.text() || '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Kurze Runde mit Miro?', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'spur-reminder', lang: 'de',
+    data: { kind: d.kind || null, id: d.id || null },
+  }));
+});
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+  const { kind, id } = e.notification.data || {};
+  const opened = kind && id
+    ? fetch('/api/push/opened', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, kind }) }).catch(() => {})
+    : Promise.resolve();
+  e.waitUntil(Promise.all([opened, self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const c = list[0];
     return c ? c.focus() : self.clients.openWindow('./');
-  }));
+  })]));
 });

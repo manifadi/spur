@@ -346,10 +346,16 @@ Unabhängig vom Pfad-Scheduling (`src/engine/game.js`, `schedulePopup` / `pickPo
   (Lucide) und Vorlese-Audios sind mitgebündelt. Die App macht **keinen einzigen Netzwerk-Request** an Dritte, und
   der Service Worker cacht alles für die Offline-Nutzung.
 - „Fortschritt zurücksetzen“ löscht Karten, Intervalle, Federn und Streak. Die Einstellungen bleiben.
-- Erinnerungen kommen als lokale Mitteilung, ohne Push-Server. Die App prüft minütlich, solange sie
-  offen oder im Hintergrund ist. Installierte PWAs auf Chromium nutzen zusätzlich Periodic Background
-  Sync. Auf iOS gehen Mitteilungen erst ab 16.4 und nur für installierte PWAs. Die Einstellungen
-  versprechen deshalb keine zuverlässige Zustellung.
+- Erinnerungen kommen per **Web Push** (`api/push/[action].js`, Logik in `src/engine/nudge.js`):
+  Das Handy schickt dem Push-Server eine kleine Zusammenfassung (Erinnerungszeit, Zeitzone, zuletzt
+  geübt, Serie, fällige Karten, Namen/Orte der bekannten Leute — keine Antworten). GitHub Actions
+  (`.github/workflows/push-tick.yml`) ruft alle 30 Minuten `/api/push/tick` auf. Höchstens drei
+  Mitteilungen am Tag (gewählte Zeit plus Mittag/Abend/Vormittag), keine nach dem Üben, nach Pausen
+  seltener. Die Art der Nachricht („Emre hat nach dir gefragt“, „Wiedersehen mit …“, fällige Karten,
+  Serie) wird nach Öffnungsrate gewählt. Speicher: Upstash Redis (Gratis-Tarif, über Vercel
+  verbunden); die VAPID-Schlüssel erzeugt der Server selbst. Optional `GEMINI_API_KEY` in Vercel:
+  Texte werden dann in der Stimme der Figur umgeschrieben. Ohne Push-Anmeldung gilt weiter die
+  lokale Erinnerung. Auf iOS geht Push ab 16.4 und nur für installierte PWAs.
 
 ## Abweichungen vom Design (bewusst)
 
