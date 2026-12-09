@@ -167,8 +167,8 @@ aktualisiert und committet.
   `src/lib/push.js`, Zeitplan `.github/workflows/push-tick.yml`). Bis 3×/Tag, nur ohne Üben,
   Back-off nach Pausen, Nachrichtenart lernt aus Öffnungen, optional Gemini-Umschreibung
   (`GEMINI_API_KEY` in Vercel). Einstellungen → Erinnerung: neuer Text + „Probe-Mitteilung“.
-  **Offen:** Upstash Redis in Vercel verbinden (Storage → Upstash for Redis, Gratis), dann am
-  Handy App öffnen und Probe-Mitteilung testen.
+  Upstash Redis (Gratis, `upstash-kv-aquamarine-notebook`, iad1) ist mit dem Projekt verbunden.
+  **Offen:** am Handy App öffnen und unter Einstellungen → Erinnerung „Probe-Mitteilung“ testen.
 - **Nächster Schritt:** täglich Figuren in Gemini weiter (Chat „Emre and Miro“, Ablauf
   `design-assets/STIL.md` Schritt A2); parallel **2.2 bauen**. R.6 Durchgang am Handy offen.
 - **Offen/blockiert:**
