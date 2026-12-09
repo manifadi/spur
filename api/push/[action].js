@@ -3,7 +3,7 @@
 // der Server beim ersten Aufruf selbst und legt sie in Redis ab — es gibt keine Geheimnisse,
 // die von Hand gesetzt werden müssen. Optional: GEMINI_API_KEY (Gratis-Kontingent) lässt die
 // Texte in der Stimme der Figur umschreiben; ohne Schlüssel kommen die eingebauten Texte.
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { Redis } from '@upstash/redis';
 import { dueSlot, candidates, choose, localParts, rewritePrompt, cleanRewrite } from '../../src/engine/nudge.js';
 
