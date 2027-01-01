@@ -92,9 +92,10 @@ export function targetLevel(rec) {
 
 /**
  * Form für den nächsten Auftritt: frisch (30 Tage), nicht dieselbe wie bei der Frage davor,
- * passend schwer. Ist keine frisch, die am längsten nicht benutzte.
+ * passend schwer. next: einzige Form, die für die Frage danach übrig ist, also hier lieber nicht.
+ * Ist keine frisch, die am längsten nicht benutzte.
  */
-export function pickForm(card, rec, today, { prev = null, avoid = null, easier = false, rng = Math.random } = {}) {
+export function pickForm(card, rec, today, { prev = null, next = null, avoid = null, easier = false, rng = Math.random } = {}) {
   let list = card.forms;
   if (avoid && list.length > 1) list = list.filter((k) => k !== avoid);
   const fresh = list.filter((k) => isFresh(rec, card, k, today));
@@ -102,7 +103,7 @@ export function pickForm(card, rec, today, { prev = null, avoid = null, easier =
   const score = (k) => {
     const last = usedOn(rec, card, k);
     const age = last ? Math.min(daysBetween(last, today), 400) : 400;
-    return (k === prev ? 100 : 0) + Math.abs(FORM_LEVEL[k] - target) * 10 + (400 - age) * (fresh.length ? 0.01 : 10) + rng() * 14;
+    return (k === prev ? 100 : 0) + (k === next ? 50 : 0) + Math.abs(FORM_LEVEL[k] - target) * 10 + (400 - age) * (fresh.length ? 0.01 : 10) + rng() * 14;
   };
   return (fresh.length ? fresh : list).map((k) => [score(k), k]).sort((a, b) => a[0] - b[0])[0][1];
 }

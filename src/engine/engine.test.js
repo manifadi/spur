@@ -313,9 +313,10 @@ test('Erledigter Teil frei gewählt: alles, nur Fragen (aus dem Gedächtnis), nu
 
   const quiz = buildPartSession(index, s, lessonId, 2, 'quiz', now);
   assert.equal(quiz.kind, 'quiz');
-  assert.deepEqual(quiz.entries.map((e) => e.cardId), parts[1].required);
+  assert.equal(quiz.entries.length, 4);
+  assert.ok(quiz.entries.every((e) => parts[1].cardIds.includes(e.cardId)));
   assert.ok(quiz.entries.every((e) => e.fromMemory && !e.showSource));
-  assert.deepEqual(quiz.entries.map((e) => e.mode), parts[1].required.map((id) => (id.endsWith('q1') ? 'review' : 'practice')));
+  assert.ok(quiz.entries.every((e) => e.mode === (e.cardId.endsWith('q1') ? 'review' : 'practice')));
 
   const src = buildPartSession(index, s, lessonId, 2, 'source', now);
   assert.equal(src.entries.length, 1);

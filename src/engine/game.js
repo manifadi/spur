@@ -248,13 +248,17 @@ export function comesBack(entry, card, rec = null, now = new Date()) {
 function withForms(index, state, entries, now, rng = Math.random) {
   const today = dayKey(now);
   let best = null;
+  const only = (e) => {
+    const fresh = e && e.mode !== 'source' ? freshForms(state.cards[e.cardId], index.cards.get(e.cardId), today) : [];
+    return fresh.length === 1 ? fresh[0] : null;
+  };
   // Manche Karten haben nur noch eine frische Form: ein paar Anläufe, bis keine doppelt kommt.
   for (let t = 0; t < 12 && !(best && best.twins === 0); t++) {
     let prev = null;
     let twins = 0;
-    const list = entries.map((e) => {
+    const list = entries.map((e, i) => {
       if (e.mode === 'source') return e;
-      const form = pickForm(index.cards.get(e.cardId), state.cards[e.cardId], today, { prev, rng });
+      const form = pickForm(index.cards.get(e.cardId), state.cards[e.cardId], today, { prev, next: only(entries[i + 1]), rng });
       if (form === prev) twins += 1;
       prev = form;
       return { ...e, form };

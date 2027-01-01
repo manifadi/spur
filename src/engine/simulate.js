@@ -1,7 +1,7 @@
 // Simulator: spielt SPUR viele Tage lang durch und prüft die Regeln aus docs/MASTERPLAN.md 4.2/4.3.
 // Läuft in `npm test` (kurz) und `npm run simulate` (365 Tage, mehrere Nutzertypen).
 import { addDays, dayKey, daysBetween } from './dates.js';
-import { FORM_COOLDOWN, isRich } from './facts.js';
+import { FORM_COOLDOWN } from './facts.js';
 import { MAX_PER_DAY, isSuperseded } from './plan.js';
 import {
   initialState, commitAnswer, comesBack, retryEntry, buildPath, buildLessonSession, buildReviewSession, dueCardIds, tick,
@@ -28,7 +28,7 @@ export function simulate(index, user, { days = 365, seed = 1, start = '2027-01-0
   Math.random = rng; // Auswahl der Formen läuft über Math.random
   const errors = [];
   const shown = new Map(); // `karte form` → Tag
-  const stats = { asked: 0, facts: new Set(), forms: {}, maxDay: 0, days: 0, repeats: 0, empty: 0, perDay: [] };
+  const stats = { asked: 0, facts: new Set(), forms: {}, maxDay: 0, days: 0, secondTries: 0, sameInRow: 0, empty: 0, perDay: [] };
   let s = state || { ...initialState(), onboarded: true };
   try {
     for (let d = 0; d < days; d++) {
@@ -53,13 +53,14 @@ export function simulate(index, user, { days = 365, seed = 1, start = '2027-01-0
           const key = `${e.cardId} ${e.form}`;
           const before = shown.get(key);
           if (before && daysBetween(before, day) < FORM_COOLDOWN) {
-            stats.repeats += 1;
-            if (isRich(card) && !neu.has(e.cardId)) errors.push(`${where}: gleiche Form schon am ${before}`);
+            // Einzige Ausnahme: Nacherzählen eines neuen Textes, zweiter Versuch in derselben Runde.
+            if (neu.has(e.cardId) && before === day) stats.secondTries += 1;
+            else errors.push(`${where}: gleiche Form schon am ${before}`);
           }
           if (e.mode === 'new') neu.add(e.cardId); // neue Gespräche: zweiter Versuch ist nötig, um den Teil zu schaffen
           shown.set(key, day);
           if (isSuperseded(index, s, card) && e.mode === 'review') errors.push(`${where}: überholt`);
-          if (e.form === prevForm && card.forms.length > 1 && e.mode !== 'retry' && isRich(card)) stats.sameInRow = (stats.sameInRow || 0) + 1;
+          if (e.form === prevForm && card.forms.length > 1 && e.mode !== 'retry') stats.sameInRow += 1;
           prevForm = e.form;
           const who = card.item.characterId || card.item.id;
           run = run[0] === who ? [...run, who] : [who];
