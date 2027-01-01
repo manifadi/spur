@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Button } from '../ds/Button.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { Mascot } from '../ds/feedback.jsx';
-import { HeartsMeter } from '../ds/progress.jsx';
 import { addDays, dayKey, weekdayMon } from '../engine/dates.js';
 import { PathHeader } from './Home.jsx';
 import { SettingsSheet } from './Settings.jsx';
-import { doneTodayCount, msToNextHeart, nextDueDay, nextOpenPart, lessonParts } from '../engine/game.js';
-import { cap, days, formatDuration, numWord } from '../lib/format.js';
+import { doneTodayCount, nextDueDay, nextOpenPart, lessonParts } from '../engine/game.js';
+import { days, numWord } from '../lib/format.js';
 
 const center = { flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'safe center', textAlign: 'center', padding: '16px var(--gutter-screen)' };
 const lead = { font: 'var(--type-body-l)', color: 'var(--text-muted)', maxWidth: 290 };
@@ -128,50 +127,6 @@ export function StreakBroken({ onNext }) {
       <div style={{ ...foot, paddingTop: 24 }}>
         <Button full onClick={onNext} style={{ '--btn-bg': 'var(--spur-fox)', '--btn-edge': 'var(--spur-fox-shade)' }}>Neu anfangen</Button>
       </div>
-    </div>
-  );
-}
-
-/** 2f Aufmerksamkeit aufgebraucht: Miro macht ein Nickerchen, Wiederholungen gehen immer. */
-export function HeartsEmpty({ onReviews, onPath }) {
-  const { state } = useStore();
-  const [menu, setMenu] = useState(false);
-  const [, force] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => force((n) => n + 1), 20000);
-    return () => clearInterval(id);
-  }, []);
-  const p = state.progress;
-  const back = p.hearts > 0;
-  const wait = msToNextHeart(p);
-  return (
-    <div className="screen">
-      <PathHeader onMenu={() => setMenu(true)} />
-      <div style={center}>
-        <MiroState pose={back ? 'neutral' : 'sleepy'} zzz={!back} />
-        <HeartsMeter value={p.hearts} size={26} style={{ marginTop: 10, ...rise(160) }} />
-        <h2 style={{ ...title, ...rise(220) }}>{back ? cap('weiter geht’s') : 'Keine Herzen mehr'}</h2>
-        <p aria-live="polite" style={{ ...lead, margin: 0, ...rise(300) }}>
-          {back ? 'Ein Herz ist wieder da. Neue Gespräche gehen wieder.' : `Miro macht ein Nickerchen. In ${formatDuration(wait)} ist ein Herz wieder da.`}
-        </p>
-        {!back && (
-          <div style={{ width: '100%', marginTop: 22, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: 14,
-            borderRadius: 'var(--radius-lg)', border: '2px solid var(--border-default)', background: 'var(--surface-card)', ...rise(400) }}>
-            <span style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--spur-brand)', color: '#fff', display: 'grid', placeItems: 'center', flex: '0 0 auto' }}>
-              <Icon name="rotate-ccw" size={24} strokeWidth={2.6} />
-            </span>
-            <span className="stack" style={{ gap: 2 }}>
-              <span style={{ font: 'var(--type-headline)', fontWeight: 900 }}>Wiederholen geht immer</span>
-              <span style={{ font: 'var(--type-label)', color: 'var(--text-muted)' }}>Wiederholungen kosten kein Herz.</span>
-            </span>
-          </div>
-        )}
-      </div>
-      <div style={foot}>
-        <Button full onClick={onReviews}>Wiederholen</Button>
-        <Button variant="ghost" size="md" full onClick={onPath}>Später</Button>
-      </div>
-      <SettingsSheet open={menu} onClose={() => setMenu(false)} />
     </div>
   );
 }

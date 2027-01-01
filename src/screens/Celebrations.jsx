@@ -5,7 +5,7 @@ import { Button } from '../ds/Button.jsx';
 import { Badge, Card } from '../ds/core.jsx';
 import { Mascot } from '../ds/feedback.jsx';
 import { GoalRing } from '../ds/progress.jsx';
-import { chapterNumber, nextChapterAfter } from '../engine/game.js';
+import { MILESTONE_XP, chapterNumber, nextChapterAfter } from '../engine/game.js';
 import { addDays, dayKey, weekdayMon } from '../engine/dates.js';
 import { prefersReducedMotion, useCountUp, EASE } from '../lib/motion.js';
 import { sounds } from '../lib/sound.js';
@@ -265,11 +265,12 @@ export function StreakMilestone({ days, daily = false, onNext }) {
     const today = dayKey();
     const monday = addDays(today, -weekdayMon(today));
     const practiced = new Set(state.progress.practicedDays || []);
+    const rested = new Set(state.progress.restedDays || []);
     return LETTER.map((d, i) => {
       const key = addDays(monday, i);
-      return { d, key, today: key === today, done: key !== today && practiced.has(key) };
+      return { d, key, today: key === today, done: key !== today && practiced.has(key), rest: rested.has(key) };
     });
-  }, [state.progress.practicedDays]);
+  }, [state.progress.practicedDays, state.progress.restedDays]);
   const fox = 'var(--spur-fox)';
   return (
     <div className="screen" style={{ background: fox, color: '#fff' }}>
@@ -302,6 +303,7 @@ export function StreakMilestone({ days, daily = false, onNext }) {
                 background: w.done ? '#fff' : 'rgba(255,255,255,.25)',
                 ...(w.today ? { animation: 'feier-dot .45s cubic-bezier(.34,1.56,.64,1) 1.5s both' } : null) }}>
                 {w.done && WHITE_CHECK}
+                {w.rest && <span style={{ color: '#fff', display: 'inline-flex' }}><Icon name="shield" size={18} strokeWidth={2.8} /></span>}
                 {w.today && <span style={{ display: 'inline-flex', ...popin(1650, 400) }}>{WHITE_CHECK}</span>}
               </span>
               <span style={{ font: 'var(--type-label)', fontWeight: 800, color: w.today ? '#fff' : 'rgba(255,255,255,.85)' }}>{w.today ? 'Heute' : w.d}</span>
@@ -316,29 +318,25 @@ export function StreakMilestone({ days, daily = false, onNext }) {
   );
 }
 
-/* ---- 3c ∞ freigeschaltet --------------------------------------------------------- */
-export function InfinityUnlocked({ days, onNext }) {
+/* ---- 3c Ruhetag verdient (Serien-Meilenstein) ------------------------------------- */
+export function RestDayEarned({ days, onNext }) {
+  const { state } = useStore();
+  const have = Math.max(1, state.progress.restDays || 0);
   return (
     <div className="screen" style={{ padding: '0 var(--gutter-screen)' }}>
       <div style={{ ...center, padding: 'calc(24px + env(safe-area-inset-top)) 0 0' }}>
-        <div style={{ position: 'relative', width: 200, height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
-          <div className="rm-hide" style={{ position: 'absolute', display: 'flex', gap: 8, color: 'var(--state-heart)', animation: 'spur-squeeze 520ms cubic-bezier(.55,0,.8,.3) 700ms both' }}>
-            {[0, 1, 2, 3, 4].map((i) => <Icon key={i} name="heart" size={32} fill="currentColor" />)}
-          </div>
-          <span className="rm-hide" style={{ position: 'absolute', width: 150, height: 150, borderRadius: '50%', border: '6px solid var(--spur-amber)', animation: `spur-burst 700ms ${EASE.soft} 1350ms both` }} />
-          <span style={{ position: 'absolute', width: 170, height: 170, borderRadius: '50%', background: 'var(--accent-xp-soft)', ...popin(1250, 500) }} />
-          <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--state-heart)', ...popin(1300, 560) }}>
-            <Icon name="heart" size={112} fill="currentColor" />
-            <span style={{ position: 'absolute', top: 34, color: '#fff', display: 'inline-flex' }}><Icon name="infinity" size={40} strokeWidth={3} /></span>
-          </span>
-        </div>
-        <div className="stack" style={{ alignItems: 'center', gap: 8, marginTop: 24, ...rise(1500) }}>
+        <span style={{ display: 'inline-flex', flex: '0 0 auto', ...popin(100, 520) }}><Mascot pose="sleepy" size={190} /></span>
+        <div className="stack" style={{ alignItems: 'center', gap: 8, marginTop: 24, ...rise(500) }}>
           <span className="overline" style={{ color: 'var(--badge-amber-fg, var(--spur-amber-shade))' }}>{days} Tage am Stück</span>
-          <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>Heute hast du unendlich Aufmerksamkeit.</h2>
-          <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', maxWidth: 290 }}>Bis Mitternacht kosten Fehler kein Herz. Miro passt auf.</p>
+          <h2 style={{ font: 'var(--type-title)', textWrap: 'pretty' }}>Du hast dir einen Ruhetag verdient.</h2>
+          <p style={{ font: 'var(--type-body-l)', color: 'var(--text-muted)', maxWidth: 300 }}>Verpasst du mal einen Tag, läuft deine Serie trotzdem weiter. Miro setzt ihn von selbst ein.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, width: '100%', marginTop: 24 }}>
+          <ResultTile label="Ruhetage" color="var(--spur-brand)" icon="shield" value={`${have}`} delay={800} />
+          <ResultTile label="Federn" color="var(--spur-amber)" icon="feather" value={`+${MILESTONE_XP}`} delay={950} />
         </div>
       </div>
-      <div style={{ ...bottom(1650), padding: '24px 0 calc(28px + env(safe-area-inset-bottom))' }}><Button full onClick={onNext}>Weiter</Button></div>
+      <div style={{ ...bottom(1200), padding: '24px 0 calc(28px + env(safe-area-inset-bottom))' }}><Button full onClick={onNext}>Weiter</Button></div>
     </div>
   );
 }

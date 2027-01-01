@@ -11,7 +11,7 @@ import { useState } from 'react';
 import App from '../App.jsx';
 import { CHAPTERS } from '../content/index.js';
 import { buildIndex } from '../engine/content.js';
-import { initialState, freshProgress, tick, HEART_REGEN_MS } from '../engine/game.js';
+import { initialState, freshProgress, tick } from '../engine/game.js';
 import { addDays, dayKey } from '../engine/dates.js';
 import { useStore } from '../store.jsx';
 import { Sheet } from '../ds/feedback.jsx';
@@ -68,7 +68,7 @@ function learned(s, lessonIds, due, { except = [] } = {}) {
 const ALL_LEVELS = ['test-gespraeche', 'test-flohmarkt', 'test-streit', 'test-texte'];
 
 const SCENARIOS = [
-  { id: 'neu', title: 'Neu anfangen', desc: 'Nichts gelernt. Hören mit Zwischenfragen, alle Fragetypen, richtig/teilweise/falsch, zweiter Versuch, Herz verlieren, Teil-Ring.',
+  { id: 'neu', title: 'Neu anfangen', desc: 'Nichts gelernt. Hören mit Zwischenfragen, alle Fragetypen, richtig/teilweise/falsch, zweiter Versuch, Teil-Ring.',
     make: () => fresh() },
   { id: 'faellig', title: 'Alles fällig', desc: 'Alle Level erledigt und heute fällig: Zwischenscreen „Prüfen wir …“, „Stelle anhören“ (gelb), Intervall-Schritt nach richtiger Wiederholung.',
     make: () => learned(fresh(), ALL_LEVELS, 0) },
@@ -86,15 +86,16 @@ const SCENARIOS = [
       const s = learned(fresh(), ALL_LEVELS, 5);
       return { ...s, progress: { ...s.progress, doneToday: 3, doneTodayDay: today(), lastActiveDay: today(), streak: 1, longestStreak: 1 } };
     } },
-  { id: 'herzen', title: 'Herzen leer', desc: 'Neues Level antippen → „Keine Aufmerksamkeit mehr“, Wiederholungen gehen trotzdem.',
-    make: () => {
-      const s = learned(fresh(), ['test-gespraeche'], 0);
-      return { ...s, progress: { ...s.progress, hearts: 0, heartsRefillAt: new Date(Date.now() + HEART_REGEN_MS).toISOString() } };
-    } },
-  { id: 'meilenstein', title: 'Streak-Meilenstein', desc: 'Streak steht auf 6 (gestern geübt). Eine Frage beantworten → 7-Tage-Feier und unendliche Aufmerksamkeit.',
+  { id: 'meilenstein', title: 'Streak-Meilenstein', desc: 'Streak steht auf 6 (gestern geübt). Eine Frage beantworten → 7-Tage-Feier und ein Ruhetag.',
     make: () => {
       const s = fresh();
       return { ...s, progress: { ...s.progress, streak: 6, longestStreak: 6, lastActiveDay: addDays(today(), -1) } };
+    } },
+  { id: 'ruhetag', title: 'Ruhetag eingesetzt', desc: 'Vorgestern geübt, ein Ruhetag in Reserve: Die Serie (5) läuft weiter, die Woche zeigt ein Schild.',
+    make: () => {
+      const s = learned(fresh(), ['test-gespraeche'], 0);
+      const d = addDays(today(), -2);
+      return { ...s, progress: { ...s.progress, streak: 5, longestStreak: 9, lastActiveDay: d, practicedDays: [d], restDays: 1 } };
     } },
   { id: 'gerissen', title: 'Streak gerissen', desc: 'Letzte Übung vor 3 Tagen: „Gestern war Pause. Macht nichts.“',
     make: () => {
@@ -115,7 +116,8 @@ function DevPanel({ restart }) {
   const { hints, setHints } = dev;
   const [open, setOpen] = useState(false);
   const apply = (sc) => {
-    update(() => tick(sc.make()));
+    // Der eingetragene Name bleibt, damit sich die Anrede in jeder Situation testen lässt.
+    update((cur) => { const s = tick(sc.make()); return { ...s, settings: { ...s.settings, name: cur.settings.name } }; });
     setOpen(false);
     restart();
   };

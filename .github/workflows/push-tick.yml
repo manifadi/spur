@@ -1,4 +1,5 @@
-# Weckt alle 30 Minuten den Push-Server (api/push/tick). Er schickt nur, was laut
+# Reserve-Takt für den Push-Server (api/push/tick). Der eigentliche Takt ist Upstash QStash
+# (alle 15 Minuten), denn GitHub startet geplante Läufe oft Stunden zu spät. Er schickt nur, was laut
 # src/engine/nudge.js gerade fällig ist — höchstens drei Mitteilungen am Tag.
 name: push-tick
 on:

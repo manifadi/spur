@@ -10,6 +10,11 @@ aktualisiert und committet.
 
 ## Stand
 
+- **2027-01-01, später: Masterplan Phase 1 gebaut.** Antworten mischen sich bei jedem Auftritt
+  (`shuffle.js`, `lib/order.js`), Herzen sind weg, Meilensteine bringen 50 Federn und einen Ruhetag,
+  Leon ist dein Cousin, Name unter Menü → „Dein Name“ (`name.js`), Push mit Nachholen und
+  Zeiten nach deinem Rhythmus (`rhythm.js`, `nudge.js`). **Offen:** QStash in Vercel bestätigen,
+  bis dahin taktet nur GitHub (unzuverlässig). Danach Phase 2.
 - **2027-01-01: Neue Richtung in [MASTERPLAN.md](MASTERPLAN.md)** (Fragensystem, Zeit und
   Wiedersehen, Freundschaft, Push). Der gilt vor diesem Plan; hier bleiben Logbuch, Bilder und
   Steckbriefe. Ersetzt: 4.1, 4.2, 5.1, 5.5. Zurückgestellt: 5.2, 5.3, 5.4.

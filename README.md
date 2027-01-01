@@ -13,7 +13,7 @@ Design System, `design_handoff_spur_app/README.md`). Die Farbwelt kommt von Miro
 **Rabenindigo** (`#5B4BE1`) als Markenfarbe (alle Haupt-Knöpfe wie PRÜFEN und WEITER, gewählte
 Antworten, Ladebildschirm), Gold aus Schopf und Schnabel für Federn und Fälliges. Die Spuren
 schimmern wie Rabenfedern: Himmelblau fürs Zuhören, Violett fürs Lesen, Indigo für gemischt. Dazu
-Smaragd für „richtig“, Rot für Herzen und Fehler, Orange für den Streak. Aufbau und Bedienung sind
+Smaragd für „richtig“, Rot für Fehler, Orange für den Streak. Aufbau und Bedienung sind
 spielerisch wie bei **Duolingo**: Schrift Nunito (rund, kräftig), Knöpfe und Antwort-Kacheln mit
 dicker Unterkante, die sich beim Drücken senken. Das Feedback kommt als hellgrüne bzw. hellrote
 Leiste von unten. Auf dem Pfad öffnet ein Knoten eine Sprechblase in der Spurfarbe (mit „+X
@@ -165,19 +165,22 @@ sie im Feedback selbst als gemerkt zählen.
 - **Federn:** +10 gut erinnert, +5 teilweise, +2 kaum etwas. Teilnahme bringt nie 0.
 - **Streak:** +1 pro Kalendertag mit mindestens einer Karte. Nach einer Lücke einmalig der Screen
   „Gestern war Pause. Macht nichts.“, der längste Streak bleibt stehen.
-- **Herzen:** maximal 5. Nur eine neue Karte mit „kaum etwas“ kostet ein Herz, Wiederholungen nie.
-  Ein Herz kommt alle 2 Stunden zurück. Bei 0 Herzen bleiben Wiederholungen immer möglich.
-- **Meilensteine** 7, 14, 30, 50, 100 … Tage: Flammen-Screen und unendliche Aufmerksamkeit bis Mitternacht.
+- **Fehler kosten nichts.** Was nicht saß, kommt am Ende der Runde noch einmal (einmal, ohne Einfluss
+  auf das Intervall). Antworten, Zwischenfragen und Wortkarten liegen bei jedem Auftritt in neuer
+  Reihenfolge, nie zweimal gleich hintereinander (`src/engine/shuffle.js`).
+- **Meilensteine** 7, 14, 30, 50, 100 … Tage: Flammen-Screen, +50 Federn und ein **Ruhetag** (höchstens
+  3 in Reserve). Ein verpasster Tag verbraucht ihn von selbst, die Serie läuft weiter. Reicht der
+  Vorrat nicht für die ganze Lücke, bleibt er erhalten.
 - **Tagesziel** 1 / 3 / 5 / 8 Karten (3 empfohlen). Wird es erreicht, feiert ein eigener Screen
   „Tagesziel geschafft!“, danach geht es zurück zum Pfad (nie in eine Sackgasse, auch mitten in
   einem Level). Öffnet man die App mit erreichtem Ziel und ohne Fälliges, kommt „Für heute ist
   alles gemerkt“ mit „Weiter mit …“ (angefangenes Level), „Freiwillige Runde“ und „Zum Pfad“.
 - **Nach einer Runde:** Ergebnis (Federn · Genauigkeit · Zeit) → Streak-Screen (einmal am Tag,
-  groß mit ∞ bei Meilensteinen) → Tagesziel geschafft → Kapitel geschafft → Pfad, wo sich das
+  groß bei Meilensteinen, dann der Ruhetag) → Tagesziel geschafft → Kapitel geschafft → Pfad, wo sich das
   Segment füllt.
-- **Kopfzeile:** Streak, Federn und Herzen lassen sich antippen. Darunter klappt eine Tafel auf:
-  Woche mit geübten Tagen und längstem Streak, Federn heute und insgesamt mit „Fragen im
-  Gedächtnis / davon langfristig (ab 16 Tagen Abstand)“, Herzen mit Zeit bis zum nächsten.
+- **Kopfzeile:** Streak und Federn lassen sich antippen. Darunter klappt eine Tafel auf:
+  Woche mit geübten Tagen, Ruhetagen und längstem Streak, Federn heute und insgesamt mit „Fragen im
+  Gedächtnis / davon langfristig (ab 16 Tagen Abstand)“.
 - **Töne** sind standardmäßig an (kleine Web-Audio-Akkorde, keine Dateien), abschaltbar.
 
 ## Level, Teile und Inhalte
@@ -192,7 +195,7 @@ an, bei Gesprächen ab ~35 Sekunden etwa 25–30 Sekunden später ein zweites Ma
 eine kurze Frage hoch, z. B. „Wo hat Thomas die Plätze freigehalten?“.
 Nach dem Prüfen sieht man kurz, ob es richtig war, dann fährt das Sheet wieder hinunter und das
 Audio läuft weiter. Bei der zweiten Wiedergabe wird nicht nochmal gefragt. Zwischenfragen sind
-nur ein Aufmerksamkeits-Check und zählen nicht für Intervalle, Herzen oder Federn. Im Inhalt
+nur ein Aufmerksamkeits-Check und zählen nicht für Intervalle oder Federn. Im Inhalt
 stehen sie als `popQuiz` am Dialog. `after` ist die Textstelle, nach der angehalten wird: bei
 Gesprächen nach der Zeile, die sie enthält, bei Monologen genau dort (muss ein Satzende sein,
 der Monolog wird beim Vertonen an dieser Stelle in Audio-Abschnitte geteilt). Bei „Nur hören“
@@ -244,7 +247,7 @@ Originaltext bleibt aus“ steht nur bei der ersten Freitext-Frage einer Runde.
 
 Ein Teil ist geschafft, wenn alle seine Fragen gemeistert sind, also mindestens teilweise
 richtig beantwortet. Ist eine Frage daneben, kommt am Ende der Runde ein zweiter Versuch. Er
-kostet kein Herz und ändert kein Intervall. Klappt auch der nicht, wird der Teil beim nächsten
+ändert kein Intervall. Klappt auch der nicht, wird der Teil beim nächsten
 Mal komplett neu gespielt, samt Original. Schon gemeisterte Fragen laufen dabei nur als Übung
 mit. Erst wenn alle Teile geschafft sind, ist das Level fertig und das nächste schaltet frei.
 Jede Frage hat ihren eigenen Spaced-Repetition-Verlauf.
@@ -307,8 +310,8 @@ Mit `npm run dev` gibt es unter **http://localhost:5173/testlevel** eine Test-Ve
   Streitgespräch, Lesetexte mit Nacherzählen und ein Checkpoint (`src/dev/testlevel.jsx`).
 - **🧪-Menü** unten links springt direkt in jede Situation: neu anfangen, alles fällig
   (Zwischenscreen, „Stelle anhören“, Intervall-Schritt), alles erledigt (Teil-Auswahl), kurz
-  vor Kapitelende, Pop-up-Test, Tagesziel geschafft, Herzen leer, Streak-Meilenstein, Streak
-  gerissen, Onboarding.
+  vor Kapitelende, Pop-up-Test, Tagesziel geschafft, Streak-Meilenstein, Ruhetag
+  eingesetzt, Streak gerissen, Onboarding.
 - **Spickzettel** (im Menü abschaltbar): zeigt bei jeder Frage die Lösung und wie man
   „teilweise“ auslöst, damit sich grün, gelb und rot gezielt testen lassen.
 
@@ -343,15 +346,21 @@ Unabhängig vom Pfad-Scheduling (`src/engine/game.js`, `schedulePopup` / `pickPo
 ## Daten & Datenschutz
 
 - Alles liegt in IndexedDB auf dem Gerät (Fallback: localStorage). Schrift (Nunito), Icons
-  (Lucide) und Vorlese-Audios sind mitgebündelt. Die App macht **keinen einzigen Netzwerk-Request** an Dritte, und
+  (Lucide) und Vorlese-Audios sind mitgebündelt. Einzige Ausnahme sind die Push-Erinnerungen (siehe unten), und
   der Service Worker cacht alles für die Offline-Nutzung.
 - „Fortschritt zurücksetzen“ löscht Karten, Intervalle, Federn und Streak. Die Einstellungen bleiben.
 - Erinnerungen kommen per **Web Push** (`api/push/[action].js`, Logik in `src/engine/nudge.js`):
   Das Handy schickt dem Push-Server eine kleine Zusammenfassung (Erinnerungszeit, Zeitzone, zuletzt
-  geübt, Serie, fällige Karten, Namen/Orte der bekannten Leute — keine Antworten). GitHub Actions
-  (`.github/workflows/push-tick.yml`) ruft alle 30 Minuten `/api/push/tick` auf. Höchstens drei
-  Mitteilungen am Tag (gewählte Zeit plus Mittag/Abend/Vormittag), keine nach dem Üben, nach Pausen
-  seltener. Die Art der Nachricht („Emre hat nach dir gefragt“, „Wiedersehen mit …“, fällige Karten,
+  geübt, übliche Übungszeiten, Serie, fällige Karten, Namen/Orte der bekannten Leute — keine
+  Antworten und nicht deinen Namen, den setzt erst das Handy ein). **Takt:** Upstash QStash ruft alle
+  15 Minuten `/api/push/tick` auf; den Zeitplan legt der Server selbst an, sobald `QSTASH_TOKEN` in
+  Vercel gesetzt ist. GitHub Actions (`.github/workflows/push-tick.yml`) bleibt als Reserve, startet
+  aber nur wenige Male am Tag. `/api/push/status` zeigt, wann der Takt zuletzt lief. Höchstens drei
+  Mitteilungen am Tag mit mindestens zwei Stunden Abstand, keine nach dem Üben, nach Pausen
+  seltener. **Zeiten:** die gewählte Zeit gilt immer; die anderen und die Ruhezeit richten sich nach
+  dem eigenen Rhythmus der letzten sechs Wochen, Wochenende getrennt (`src/engine/rhythm.js`).
+  Ohne Daten: Mittag/Abend/Vormittag zwischen 8:00 und 21:30. Verpasste Zeitfenster werden bis zu drei
+  Stunden nachgeholt, nie in die Ruhezeit hinein. Die Art der Nachricht („Emre hat nach dir gefragt“, „Wiedersehen mit …“, fällige Karten,
   Serie) wird nach Öffnungsrate gewählt. Speicher: Upstash Redis (Gratis-Tarif, über Vercel
   verbunden); die VAPID-Schlüssel erzeugt der Server selbst. Optional `GEMINI_API_KEY` in Vercel:
   Texte werden dann in der Stimme der Figur umgeschrieben. Ohne Push-Anmeldung gilt weiter die
@@ -375,7 +384,7 @@ Unabhängig vom Pfad-Scheduling (`src/engine/game.js`, `schedulePopup` / `pickPo
 ## Struktur
 
 ```
-src/engine/    Logik ohne UI: srs.js, answer.js, game.js (Herzen, Streak, Pfad, Sessions), content.js, storage.js
+src/engine/    Logik ohne UI: srs.js, answer.js, rhythm.js, shuffle.js, game.js (Serie, Ruhetage, Pfad, Sessions), content.js, storage.js
 src/content/   Kapitel als JSON
 src/ds/        Design-System-Komponenten (nachgebaut aus ds-components/)
 src/screens/   Splash, Onboarding, Home/Pfad, Lektion, Intervall, Abschluss-Screens, Einstellungen

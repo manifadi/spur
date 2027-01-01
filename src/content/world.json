@@ -19,7 +19,7 @@
 
     { "id": "oma-ilse", "name": "Oma Ilse", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Großmutter", "personality": "warm-ruhig",
       "voiceProfile": { "gender": "female", "voiceNameHints": ["Petra", "Anna"], "edgeVoice": "de-AT-IngridNeural" } },
-    { "id": "leon", "name": "Leon", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Enkel", "personality": "energisch-jung", "voiceProfile": { "gender": "male" } },
+    { "id": "leon", "name": "Leon", "portrait": ["neutral", "spricht", "freut", "neugierig"], "relationToUser": "Cousin", "personality": "energisch-jung", "voiceProfile": { "gender": "male" } },
     { "id": "jana", "name": "Jana", "relationToUser": "Chefin", "personality": "sachlich-neutral",
       "voiceProfile": { "gender": "female", "voiceNameHints": ["Helena", "Anna"], "edgeVoice": "de-DE-SeraphinaMultilingualNeural" } },
     { "id": "tobias", "name": "Tobias", "relationToUser": "Kollege", "personality": "monoton-trocken", "voiceProfile": { "gender": "male" } },

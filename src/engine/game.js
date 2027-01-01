@@ -1,10 +1,11 @@
-import { addDays, dayKey, daysBetween, endOfDay } from './dates.js';
+import { addDays, dayKey, daysBetween } from './dates.js';
 import { applyGrade, isDue, XP } from './srs.js';
 import { itemTrack, pathChapters, pathLessons, trackSequence } from './content.js';
 
-export const MAX_HEARTS = 5;
-export const HEART_REGEN_MS = 2 * 60 * 60 * 1000;
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 150, 200, 365];
+/** Belohnung für einen Serien-Meilenstein: Federn und ein Ruhetag, der einen verpassten Tag auffängt. */
+export const MILESTONE_XP = 50;
+export const MAX_REST_DAYS = 3;
 const REVIEWS_PER_LESSON = 3;
 const CHECKPOINT_SIZE = 6;
 const PRACTICE_SIZE = 5;
@@ -30,16 +31,16 @@ function takeGroups(groups, max) {
 /* ------------------------------------------------------------------------ */
 
 export function defaultSettings() {
-  return { track: 'both', frequency: 'daily', reminder: null, tts: true, sounds: true, theme: 'light', dailyGoal: 3, viertel: false };
+  return { track: 'both', frequency: 'daily', reminder: null, tts: true, sounds: true, theme: 'light', dailyGoal: 3, viertel: false, name: '' };
 }
 
 export function freshProgress() {
   return {
     xp: 0, streak: 0, longestStreak: 0, lastActiveDay: null, practicedDays: [],
-    hearts: MAX_HEARTS, heartsRefillAt: null, infiniteUntil: null,
+    restDays: 0, restedDays: [],
     doneToday: 0, doneTodayDay: null, xpToday: 0,
     lessonsDone: {}, chaptersDone: {},
-    pendingStreakBroken: null, infiniteSeenDay: null, worldStage: 1,
+    pendingStreakBroken: null, worldStage: 1,
     popups: {}, lastPopupDay: null,
   };
 }
@@ -90,7 +91,7 @@ export function seedOptionalCards(index, state, now = new Date()) {
   return { ...state, cards };
 }
 
-/** Normalisiert geladenen Zustand und holt Zeitabhängiges nach (Herzen, Tageswechsel, Streak-Lücke). */
+/** Normalisiert geladenen Zustand und holt Zeitabhängiges nach (Tageswechsel, Streak-Lücke). */
 export function hydrate(saved, now = new Date(), renames = {}) {
   const base = initialState();
   const s = saved && saved.version >= 1 ? {
@@ -100,44 +101,36 @@ export function hydrate(saved, now = new Date(), renames = {}) {
     progress: { ...base.progress, ...saved.progress },
     cards: migrateCards(saved.cards || {}, renames),
   } : base;
+  // Herzen gibt es seit 2027 nicht mehr: alte Felder aus dem Spielstand entfernen.
+  for (const k of ['hearts', 'heartsRefillAt', 'infiniteUntil', 'infiniteSeenDay']) delete s.progress[k];
   return tick(s, now);
 }
 
-/** Zeitabhängige Updates: Herzen regenerieren, Tageszähler zurücksetzen, Streak-Lücke erkennen. */
+/** Letzter Tag, bis zu dem die Serie gedeckt ist: geübt oder durch einen Ruhetag aufgefangen. */
+function coveredUntil(p) {
+  const rested = (p.restedDays || []).at(-1);
+  return rested && rested > (p.lastActiveDay || '') ? rested : p.lastActiveDay;
+}
+
+/** Verpasste Tage mit Ruhetagen auffangen, wenn sie dafür ganz reichen (sonst bleiben sie liegen). */
+function spendRestDays(p, today) {
+  const last = coveredUntil(p);
+  if (!(p.streak > 0) || !last) return p;
+  const missed = daysBetween(last, today) - 1;
+  if (missed < 1 || missed > (p.restDays || 0)) return p;
+  const days = Array.from({ length: missed }, (_, i) => addDays(last, i + 1));
+  return { ...p, restDays: p.restDays - missed, restedDays: [...(p.restedDays || []), ...days].slice(-21) };
+}
+
+/** Zeitabhängige Updates: Tageszähler zurücksetzen, Ruhetage einsetzen, Streak-Lücke erkennen. */
 export function tick(state, now = new Date()) {
-  let p = regenHearts(state.progress, now);
   const today = dayKey(now);
+  let p = spendRestDays(state.progress, today);
   if (p.doneTodayDay !== today && (p.doneToday || p.xpToday)) p = { ...p, doneToday: 0, xpToday: 0, doneTodayDay: today };
-  if (p.streak > 0 && p.lastActiveDay && daysBetween(p.lastActiveDay, today) > 1) {
+  if (p.streak > 0 && p.lastActiveDay && daysBetween(coveredUntil(p), today) > 1) {
     p = { ...p, pendingStreakBroken: { was: p.streak, longest: p.longestStreak }, streak: 0 };
   }
-  if (p.infiniteUntil && new Date(p.infiniteUntil) < now) p = { ...p, infiniteUntil: null };
   return p === state.progress ? state : { ...state, progress: p };
-}
-
-export function regenHearts(p, now = new Date()) {
-  if (p.hearts >= MAX_HEARTS || !p.heartsRefillAt) {
-    return p.hearts >= MAX_HEARTS && p.heartsRefillAt ? { ...p, heartsRefillAt: null } : p;
-  }
-  let hearts = p.hearts;
-  let at = new Date(p.heartsRefillAt).getTime();
-  const t = now.getTime();
-  while (hearts < MAX_HEARTS && t >= at) { hearts++; at += HEART_REGEN_MS; }
-  if (hearts === p.hearts) return p;
-  return { ...p, hearts, heartsRefillAt: hearts >= MAX_HEARTS ? null : new Date(at).toISOString() };
-}
-
-export function isInfinite(p, now = new Date()) {
-  return !!p.infiniteUntil && new Date(p.infiniteUntil) >= now;
-}
-
-export function canStartNew(p, now = new Date()) {
-  return isInfinite(p, now) || p.hearts > 0;
-}
-
-export function msToNextHeart(p, now = new Date()) {
-  if (!p.heartsRefillAt) return 0;
-  return Math.max(0, new Date(p.heartsRefillAt).getTime() - now.getTime());
 }
 
 export function doneTodayCount(p, now = new Date()) {
@@ -269,8 +262,9 @@ export function hasAnyProgress(state) {
 /* Sessions                                                                  */
 /* ------------------------------------------------------------------------ */
 // Entry: { cardId, mode: 'new'|'review'|'practice'|'replay'|'source', showSource, fromMemory? }
-//  new      neue Karte, zählt fürs Scheduling, kostet bei "kaum etwas" ein Herz
-//  review   fällige Wiederholung — nie mit Originaltext, kostet nie ein Herz
+//  new      neue Karte, zählt fürs Scheduling
+//  review   fällige Wiederholung — nie mit Originaltext
+//  retry    falsch beantwortete Frage, am Ende der Runde noch einmal (nur protokolliert)
 //  practice freiwillig, nicht fällig — ohne Originaltext, verschiebt nichts
 //  replay   "Nochmal hören/lesen" einer erledigten Lektion, mit Original
 //  source   "Nur hören/lesen": nur das Original, keine Fragen
@@ -278,6 +272,15 @@ export function hasAnyProgress(state) {
 //  kommt ein Zwischenscreen ("Prüfen wir, was du noch … weißt"), und die passende Stelle
 //  lässt sich nochmal anhören. Wer das tut und richtig liegt, bekommt "richtig mit Hilfe"
 //  (zählt wie teilweise).
+
+/**
+ * Kommt eine falsch beantwortete Frage am Ende der Runde noch einmal? Ja, außer beim zweiten
+ * Versuch selbst und im Kurztest. Lange Nacherzählungen nur, wenn der Text neu ist.
+ */
+export function comesBack(entry, card) {
+  if (!['new', 'review', 'practice', 'replay'].includes(entry.mode)) return false;
+  return card.kind !== 'retell' || entry.mode === 'new';
+}
 
 /** Verzahnt zwei Listen abwechselnd (Interleaving der Spuren). */
 export function interleave(a, b) {
@@ -430,11 +433,11 @@ export function buildVoluntarySession(index, state, now = new Date()) {
 
 /**
  * Übernimmt das Ergebnis einer Karte. Gibt den neuen Zustand und die Ereignisse
- * zurück (Herz verloren, Streak erhöht, Meilenstein, Lektion/Kapitel fertig).
+ * zurück (Streak erhöht, Meilenstein, Lektion/Kapitel fertig).
  */
 export function commitAnswer(index, state, entry, grade, now = new Date()) {
   const today = dayKey(now);
-  const events = { xp: XP[grade], heartLost: false, streakUp: false, milestone: null, lessonDone: null, chapterDone: null, prevStage: null, newStage: null, goalReached: false };
+  const events = { xp: XP[grade], streakUp: false, milestone: null, lessonDone: null, chapterDone: null, prevStage: null, newStage: null, goalReached: false };
   let cards = state.cards;
   let p = { ...state.progress };
   const rec = cards[entry.cardId];
@@ -458,14 +461,6 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
     return { state: { ...state, cards, progress: { ...p, xp: p.xp + XP[grade], xpToday, doneToday: p.doneTodayDay === today ? p.doneToday : 0, doneTodayDay: today } }, events };
   }
 
-  if (entry.mode === 'new' && grade === 'poor' && !isInfinite(p, now)) {
-    if (p.hearts > 0) {
-      if (p.hearts >= MAX_HEARTS || !p.heartsRefillAt) p.heartsRefillAt = new Date(now.getTime() + HEART_REGEN_MS).toISOString();
-      p.hearts -= 1;
-      events.heartLost = true;
-    }
-  }
-
   // Federn, Tagesziel, Streak (einmal pro Kalendertag mit mindestens einer Karte)
   p.xp += XP[grade];
   const before = p.doneTodayDay === today ? p.doneToday : 0;
@@ -474,7 +469,8 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
   p.doneTodayDay = today;
   if (before < state.settings.dailyGoal && p.doneToday >= state.settings.dailyGoal) events.goalReached = true;
   if (p.lastActiveDay !== today) {
-    const gap = p.lastActiveDay ? daysBetween(p.lastActiveDay, today) : null;
+    p = spendRestDays(p, today); // App über Mitternacht offen: tick() lief evtl. noch nicht
+    const gap = p.lastActiveDay ? daysBetween(coveredUntil(p), today) : null;
     p.streak = gap === 1 ? p.streak + 1 : 1;
     p.lastActiveDay = today;
     p.longestStreak = Math.max(p.longestStreak, p.streak);
@@ -483,7 +479,9 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
     events.streakUp = true;
     if (STREAK_MILESTONES.includes(p.streak)) {
       events.milestone = p.streak;
-      p.infiniteUntil = endOfDay(now).toISOString();
+      p.restDays = Math.min(MAX_REST_DAYS, (p.restDays || 0) + 1);
+      p.xp += MILESTONE_XP;
+      p.xpToday += MILESTONE_XP;
     }
   }
 

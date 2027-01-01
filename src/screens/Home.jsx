@@ -5,16 +5,16 @@ import { Button } from '../ds/Button.jsx';
 import { IconButton } from '../ds/IconButton.jsx';
 import { Wordmark } from '../ds/core.jsx';
 import { Mascot, SpeechBubble } from '../ds/feedback.jsx';
-import { GoalRing, HeartCount, HeartsMeter, InfinityPill, PathNode, StreakPill, XPPill } from '../ds/progress.jsx';
+import { GoalRing, PathNode, StreakPill, XPPill } from '../ds/progress.jsx';
 import { XP } from '../engine/srs.js';
 import { SettingsSheet } from './Settings.jsx';
 import {
-  buildPath, doneTodayCount, dueCardIds, hasAnyProgress, isInfinite, nextLessonAfter, daysSinceFirstSeen, pickPopup,
-  lessonParts, isPartDone, leastRecentPart, msToNextHeart, xpTodayCount, memoryStats, MAX_HEARTS,
+  buildPath, doneTodayCount, dueCardIds, hasAnyProgress, nextLessonAfter, daysSinceFirstSeen, pickPopup,
+  lessonParts, isPartDone, leastRecentPart, xpTodayCount, memoryStats,
 } from '../engine/game.js';
 import { addDays, dayKey, daysBetween, weekdayMon } from '../engine/dates.js';
 import { Sheet } from '../ds/feedback.jsx';
-import { cap, daysAgoText, numWord, formatDuration, days as daysText } from '../lib/format.js';
+import { cap, daysAgoText, numWord, days as daysText } from '../lib/format.js';
 import { prefersReducedMotion, useCountUp, usePresence, EASE } from '../lib/motion.js';
 
 const OFFSETS = [0, 56, 82, 40, -14, -56, -82, -40];
@@ -32,20 +32,22 @@ function useNarrow() {
 
 /* ---- Kopfzeile -------------------------------------------------------------- */
 /** Woche Mo–So: geübte Tage mit Haken, heute hervorgehoben. */
-function WeekRow({ practiced, today }) {
+function WeekRow({ practiced, rested, today }) {
   const monday = addDays(today, -weekdayMon(today));
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
       {['M', 'D', 'M', 'D', 'F', 'S', 'S'].map((d, i) => {
         const key = addDays(monday, i);
         const done = practiced.has(key);
+        const rest = !done && rested.has(key);
         const isToday = key === today;
         return (
           <span key={key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, flex: 1 }}>
             <span style={{ width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: done ? 'var(--state-streak)' : 'var(--surface-locked)', color: '#fff',
+              background: done ? 'var(--state-streak)' : rest ? 'var(--spur-brand)' : 'var(--surface-locked)', color: '#fff',
               boxShadow: isToday ? '0 0 0 3px var(--surface-card), 0 0 0 5px var(--state-streak)' : 'none' }}>
               {done && <Icon name={isToday ? 'flame' : 'check'} size={16} strokeWidth={3} fill={isToday ? 'currentColor' : 'none'} />}
+              {rest && <Icon name="shield" size={16} strokeWidth={2.8} />}
             </span>
             <span style={{ font: 'var(--type-label)', fontWeight: 700, color: isToday ? 'var(--text-ink)' : 'var(--text-subtle)' }}>{d}</span>
           </span>
@@ -55,7 +57,7 @@ function WeekRow({ practiced, today }) {
   );
 }
 
-/** Antippbarer Wert in der Kopfzeile (Streak, Federn, Herzen): klappt eine Info darunter auf. */
+/** Antippbarer Wert in der Kopfzeile (Streak, Federn): klappt eine Info darunter auf. */
 function HeaderStat({ active, label, onClick, children }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-expanded={active} className={`press-scale hstat${active ? ' on' : ''}`}
@@ -69,7 +71,6 @@ function HeaderStat({ active, label, onClick, children }) {
 export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, floating = false }) {
   const { state, index } = useStore();
   const p = state.progress;
-  const infinite = isInfinite(p);
   const [panel, setPanel] = useState(null);
   const [panelShown, panelLeaving] = usePresence(panel, 200);
   const [bump, setBump] = useState(0);
@@ -94,7 +95,13 @@ export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, 
             <span style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>{practicedToday ? 'Heute schon geübt. Der Streak ist sicher.' : p.streak > 0 ? 'Eine Karte heute, und er läuft weiter.' : 'Eine Karte am Tag genügt.'}</span>
           </span>
         </div>
-        <WeekRow practiced={new Set(p.practicedDays || [])} today={today} />
+        <WeekRow practiced={new Set(p.practicedDays || [])} rested={new Set(p.restedDays || [])} today={today} />
+        {p.restDays > 0 && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, font: 'var(--type-body)', fontWeight: 700, color: 'var(--text-ink)' }}>
+            <span style={{ color: 'var(--spur-brand)', display: 'inline-flex' }}><Icon name="shield" size={20} strokeWidth={2.6} /></span>
+            {p.restDays === 1 ? '1 Ruhetag' : `${p.restDays} Ruhetage`} in Reserve. Ein verpasster Tag zählt dann nicht.
+          </span>
+        )}
         {p.longestStreak > 1 && <span style={{ font: 'var(--type-label)', fontWeight: 600, color: 'var(--text-subtle)' }}>Längster Streak: {daysText(p.longestStreak)}</span>}
       </>
     );
@@ -118,21 +125,6 @@ export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, 
         </div>
       </>
     );
-  } else if (panelShown === 'hearts') {
-    const wait = msToNextHeart(p);
-    content = (
-      <>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          {infinite ? <span style={{ color: 'var(--state-heart)', display: 'inline-flex', gap: 4 }}><Icon name="heart" size={30} fill="currentColor" /><Icon name="infinity" size={32} strokeWidth={2.6} /></span> : <HeartsMeter value={p.hearts} size={26} />}
-          <span style={{ font: 'var(--type-headline)', color: 'var(--text-ink)' }}>
-            {infinite ? 'Unendlich bis Mitternacht' : p.hearts >= MAX_HEARTS ? 'Volle Aufmerksamkeit' : `Nächstes Herz in ${formatDuration(wait)}`}
-          </span>
-        </div>
-        <span style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>
-          {infinite ? `Belohnung für ${daysText(p.streak)} am Stück. Fehler kosten heute nichts.` : 'Ein Herz geht nur verloren, wenn bei einer neuen Frage kaum etwas hängen bleibt. Wiederholungen kosten nie eins.'}
-        </span>
-      </>
-    );
   }
 
   return (
@@ -140,16 +132,13 @@ export function PathHeader({ xpFrom, xpDelay = 300, streakBump = false, onMenu, 
       {/* Wie bei Duolingo: Werte gleichmäßig verteilt, jeweils Symbol + Zahl in der eigenen Farbe. */}
       <HeaderStat active={panel === 'streak'} label={`Streak ${p.streak} Tage`} onClick={() => toggle('streak')}><StreakPill days={p.streak} active={p.streak > 0} bump={bump} /></HeaderStat>
       <HeaderStat active={panel === 'xp'} label={`${p.xp} Federn`} onClick={() => toggle('xp')}><XPPill xp={xp} /></HeaderStat>
-      <HeaderStat active={panel === 'hearts'} label={infinite ? 'Aufmerksamkeit unendlich' : `Aufmerksamkeit ${p.hearts} von ${MAX_HEARTS}`} onClick={() => toggle('hearts')}>
-        {infinite ? <InfinityPill /> : <HeartCount value={p.hearts} />}
-      </HeaderStat>
       {!floating && <IconButton icon="menu" label="Menü" size={44} onClick={() => { setPanel(null); onMenu(); }} style={{ marginRight: -8 }} />}
       {panelShown && (
         <>
           <div aria-hidden="true" onClick={() => setPanel(null)}
             style={{ position: 'absolute', top: '100%', left: 0, right: 0, height: '100dvh', background: 'var(--overlay-scrim)',
               animation: panelLeaving ? 'spur-scrim-out 200ms var(--ease-out) both' : 'spur-scrim-in 200ms var(--ease-out) both', opacity: 0.5 }} />
-          <div role="dialog" aria-label={panelShown === 'streak' ? 'Streak' : panelShown === 'xp' ? 'Federn' : 'Aufmerksamkeit'} key={panelShown}
+          <div role="dialog" aria-label={panelShown === 'streak' ? 'Streak' : 'Federn'} key={panelShown}
             className={panelLeaving ? 'a-leave' : 'a-drop'}
             style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface-card)', borderBottom: '2px solid var(--border-default)',
               borderBottomLeftRadius: 'var(--radius-xl)', borderBottomRightRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-raised)',
@@ -170,7 +159,6 @@ function bubbleText(index, state) {
       ? 'Fang hier an. Der erste Text dauert zwei Minuten.'
       : 'Fang hier an. Das erste Gespräch dauert zwei Minuten.';
   }
-  if (isInfinite(p)) return 'Heute kannst du nichts verlieren. Guter Tag für was Schweres.';
   const due = dueCardIds(index, state).length;
   if (due > 0) return `${cap(numWord(due))} ${due === 1 ? 'Karte ist' : 'Karten sind'} heute fällig. Kein Stress.`;
   if (doneTodayCount(p) >= state.settings.dailyGoal) return 'Tagesziel geschafft. Alles Weitere ist Zugabe.';

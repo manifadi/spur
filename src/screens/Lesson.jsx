@@ -8,7 +8,7 @@ import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { LessonHeader } from '../ds/progress.jsx';
 import { IntervalStep } from './IntervalStep.jsx';
 import { gradeKeyPoints, gradeListen, gradeMatch, gradeSequence } from '../engine/answer.js';
-import { commitAnswer, isInfinite, isPartDone, lessonParts, markLessonDone } from '../engine/game.js';
+import { commitAnswer, comesBack, isPartDone, lessonParts, markLessonDone } from '../engine/game.js';
 import { XP, INTERVALS, applyGrade } from '../engine/srs.js';
 import { dayKey, daysBetween } from '../engine/dates.js';
 import { readSeconds, cardIdsOfItem } from '../engine/content.js';
@@ -20,6 +20,8 @@ import { sceneOf, reunionOf, portraitOf } from '../engine/world.js';
 import { WORLD } from '../lib/voice.js';
 import { sounds } from '../lib/sound.js';
 import { daysAgoText, numWord } from '../lib/format.js';
+import { useFreshOrder } from '../lib/order.js';
+import { greeting } from '../engine/name.js';
 
 const body = { flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px var(--gutter-screen) 16px', display: 'flex', flexDirection: 'column', gap: 16 };
 const lockBox = { display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface-sunken)', border: '2px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '12px 14px' };
@@ -36,15 +38,6 @@ function firstPhase(entry, card, prev, prevCard) {
   // Fragen zu einer früheren Geschichte: bei jedem Wechsel der Geschichte erst ein Zwischenscreen.
   if (entry.fromMemory && (!prev || !prev.fromMemory || prevCard?.item.id !== card.item.id)) return 'intro';
   return exercisePhase(card);
-}
-
-/** Stabile, aber gemischte Reihenfolge pro Karte (Antwort steht nicht immer an derselben Stelle). */
-function seededShuffle(list, seed) {
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
 }
 
 function daysSinceFirst(rec) {
@@ -282,7 +275,7 @@ function DevHintInner({ ex, kind }) {
 /* ---- Zwischenfrage beim Hören --------------------------------------------------
    Das Audio hält an, die Frage fährt von unten hoch. Nach dem Prüfen sieht man kurz,
    ob es richtig war, dann fährt das Sheet wieder hinunter und es geht weiter.
-   Zählt nicht für Intervalle, Herzen oder Federn: nur ein Aufmerksamkeits-Check. */
+   Zählt nicht für Intervalle oder Federn: nur ein Aufmerksamkeits-Check. */
 const QUIZ_RESULT = {
   good: { state: 'correct', icon: 'check-circle-2', color: 'var(--spur-green-shade)', title: 'Richtig!', btn: 'correct', wait: 1700 },
   partial: { state: 'partial', icon: 'history', color: 'var(--badge-amber-fg)', title: 'Fast.', btn: 'amber', wait: 3200 },
@@ -308,7 +301,8 @@ function QuizResult({ grade, solution, onDone }) {
 /** Zwischenfrage mit Kacheln: „Stimmt das?“ (true_false) oder Antwort(en) wählen (choice). */
 function TileQuiz({ quiz, sound, onDone, onGrade, seed }) {
   const tf = quiz.type === 'true_false';
-  const options = tf ? [true, false] : seededShuffle(quiz.options, seed);
+  const mixed = useFreshOrder(seed, tf ? [] : quiz.options, { correct: tf ? [] : quiz.correct });
+  const options = tf ? [true, false] : mixed;
   const need = tf ? 1 : quiz.correct.length;
   const [sel, setSel] = useState([]);
   const [grade, setGrade] = useState(null);
@@ -768,8 +762,9 @@ function RecallQuestion({ entry, card, answer, setAnswer, onCheck, onSkip, help,
 
 /* ---- Wiedersehen: Du triffst die Person ein paar Tage später und sprichst sie an (Chat) ---- */
 function FollowUpExercise({ entry, card, onCheck, help, sound, graded }) {
+  const { state } = useStore();
   const ex = card.ex;
-  const options = seededShuffle(ex.options, card.id);
+  const options = useFreshOrder(card.id, ex.options, { correct: ex.correct });
   const [sel, setSel] = useState(null);
   const [asked, setAsked] = useState(null);
   const timer = useRef(0);
@@ -809,7 +804,7 @@ function FollowUpExercise({ entry, card, onCheck, help, sound, graded }) {
           </div>
         )}
         <div className="q-chat" aria-live="polite">
-          <div className="q-msg them">{name}{ex.reply?.hello || 'Hey, schön dich zu sehen!'}</div>
+          <div className="q-msg them">{name}{greeting(ex.reply?.hello, state.settings.name)}</div>
           {said && <div className="q-msg me">{said}</div>}
           {said && !graded && <div className="q-msg them typing" aria-label={`${person.name} antwortet`}><i /><i /><i /></div>}
           {graded && ex.reply && <div className="q-msg them">{name}{right ? ex.reply.right : ex.reply.wrong}</div>}
@@ -840,7 +835,7 @@ function FollowUpExercise({ entry, card, onCheck, help, sound, graded }) {
 function MatchExercise({ entry, card, onCheck, help, sound, graded }) {
   const ex = card.ex;
   const multi = ex.correct.length > 1;
-  const options = seededShuffle(ex.options, card.id);
+  const options = useFreshOrder(card.id, ex.options, { correct: ex.correct });
   const [sel, setSel] = useState([]);
   const toggle = (o) => { setSel((cur) => (cur.includes(o) ? cur.filter((x) => x !== o) : multi ? [...cur, o] : [o])); if (sound) sounds.select(); };
   const picked = graded ? graded.selected : sel;
@@ -874,8 +869,7 @@ function MatchExercise({ entry, card, onCheck, help, sound, graded }) {
 /* ---- sequence_events: Wortbank mit Lücken, Karten gleiten an ihren Platz ------ */
 function SequenceExercise({ entry, card, onCheck, help, sound, graded }) {
   const ex = card.ex;
-  let shuffled = seededShuffle(ex.events, card.id);
-  if (shuffled.every((e, i) => e === ex.events[i])) shuffled = [...shuffled.slice(1), shuffled[0]];
+  const shuffled = useFreshOrder(card.id, ex.events, { avoidSolution: true });
   const [order, setOrder] = useState([]);
   const placed = graded ? graded.order : order;
   const box = useRef(null);
@@ -1044,7 +1038,7 @@ const PRAISE = ['Gemerkt!', 'Genau!', 'Sitzt!', 'Stark!', 'Richtig!'];
 const pickTitle = (list, seed) => { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; };
 const BADGE = { good: 'M5 12.5l4.5 4.5L19 7.5', partial: 'M6 12h12', poor: 'M7 7l10 10M17 7L7 17' };
 
-function FeedbackSheet({ entry, card, rec, result, combo, infiniteSaved, retryLater, onOverride, onNext }) {
+function FeedbackSheet({ entry, card, rec, result, combo, retryLater, onOverride, onNext }) {
   const grade = gradeOf(result);
   const kind = card.kind;
   const ex = card.ex;
@@ -1130,9 +1124,6 @@ function FeedbackSheet({ entry, card, rec, result, combo, infiniteSaved, retryLa
             <Icon name="flame" size={16} fill="currentColor" />{combo} richtig in Folge
           </span>
         )}
-        {infiniteSaved && (
-          <span className="next" style={{ color: 'var(--badge-amber-fg, var(--spur-amber-shade))' }}><Icon name="shield" size={16} />Kein Herz verloren, heute unendlich</span>
-        )}
       </div>
       {note && next && <span className="next" style={{ marginTop: 4 }}><Icon name="calendar" size={15} />{next}</span>}
       {kind === 'recall' && result.grade !== 'good' && !result.helped && !result.skipped && (
@@ -1163,7 +1154,6 @@ export function Lesson({ session, onFinish, onExit }) {
   const [result, setResult] = useState(null);
   const [interval, setIntervalInfo] = useState(null);
   const [combo, setCombo] = useState(0);
-  const [shake, setShake] = useState(0);
   const [abort, setAbort] = useState(false);
   const stats = useRef({ good: 0, partial: 0, poor: 0, xp: 0, total: 0 });
   const agg = useRef({ milestone: null, lessonDone: null, chapterDone: null, goalReached: false, streakUp: false, xpBefore: state.progress.xp });
@@ -1194,10 +1184,7 @@ export function Lesson({ session, onFinish, onExit }) {
   }
 
   const s = state.settings;
-  const infinite = isInfinite(state.progress);
   const rec = state.cards[entry.cardId];
-  const pendingLoss = phase === 'feedback' && result && !result.override && result.grade === 'poor' && entry.mode === 'new' && !infinite && state.progress.hearts > 0;
-  const shownHearts = state.progress.hearts - (pendingLoss ? 1 : 0);
   const tone = card.track;
   const progress = (pos + (phase === 'feedback' || phase === 'interval' ? 1 : 0)) / entries.length;
 
@@ -1206,7 +1193,6 @@ export function Lesson({ session, onFinish, onExit }) {
     setResult(r);
     setPhase('feedback');
     committed.current = false;
-    if (r.grade === 'poor' && entry.mode === 'new' && !infinite && state.progress.hearts > 0) setShake((n) => n + 1);
     if (s.sounds) sounds[r.grade]?.();
     if (navigator.vibrate) try { navigator.vibrate(r.grade === 'good' ? 12 : r.grade === 'poor' ? [18, 60, 18] : 0); } catch { /* ignore */ }
   };
@@ -1272,13 +1258,8 @@ export function Lesson({ session, onFinish, onExit }) {
     return reunionOf(WORLD, items, dueOf, dayKey());
   };
 
-  const advance = (after) => {
-    let list = entriesRef.current;
-    // Aufmerksamkeit aufgebraucht: neue Karten fallen weg, Wiederholungen bleiben.
-    if (after && after.progress.hearts <= 0 && !isInfinite(after.progress)) {
-      list = [...list.slice(0, pos + 1), ...list.slice(pos + 1).filter((e) => e.mode !== 'new')];
-      setEntries(list);
-    }
+  const advance = () => {
+    const list = entriesRef.current;
     if (pos + 1 >= list.length) return finish();
     setPos(pos + 1);
     setAnswer('');
@@ -1292,23 +1273,23 @@ export function Lesson({ session, onFinish, onExit }) {
 
   const next = () => {
     const c = commit();
-    // Nicht gemeisterte Feld-Übung: ein zweiter Versuch am Ende der Runde (ohne Herz, ohne Intervall-Änderung).
-    if (c && c.grade === 'poor' && entry.feld && entry.mode === 'new') {
-      setEntries((cur) => [...cur, { cardId: entry.cardId, mode: 'retry', showSource: false, feld: { ...entry.feld, n: entry.feld.n } }]);
+    // Falsch beantwortet: Die Frage kommt am Ende der Runde noch einmal (ohne Intervall-Änderung).
+    if (c && c.grade === 'poor' && comesBack(entry, card)) {
+      setEntries((cur) => [...cur, { cardId: entry.cardId, mode: 'retry', showSource: false, ...(entry.feld ? { feld: entry.feld } : {}) }]);
     }
     if (c && entry.mode === 'review' && c.grade === 'good' && c.events.prevStage >= 0 && !intervalShown.current) {
       intervalShown.current = true;
-      setIntervalInfo({ from: c.events.prevStage, to: c.events.newStage, after: c.after });
+      setIntervalInfo({ from: c.events.prevStage, to: c.events.newStage });
       setPhase('interval');
       return;
     }
-    advance(c?.after);
+    advance();
   };
 
   /**
    * Abbrechen zählt die gerade offene Übung nicht. Bei einem neuen Feld wird dessen
    * Fortschritt aus dieser Session komplett zurückgenommen (Karten, Abschluss, Federn),
-   * damit es beim nächsten Öffnen samt Original neu startet. Verlorene Herzen bleiben.
+   * damit es beim nächsten Öffnen samt Original neu startet.
    */
   const quit = () => {
     stopSpeaking();
@@ -1341,7 +1322,7 @@ export function Lesson({ session, onFinish, onExit }) {
   // Nach dem Prüfen bleibt die Frage stehen (gesperrt, mit Markierung), die Ergebnis-Leiste fährt darüber.
   const graded = phase === 'feedback' ? result : null;
   const qPhase = graded ? (card.kind === 'retell' ? 'keypoints' : exercisePhase(card)) : phase;
-  const retryLater = !!graded && gradeOf(graded) === 'poor' && !!entry.feld && entry.mode === 'new';
+  const retryLater = !!graded && gradeOf(graded) === 'poor' && comesBack(entry, card);
   let view;
   if (qPhase === 'intro') {
     view = <StoryIntro entries={entries} pos={pos} card={card} rec={rec} cards={index.cards} onNext={() => setPhase(exercisePhase(card))} />;
@@ -1362,7 +1343,7 @@ export function Lesson({ session, onFinish, onExit }) {
   } else if (qPhase === 'keypoints') {
     view = <KeyPoints entry={entry} card={card} answer={answer} checks={checks} setChecks={setChecks} onDone={keyPointsDone} graded={graded} />;
   } else if (qPhase === 'interval') {
-    view = <IntervalStep card={card} from={interval.from} to={interval.to} onNext={() => advance(interval.after)} />;
+    view = <IntervalStep card={card} from={interval.from} to={interval.to} onNext={advance} />;
   }
 
   return (
@@ -1370,7 +1351,7 @@ export function Lesson({ session, onFinish, onExit }) {
       {/* Kopfzeile klappt vor dem Intervall-Schritt weich weg, statt zu verschwinden. */}
       <div className={`collapsible${phase === 'interval' ? ' is-collapsed' : ''}`} aria-hidden={phase === 'interval' || undefined}>
         <div>
-          <LessonHeader progress={progress} tone={tone} hearts={Math.max(0, shownHearts)} infinite={infinite} heartShake={shake} onClose={() => (sourceOnly ? quit() : setAbort(true))} />
+          <LessonHeader progress={progress} tone={tone} onClose={() => (sourceOnly ? quit() : setAbort(true))} />
         </div>
       </div>
       {/* Jeder Schritt (Hören, Frage, Feedback …) blendet sanft ein. */}
@@ -1379,7 +1360,7 @@ export function Lesson({ session, onFinish, onExit }) {
         {view}
         {graded && (
           <FeedbackSheet entry={entry} card={card} rec={rec} result={graded} combo={gradeOf(graded) === 'good' ? combo + 1 : 0}
-            infiniteSaved={infinite && entry.mode === 'new' && graded.grade === 'poor' && !graded.override} retryLater={retryLater}
+            retryLater={retryLater}
             onOverride={() => setResult((r) => ({ ...r, override: !r.override }))} onNext={next} />
         )}
       </div>

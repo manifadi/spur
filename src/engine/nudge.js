@@ -1,17 +1,24 @@
 // Push-Erinnerungen (Web Push): Wann und was der Server schickt. Reine Logik ohne I/O,
 // damit sie getestet werden kann. Der Server bekommt vom Handy nur eine kleine
-// Zusammenfassung (summary, siehe src/lib/push.js) und entscheidet damit stündlich.
+// Zusammenfassung (summary, siehe src/lib/push.js) und entscheidet damit alle 15 Minuten.
 //
 // Regeln:
-// - Höchstens drei Mitteilungen am Tag, nur zwischen 8:00 und 21:30 Ortszeit.
+// - Höchstens drei Mitteilungen am Tag, mindestens zwei Stunden auseinander.
+// - Ruhezeit und Zeitfenster richten sich nach dem eigenen Rhythmus (src/engine/rhythm.js),
+//   ohne Daten gilt 8:00–21:30. Die selbst gewählte Zeit gilt immer.
+// - Verpasste Fenster werden bis zu drei Stunden nachgeholt, aber nie in die Ruhezeit hinein.
 // - Wer heute schon geübt hat, bekommt nichts mehr.
 // - Je länger die Pause, desto seltener (nie mit Schuldgefühl oder Countdown).
-// - Welche Art Nachricht kommt, lernt der Server aus dem, was geöffnet wird.
+// - Welche Art Nachricht und welche Tageszeit kommt, lernt der Server aus dem, was wirkt.
+import { DEFAULT_FROM, DEFAULT_TO, MIN_GAP } from './rhythm.js';
 
 export const MAX_PER_DAY = 3;
-const WINDOW = 90; // Minuten, in denen ein Zeitfenster nach seinem Beginn noch gilt
-const EARLY = 8 * 60;
-const LATE = 21 * 60 + 30;
+const WINDOW = 180; // Minuten, in denen ein Zeitfenster nach seinem Beginn noch gilt
+const LAST_CALL = 45; // die selbst gewählte Zeit darf so lange in die Ruhezeit hineinreichen
+const PAUSE = 120; // Mindestabstand zur letzten Mitteilung
+const BUCKET = 180; // Tageszeiten für die Auswertung (je 3 Stunden)
+const EARLIEST = 6 * 60;
+const LATEST = 22 * 60 + 30;
 
 const pad = (n) => String(n).padStart(2, '0');
 const toMin = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + (m || 0); };
@@ -33,12 +40,32 @@ function daysBetween(a, b) {
   return Math.round((t(b) - t(a)) / 86400000);
 }
 
-/** Zeitfenster des Tages (Minuten): die gewählte Zeit plus Mittag, Abend oder Vormittag. */
-export function slotsFor(reminder) {
-  const r = Math.min(Math.max(toMin(reminder || '18:00'), EARLY), LATE);
-  const out = [r];
-  for (const c of [12 * 60 + 30, 20 * 60 + 30, 10 * 60]) if (out.length < MAX_PER_DAY && out.every((s) => Math.abs(s - c) >= 150)) out.push(c);
-  return out.sort((a, b) => a - b).slice(0, MAX_PER_DAY);
+/** Ruhezeit und Lieblingszeiten für diesen Tag (Wochenende getrennt). */
+export function rhythmFor(summary, day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const r = summary?.rhythm?.[wd === 0 || wd === 6 ? 'weekend' : 'week'];
+  const ok = (v, lo, hi, or) => (Number.isFinite(v) && v >= lo && v <= hi ? v : or);
+  return { from: ok(r?.from, EARLIEST, 12 * 60, DEFAULT_FROM), to: ok(r?.to, 18 * 60, LATEST, DEFAULT_TO), times: Array.isArray(r?.times) ? r.times.filter(Number.isFinite) : [] };
+}
+
+const ownSlot = (reminder) => Math.min(Math.max(toMin(reminder || '18:00'), EARLIEST), LATEST);
+export const bucketOf = (slot) => Math.floor(slot / BUCKET);
+
+/** Tageszeit, auf die nie reagiert wird: nur noch an jedem vierten Tag versuchen. */
+function ignored(slotStats, slot, day) {
+  const s = slotStats?.[bucketOf(slot)];
+  return !!s && s.sent >= 6 && s.opened / s.sent < 0.05 && daysBetween('2027-01-01', day) % 4 !== 0;
+}
+
+/** Zeitfenster des Tages (Minuten): die gewählte Zeit, dann Lieblingszeiten, dann Mittag/Abend/Vormittag. */
+export function slotsFor(reminder, rhythm = { from: DEFAULT_FROM, to: DEFAULT_TO, times: [] }, skip = () => false) {
+  const out = [ownSlot(reminder)];
+  for (const c of [...rhythm.times, 12 * 60 + 30, 20 * 60 + 30, 10 * 60]) {
+    if (out.length >= MAX_PER_DAY) break;
+    if (c >= rhythm.from && c <= rhythm.to - 15 && !skip(c) && out.every((s) => Math.abs(s - c) >= MIN_GAP)) out.push(c);
+  }
+  return out.sort((a, b) => a - b);
 }
 
 /** Tage seit dem letzten Üben (null, wenn noch nie). */
@@ -51,20 +78,27 @@ export function gapDays(summary, today) {
  * bis 2 Tage alle drei, ab 3 Tagen nur die gewählte Zeit, ab 7 Tagen nur jeden dritten Tag,
  * ab 21 Tagen nur einmal pro Woche.
  */
-export function activeSlots(summary, today) {
-  const all = slotsFor(summary?.reminder);
-  const own = [Math.min(Math.max(toMin(summary?.reminder || '18:00'), EARLY), LATE)];
+export function activeSlots(summary, today, slotStats = null) {
+  const own = [ownSlot(summary?.reminder)];
   const gap = gapDays(summary, today);
   if (gap === null) return own;
-  if (gap <= 2) return all;
+  if (gap <= 3) return slotsFor(summary?.reminder, rhythmFor(summary, today), (c) => ignored(slotStats, c, today));
   if (gap < 7) return own;
   if (gap < 21) return gap % 3 === 0 ? own : [];
   return gap % 7 === 0 ? own : [];
 }
 
+/** Bis wann (Minute) eine Mitteilung aus diesem Zeitfenster noch ankommen darf. */
+export function slotEnd(summary, day, slot) {
+  const { to } = rhythmFor(summary, day);
+  const quiet = slot === ownSlot(summary?.reminder) ? Math.max(to, slot + LAST_CALL) : to;
+  return Math.min(slot + WINDOW, quiet);
+}
+
 /**
- * Soll jetzt eine Mitteilung raus? rec: gespeicherter Datensatz { summary, sent: { day, slots } }.
- * Liefert den Beginn des fälligen Zeitfensters (Minute) oder null.
+ * Soll jetzt eine Mitteilung raus? rec: gespeicherter Datensatz { summary, sent: { day, slots, at }, slotStats }.
+ * Liefert den Beginn des fälligen Zeitfensters (Minute) oder null. Sind mehrere Fenster offen,
+ * zählt nur das jüngste: Verpasstes wird nachgeholt, aber nie doppelt geschickt.
  */
 export function dueSlot(rec, now = new Date()) {
   const s = rec?.summary;
@@ -72,13 +106,38 @@ export function dueSlot(rec, now = new Date()) {
   const { day, min } = localParts(now, s.tz);
   if (s.doneTodayDay === day && s.doneToday > 0) return null;
   if (s.lastActiveDay === day) return null;
-  if (min < EARLY || min > LATE) return null;
-  const sent = rec.sent?.day === day ? rec.sent.slots || [] : [];
-  if (sent.length >= MAX_PER_DAY) return null;
-  for (const slot of activeSlots(s, day)) {
-    if (min >= slot && min < slot + WINDOW && !sent.includes(slot)) return slot;
-  }
-  return null;
+  const sent = rec.sent?.day === day ? rec.sent : { slots: [] };
+  const slots = sent.slots || [];
+  if (slots.length >= MAX_PER_DAY) return null;
+  if (Number.isFinite(sent.at) && min - sent.at < PAUSE) return null;
+  const slot = activeSlots(s, day, rec.slotStats).filter((x) => x <= min).pop();
+  if (slot === undefined || slots.includes(slot)) return null;
+  return min <= slotEnd(s, day, slot) ? slot : null;
+}
+
+/** Nach dem Senden: merken, was wann rausging. */
+export function afterSend(rec, msg, slot, now = new Date()) {
+  const { day, min } = localParts(now, rec.summary.tz);
+  const slots = rec.sent?.day === day ? rec.sent.slots || [] : [];
+  const plus = (all, k) => { const x = all?.[k] || { sent: 0, opened: 0 }; return { ...all, [k]: { ...x, sent: x.sent + 1 } }; };
+  return { ...rec, lastKind: msg.kind, stats: plus(rec.stats, msg.kind), slotStats: plus(rec.slotStats, bucketOf(slot)),
+    sent: { day, slots: [...slots, slot], at: min, kind: msg.kind, slot, hit: false } };
+}
+
+/** Die letzte Mitteilung hat gewirkt (angetippt oder kurz danach geübt): einmal gutschreiben. */
+export function credit(rec) {
+  const last = rec?.sent;
+  if (!last?.kind || last.hit) return rec;
+  const plus = (all, k) => { const x = all?.[k] || { sent: 1, opened: 0 }; return { ...all, [k]: { ...x, opened: x.opened + 1 } }; };
+  return { ...rec, stats: plus(rec.stats, last.kind), slotStats: plus(rec.slotStats, bucketOf(last.slot)), sent: { ...last, hit: true } };
+}
+
+/** Kam das Üben kurz nach einer Mitteilung (auch ohne sie anzutippen)? summary: frisch vom Handy. */
+export function practisedAfterPush(rec, summary, now = new Date()) {
+  if (!rec?.sent?.kind || !summary) return false;
+  const { day, min } = localParts(now, summary.tz);
+  const was = rec.summary?.doneTodayDay === day && rec.summary.doneToday > 0;
+  return !was && summary.doneTodayDay === day && summary.doneToday > 0 && rec.sent.day === day && min - rec.sent.at <= PAUSE;
 }
 
 /* ---- Texte ----------------------------------------------------------------------------- */
@@ -89,7 +148,8 @@ const NUM = ['', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Ac
 /**
  * Mögliche Nachrichten für diese Zusammenfassung. Jede hat eine Art (kind), damit der
  * Server lernen kann, welche Art geöffnet wird. Personen kommen aus summary.people
- * (die Leute, die du schon kennst, mit Ort und nächstem Wiedersehen).
+ * (die Leute, die du schon kennst, mit Ort und nächstem Wiedersehen). {name} ersetzt erst
+ * das Handy, der Server kennt deinen Namen nicht.
  */
 export function candidates(summary, today, slot, rnd = Math.random) {
   const people = (summary.people || []).filter((p) => p.name);
@@ -107,9 +167,9 @@ export function candidates(summary, today, slot, rnd = Math.random) {
   }
   if (people.length) {
     const p = pick(people, rnd);
-    out.push({ kind: 'gefragt', person: p, title: `${p.name} hat nach dir gefragt`, body: pick([
+    out.push({ kind: 'gefragt', person: p, title: `{name}, ${p.name} hat nach dir gefragt`, body: pick([
       `Schau kurz vorbei${p.place ? `: ${p.place}` : ''}. Zwei Minuten reichen.`,
-      'Magst du kurz Hallo sagen?',
+      '{name}, magst du kurz Hallo sagen?',
       `${p.name} hat Neuigkeiten für dich.`,
     ], rnd) });
   }

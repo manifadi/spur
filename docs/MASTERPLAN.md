@@ -42,6 +42,10 @@ Verhalten, das du im Alltag brauchst, und holen später deine echten Leute dazu 
 | Freigabe | Du liest pro Figur nur den groben Verlauf (halbe Seite), Einzelheiten bleiben Überraschung. |
 | Echte Leute | Ja, später, nur auf dem Gerät und nie an eine KI. |
 | Kosten | Null, solange die App privat ist. |
+| Dein Name | Die Figuren verwenden ihn (nur als Text, die Stimmen sind vorab aufgenommen). Er bleibt auf dem Gerät. |
+| Region | Österreich allgemein. |
+| Ruhezeit für Push | Dynamisch nach deinem Rhythmus. Ohne Daten 8:00–21:30. Deine Wunschzeit gilt immer. |
+| Diktieren | Über das Mikrofon der Handy-Tastatur. |
 
 ## 3. Was heute nicht stimmt
 
@@ -202,15 +206,17 @@ Aufwand in Sitzungen. Neue Screens kommen **zuerst in Figma** und werden dort ab
 
 ### Phase 1 · Sofort reparieren (1 Sitzung)
 
-- [ ] **1.1 Antworten neu mischen**, bei jedem Auftritt, auch Zwischenfragen und Reihenfolgen.
+- [x] **1.1 Antworten neu mischen**, bei jedem Auftritt, auch Zwischenfragen und Reihenfolgen.
   Innerhalb eines Versuchs bleibt die Anordnung stehen.
 - [ ] **1.2 Push zuverlässig machen.** Takt alle 15 Minuten über Upstash QStash (gratis: 1.000
   Nachrichten am Tag, wir brauchen 96). Verpasste Fenster werden bis zu 3 Stunden nachgeholt.
   GitHub bleibt als Reserve; es schaltet Zeitpläne nach 60 Tagen ohne Aktivität ab.
   *Braucht dich:* QStash in Vercel bestätigen.
-- [ ] **1.3 Herzen entfernen.** Falsches kommt am Ende der Runde noch einmal. Die Belohnung
+  *Stand 1.1.2027:* Code fertig (Nachholen bis 3 Stunden, dynamische Zeiten, Server legt den
+  QStash-Zeitplan selbst an). Offen ist nur die Bestätigung, danach `/api/push/status` prüfen.
+- [x] **1.3 Herzen entfernen.** Falsches kommt am Ende der Runde noch einmal. Die Belohnung
   „unendlich Herzen“ bei Serien-Meilensteinen wird durch Federn und einen Ruhetag ersetzt.
-- [ ] **1.4 Beziehungen korrigieren:** Leon wird Oma Ilses Enkel und dein Cousin. Alle 37 prüfen.
+- [x] **1.4 Beziehungen korrigieren:** Leon wird Oma Ilses Enkel und dein Cousin. Alle 37 prüfen.
 
 *Fertig, wenn* dieselbe Frage zweimal hintereinander anders aussieht und an 3 Tagen ohne Üben
 jeweils mindestens 2 Mitteilungen ankommen.

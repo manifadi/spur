@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { Button } from '../ds/Button.jsx';
-import { OptionTile, Switch } from '../ds/core.jsx';
+import { OptionTile, Switch, TextField } from '../ds/core.jsx';
 import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { notificationsSupported, requestNotificationPermission, registerBackgroundReminder } from '../lib/reminders.js';
 import { ttsSupported } from '../lib/tts.js';
+import { cleanName, withName } from '../engine/name.js';
+import { rhythmOf } from '../engine/rhythm.js';
 import { enablePush, disablePush, testPush, pushSupported } from '../lib/push.js';
 
 const TIMES = [
@@ -42,7 +44,8 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
   const [view, setView] = useState(start);
   const [goal, setGoal] = useState(s.dailyGoal);
   const [permNote, setPermNote] = useState(null);
-  useEffect(() => { if (open) { setView(start); setGoal(s.dailyGoal); setPermNote(null); } }, [open, start]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [name, setName] = useState(s.name || '');
+  useEffect(() => { if (open) { setView(start); setGoal(s.dailyGoal); setName(s.name || ''); setPermNote(null); } }, [open, start]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Direkt als Unterseite geöffnet (Profil-Tab): Zurück schließt das Sheet.
   const back = () => (start === 'main' ? setView('main') : onClose());
@@ -59,7 +62,20 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
     );
   }
 
+  if (view === 'name') {
+    const save = () => { setSettings({ name: cleanName(name) }); back(); };
+    return (
+      <Sheet open={open} contentKey={view} title="Wie heißt du?" onClose={back}>
+        <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', marginTop: -8 }}>Deine Leute im Viertel sprechen dich dann mit Namen an, in Nachrichten und beim Wiedersehen.</p>
+        <TextField value={name} onChange={(e) => setName(e.target.value)} rows={1} placeholder="Dein Vorname" aria-label="Dein Vorname" maxLength={24} autoComplete="given-name" enterKeyHint="done"
+          hint="Bleibt auf diesem Gerät." onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
+        <Button full onClick={save}>Übernehmen</Button>
+      </Sheet>
+    );
+  }
+
   if (view === 'reminder') {
+    const rhythm = rhythmOf(state.cards);
     const pick = async (v) => {
       if (v) {
         const perm = await requestNotificationPermission();
@@ -73,11 +89,11 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
     const probe = async () => {
       setPermNote('Einen Moment …');
       const r = await testPush({ ...state, settings: { ...state.settings, reminder: s.reminder || '18:00' } });
-      setPermNote(r?.ok ? `Unterwegs: „${r.title}“` : 'Das hat nicht geklappt. Ist spur am Home-Bildschirm und sind Mitteilungen erlaubt?');
+      setPermNote(r?.ok ? `Unterwegs: „${withName(r.title, s.name)}“` : 'Das hat nicht geklappt. Ist spur am Home-Bildschirm und sind Mitteilungen erlaubt?');
     };
     return (
       <Sheet open={open} contentKey={view} title="Erinnerungszeit" onClose={back}>
-        <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', marginTop: -8 }}>Miro und deine Leute aus dem Viertel melden sich bis zu dreimal am Tag – nur, wenn du noch nicht geübt hast. Nach einer Pause seltener.</p>
+        <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)', marginTop: -8 }}>Miro und deine Leute aus dem Viertel melden sich bis zu dreimal am Tag – nur, wenn du noch nicht geübt hast. {rhythm ? 'Neben deiner Wunschzeit richten sie sich danach, wann du meist übst.' : 'Sobald du ein paar Tage geübt hast, passen sich die Zeiten an dich an.'} Nach einer Pause kommen sie seltener.</p>
         <div className="stack" role="radiogroup">
           {TIMES.map((t) => (
             <button key={t.v} type="button" role="radio" aria-checked={s.reminder === t.v} onClick={() => pick(t.v)} style={row}>
@@ -92,7 +108,7 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
         </div>
         {permNote && <p role="status" style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--spur-coral-shade)' }}>{permNote}</p>}
         <p style={{ font: 'var(--type-label)', fontWeight: 500, color: 'var(--text-subtle)' }}>
-          Die Erinnerungen kommen über einen kleinen Push-Dienst. Er kennt nur deine Erinnerungszeit, wann du zuletzt geübt hast und die Namen deiner Leute im Viertel – keine Antworten.
+          Die Erinnerungen kommen über einen kleinen Push-Dienst. Er kennt nur deine Erinnerungszeit, wann du meist und zuletzt geübt hast, deine Serie und die Namen deiner Leute im Viertel. Deinen Namen und deine Antworten kennt er nicht.
         </p>
         {s.reminder && pushSupported() && <Button variant="secondary" full onClick={probe}>Probe-Mitteilung schicken</Button>}
       </Sheet>
@@ -152,7 +168,7 @@ export function ProfileBody({ onView }) {
             <Mascot pose="head" size={64} interactive={false} />
           </span>
           <span className="stack" style={{ gap: 2 }}>
-            <span style={{ font: 'var(--weight-black) 24px/1.15 var(--font-display)', color: 'var(--text-ink)' }}>Du</span>
+            <span style={{ font: 'var(--weight-black) 24px/1.15 var(--font-display)', color: 'var(--text-ink)' }}>{s.name || 'Du'}</span>
             <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>Alles bleibt auf diesem Gerät</span>
           </span>
         </div>
@@ -170,6 +186,10 @@ export function ProfileBody({ onView }) {
         <section className="stack" style={{ gap: 10 }}>
           <h3 style={groupTitle}>Lernen</h3>
           <div style={box}>
+            <button type="button" style={boxRow} onClick={() => setView('name')}>
+              <span style={rowLabel}>Dein Name</span>
+              <span style={rowValue}>{s.name || 'Eintragen'}<Icon name="chevron-right" /></span>
+            </button>
             <button type="button" style={boxRow} onClick={() => setView('track')}>
               <span style={rowLabel}>Training</span>
               <span style={rowValue}>{trackLabel}<Icon name="chevron-right" /></span>

@@ -116,48 +116,6 @@ export function GoalRing({ value = 0, size = 96, thickness = 10, tone = 'amber',
   );
 }
 
-/* ---- Herzen --------------------------------------------------------------- */
-/** Alle Herzen einzeln (Hinweis-Screens). */
-export function HeartsMeter({ value = 5, max = 5, size = 20, shake = 0, style, ...rest }) {
-  return (
-    <span key={shake} className={shake ? 'a-shake' : undefined} role="img" aria-label={`Aufmerksamkeit ${value} von ${max}`}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 2, ...style }} {...rest}>
-      {Array.from({ length: max }, (_, i) => i < value).map((on, i) => (
-        <span key={i} style={{ color: on ? 'var(--state-heart)' : 'var(--surface-locked)', display: 'inline-flex', transition: 'color var(--dur-fast) var(--ease-out)' }}>
-          <Icon name="heart" size={size} strokeWidth={2.6} fill="currentColor" />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Kompakt wie bei Duolingo: ein Herz und die Zahl, beides rot. */
-export function HeartCount({ value = 5, size = 22, shake = 0, max = 5, style }) {
-  const empty = value <= 0;
-  return (
-    <span key={shake} className={shake ? 'a-shake' : undefined} role="img" aria-label={`Aufmerksamkeit ${value} von ${max}`}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: empty ? 'var(--text-subtle)' : 'var(--state-heart)', ...style }}>
-      <Icon name="heart" size={size} fill="currentColor" strokeWidth={2.4} />
-      <span aria-hidden="true" style={{ font: 'var(--type-headline)', fontSize: 18, fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
-    </span>
-  );
-}
-
-/** Kompakte ∞-Anzeige (Lektionskopf, 3b). */
-export function InfinityHearts() {
-  return (
-    <span role="img" aria-label="Aufmerksamkeit unendlich" style={{ display: 'flex', alignItems: 'center', gap: 3, color: 'var(--state-heart)' }}>
-      <Icon name="heart" size={22} fill="currentColor" strokeWidth={2.4} />
-      <Icon name="infinity" size={22} strokeWidth={3} />
-    </span>
-  );
-}
-
-/** ∞ im Pfad-Header (3a). Statisch: ein Endlos-Schimmer würde jedes Frame neu malen. */
-export function InfinityPill() {
-  return <InfinityHearts />;
-}
-
 /* ---- ProgressBar -----------------------------------------------------------
    Duolingo-Balken mit Glanzstreifen. Wächst per clip-path statt width: kein Layout
    pro Frame, und das runde Ende bleibt rund (scaleX würde es stauchen). */
@@ -220,13 +178,12 @@ export function XPPill({ xp = 0, size = 'md', style, ...rest }) {
 }
 
 /* ---- LessonHeader ---------------------------------------------------------- */
-/** ✕, Fortschrittsbalken in Rabenindigo, Herz mit Zahl. */
-export function LessonHeader({ progress = 0, hearts = 5, infinite = false, heartShake = 0, onClose }) {
+/** ✕ und Fortschrittsbalken in Rabenindigo. */
+export function LessonHeader({ progress = 0, onClose }) {
   return (
     <header style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 12, padding: 'calc(10px + env(safe-area-inset-top)) var(--gutter-screen) 10px', background: 'var(--surface-page)' }}>
       <IconButton icon="x" label="Übung abbrechen" onClick={onClose} size={40} style={{ marginLeft: -8 }} />
       <ProgressBar value={progress} tone="brand" style={{ flex: 1 }} />
-      {infinite ? <InfinityHearts /> : <HeartCount value={hearts} shake={heartShake} />}
     </header>
   );
 }

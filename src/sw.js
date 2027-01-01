@@ -6,6 +6,7 @@ import { registerRoute, NavigationRoute } from 'workbox-routing';
 import { loadState, getItem, setItem } from './engine/storage.js';
 import { reminderDue, reminderText, dueCount } from './engine/reminder.js';
 import { dayKey } from './engine/dates.js';
+import { withName } from './engine/name.js';
 
 self.skipWaiting();
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -43,13 +44,16 @@ self.addEventListener('message', (e) => {
   if (e.data === 'spur-check-reminder') e.waitUntil?.(maybeRemind());
 });
 
-// Web Push vom Server (api/push): Text kommt fertig mit.
+// Web Push vom Server (api/push): Text kommt fertig mit, nur {name} setzt erst das Handy ein.
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data?.json() || {}; } catch { d = { title: 'spur', body: e.data?.text() || '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Kurze Runde mit Miro?', {
-    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'spur-reminder', lang: 'de',
-    data: { kind: d.kind || null, id: d.id || null },
+  e.waitUntil(loadState().catch(() => null).then((state) => {
+    const name = state?.settings?.name;
+    return self.registration.showNotification(withName(d.title, name) || 'Kurze Runde mit Miro?', {
+      body: withName(d.body, name), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'spur-reminder', lang: 'de',
+      data: { kind: d.kind || null, id: d.id || null },
+    });
   }));
 });
 

@@ -17,17 +17,6 @@ export function days(n) {
   return `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
 }
 
-/** "1 Stunde 48 Minuten" */
-export function formatDuration(ms) {
-  const total = Math.max(0, Math.ceil(ms / 60000));
-  if (total <= 0) return 'gleich';
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  const hs = h ? `${h} ${h === 1 ? 'Stunde' : 'Stunden'}` : '';
-  const ms_ = m ? `${m} ${m === 1 ? 'Minute' : 'Minuten'}` : '';
-  return [hs, ms_].filter(Boolean).join(' ');
-}
-
 export function daysAgoText(n) {
   if (n <= 0) return 'heute';
   if (n === 1) return 'gestern';

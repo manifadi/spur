@@ -3,10 +3,10 @@
 // Spielstand ("feiern-state"), der echte Fortschritt bleibt unberührt.
 import { useState } from 'react';
 import { StoreProvider } from '../store.jsx';
-import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, InfinityUnlocked, WorldGrows } from '../screens/Celebrations.jsx';
+import { SessionEnd, StreakMilestone, DailyGoal, ChapterDone, RestDayEarned, WorldGrows } from '../screens/Celebrations.jsx';
 import { Viertel } from '../screens/Viertel.jsx';
 import { TabShell } from '../screens/Tabs.jsx';
-import { AllDone, HeartsEmpty, StreakBroken } from '../screens/States.jsx';
+import { AllDone, StreakBroken } from '../screens/States.jsx';
 import { SettingsSheet } from '../screens/Settings.jsx';
 import { Onboarding } from '../screens/Onboarding.jsx';
 import { INDEX } from '../content/index.js';
@@ -25,7 +25,6 @@ const brokenState = () => {
   return { ...s, progress: { ...s.progress, streak: 0, longestStreak: 15, pendingStreakBroken: { was: 12, longest: 15 },
     practicedDays: [-6, -5, -4].map((d) => addDays(t, d)), lastActiveDay: addDays(t, -4) } };
 };
-const heartsState = () => { const s = fresh(); return { ...s, progress: { ...s.progress, hearts: 0, heartsRefillAt: new Date(Date.now() + 8040000).toISOString() } }; };
 
 const RESULT = { kind: 'lesson', total: 6, good: 5, partial: 1, xp: 24, ms: 252000, lessonDone: false, partDone: null };
 
@@ -38,14 +37,13 @@ const SCREENS = [
   { id: 'ziel', label: 'Tagesziel', render: (k) => <DailyGoal key={k} onNext={() => {}} /> },
   { id: 'kapitel', label: 'Kapitel', render: (k) => <ChapterDone key={k} chapterId={INDEX.chapters[0].id} onNext={() => {}} /> },
   { id: 'erledigt', label: 'Erledigt', render: (k) => <AllDone key={k} onVoluntary={noop} onPath={noop} onContinue={noop} /> },
-  { id: 'herzen', label: 'Herzen', init: heartsState, render: (k) => <HeartsEmpty key={k} onReviews={noop} onPath={noop} /> },
   { id: 'gerissen', label: 'Gerissen', init: brokenState, render: (k) => <StreakBroken key={k} onNext={noop} /> },
   { id: 'profil', label: 'Profil', render: (k) => <div key={k} className="screen"><SettingsSheet open onClose={noop} /></div> },
   { id: 'begruessung', label: 'Begrüßung', render: (k) => <Onboarding key={k} onDone={noop} /> },
   { id: 'viertel', label: 'Viertel', render: (k) => <Viertel key={k} onOpenNode={noop} /> },
   { id: 'tabs', label: 'Tabs', init: () => { const s = fresh(); return { ...s, cards: { 'q1-flohmarkt-d:q1': { stage: 1, due: dayKey() } } }; }, render: (k) => <TabsDemo key={k} /> },
   { id: 'welt', label: 'Welt wächst', render: (k) => <WorldGrows key={k} stage={2} places={['Café am Platz', 'Bei Marta', 'Omas Garten']} onNext={noop} /> },
-  { id: 'unendlich', label: '∞', render: (k) => <InfinityUnlocked key={k} days={7} onNext={() => {}} /> },
+  { id: 'ruhetag', label: 'Ruhetag', render: (k) => <RestDayEarned key={k} days={7} onNext={() => {}} /> },
 ];
 
 function TabsDemo() {

@@ -6,8 +6,8 @@ import { applyGrade, nextStage, INTERVALS } from './srs.js';
 import { gradeListen, gradeKeyPoints, normalize } from './answer.js';
 import { addDays, dayKey } from './dates.js';
 import {
-  initialState, commitAnswer, buildLessonSession, buildDueSession, buildPath, tick, regenHearts,
-  HEART_REGEN_MS, MAX_HEARTS, dueCardIds, buildCheckpointSession, isLessonComplete, lessonSegments,
+  initialState, commitAnswer, buildLessonSession, buildDueSession, buildPath, tick, comesBack,
+  MILESTONE_XP, dueCardIds, buildCheckpointSession, isLessonComplete, lessonSegments,
   schedulePopup, pickPopup, buildPopupSession, hydrate, markLessonDone, lessonParts, isPartDone, buildPartSession,
 } from './game.js';
 import { gradeMatch, gradeSequence } from './answer.js';
@@ -169,17 +169,21 @@ test('Kapitelabschluss plant Pop-up; Migration alter Karten-IDs verliert nichts'
   assert.equal(h.version, 2);
 });
 
-test('Herzen: nur neue Karten kosten eins, Wiederholungen nie; Regeneration alle 2 h', () => {
-  const now = at('2026-09-23T10:00:00');
-  let s = initialState();
-  let r = commitAnswer(index, s, { cardId: 'z1-umzug-d:q1', mode: 'new' }, 'poor', now);
-  assert.equal(r.state.progress.hearts, MAX_HEARTS - 1);
-  assert.ok(r.events.heartLost);
-  r = commitAnswer(index, r.state, { cardId: 'z1-umzug-d:q1', mode: 'review' }, 'poor', now);
-  assert.equal(r.state.progress.hearts, MAX_HEARTS - 1);
-  const p = regenHearts(r.state.progress, new Date(now.getTime() + HEART_REGEN_MS + 1000));
-  assert.equal(p.hearts, MAX_HEARTS);
-  assert.equal(p.heartsRefillAt, null);
+test('Herzen sind abgeschafft: alte Spielstände verlieren nur die Herz-Felder', () => {
+  const old = { version: 2, onboarded: true, settings: {}, cards: {}, progress: { xp: 120, streak: 3, lastActiveDay: '2026-09-22', hearts: 2, heartsRefillAt: 'x', infiniteUntil: 'x' } };
+  const h = hydrate(old, at('2026-09-23T10:00:00'));
+  assert.equal(h.progress.xp, 120);
+  assert.equal(h.progress.streak, 3);
+  for (const k of ['hearts', 'heartsRefillAt', 'infiniteUntil']) assert.ok(!(k in h.progress), k);
+});
+
+test('Falsches kommt am Ende der Runde wieder, aber nicht endlos und nicht im Kurztest', () => {
+  const q = index.cards.get('z1-umzug-d:q1');
+  const retell = [...index.cards.values()].find((c) => c.kind === 'retell');
+  for (const mode of ['new', 'review', 'practice', 'replay']) assert.equal(comesBack({ mode }, q), true, mode);
+  for (const mode of ['retry', 'popup', 'source']) assert.equal(comesBack({ mode }, q), false, mode);
+  assert.equal(comesBack({ mode: 'new' }, retell), true);
+  assert.equal(comesBack({ mode: 'review' }, retell), false);
 });
 
 test('Federn und Streak', () => {
@@ -201,17 +205,34 @@ test('Federn und Streak', () => {
   assert.deepEqual(later.progress.pendingStreakBroken, { was: 2, longest: 2 });
 });
 
-test('7-Tage-Streak schaltet unendliche Aufmerksamkeit bis Mitternacht frei', () => {
+test('7-Tage-Serie bringt 50 Federn und einen Ruhetag, der eine Lücke auffängt', () => {
   let s = initialState();
   let events;
-  for (let d = 0; d < 7; d++) {
-    const now = new Date(2026, 8, 1 + d, 12);
-    ({ state: s, events } = commitAnswer(index, s, { cardId: 'z1-umzug-d:q1', mode: 'review' }, 'good', now));
-  }
+  const answer = (d, h = 12) => { ({ state: s, events } = commitAnswer(index, s, { cardId: 'z1-umzug-d:q1', mode: 'review' }, 'good', new Date(2026, 8, d, h))); };
+  for (let d = 1; d <= 7; d++) answer(d);
   assert.equal(events.milestone, 7);
-  assert.equal(new Date(s.progress.infiniteUntil).getHours(), 23);
-  const r = commitAnswer(index, s, { cardId: 'z1-umzug-d:q2', mode: 'new' }, 'poor', new Date(2026, 8, 7, 13));
-  assert.equal(r.state.progress.hearts, MAX_HEARTS);
+  assert.equal(s.progress.restDays, 1);
+  assert.equal(s.progress.xp, 7 * 10 + MILESTONE_XP);
+  // 8. verpasst, am 9. geöffnet: Ruhetag eingesetzt, Serie lebt. Auch mehrfaches tick() kostet nur einen.
+  s = tick(tick(s, new Date(2026, 8, 9, 9)), new Date(2026, 8, 9, 10));
+  assert.equal(s.progress.streak, 7);
+  assert.equal(s.progress.restDays, 0);
+  assert.deepEqual(s.progress.restedDays, ['2026-09-08']);
+  assert.equal(s.progress.pendingStreakBroken, null);
+  answer(9);
+  assert.equal(s.progress.streak, 8);
+  // Ohne Ruhetag reißt die Serie, und ein zu kleiner Vorrat wird nicht verbraucht.
+  const gone = tick({ ...s, progress: { ...s.progress, restDays: 1 } }, new Date(2026, 8, 12, 9));
+  assert.equal(gone.progress.streak, 0);
+  assert.equal(gone.progress.restDays, 1);
+});
+
+test('Ruhetag greift auch, wenn die App über Nacht offen blieb (ohne tick)', () => {
+  let s = { ...initialState() };
+  s = { ...s, progress: { ...s.progress, streak: 4, longestStreak: 4, lastActiveDay: '2026-09-01', restDays: 1 } };
+  s = commitAnswer(index, s, { cardId: 'z1-umzug-d:q1', mode: 'review' }, 'good', at('2026-09-03T08:00:00')).state;
+  assert.equal(s.progress.streak, 5);
+  assert.equal(s.progress.restDays, 0);
 });
 
 test('Lektion fertig → nächster Knoten current, Karten werden fällig und erscheinen als due', () => {

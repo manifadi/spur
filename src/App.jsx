@@ -6,15 +6,15 @@ import { Onboarding } from './screens/Onboarding.jsx';
 import { Home } from './screens/Home.jsx';
 import { TabShell } from './screens/Tabs.jsx';
 import { Lesson } from './screens/Lesson.jsx';
-import { SessionEnd, Reunion, StreakMilestone, InfinityUnlocked, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
-import { AllDone, StreakBroken, HeartsEmpty } from './screens/States.jsx';
+import { SessionEnd, Reunion, StreakMilestone, RestDayEarned, ChapterDone, DailyGoal } from './screens/Celebrations.jsx';
+import { AllDone, StreakBroken } from './screens/States.jsx';
 import { placesWithNodes, pauseDays, recapsOf } from './engine/world.js';
 import { dayKey } from './engine/dates.js';
 import { Refresh } from './screens/Refresh.jsx';
 import { WORLD } from './lib/voice.js';
 import {
   buildLessonSession, buildPartSession, buildDueSession, buildCheckpointSession, buildReviewSession, buildVoluntarySession,
-  canStartNew, dueCardIds, doneTodayCount, hasAnyProgress, markLessonDone, isMastered, buildPopupSession, buildPath,
+  dueCardIds, doneTodayCount, hasAnyProgress, markLessonDone, isMastered, buildPopupSession, buildPath,
 } from './engine/game.js';
 
 const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'range'].includes(el.type)));
@@ -119,7 +119,6 @@ function Main() {
   const [route, setRoute] = useState(() => startRoute(index, state));
   const [queue, setQueue] = useState([]);
 
-  const go = useCallback((r) => setRoute(r), []);
   const home = useCallback((extra = {}) => setRoute({ name: 'home', ...extra }), []);
 
   const startSession = useCallback((session) => {
@@ -149,21 +148,17 @@ function Main() {
     // Feld mit noch offenen Teilübungen (z. B. neu hinzugekommene): erst die offenen üben.
     const hasOpen = node.requiredIds.some((id) => !isMastered(state.cards[id]));
     if (node.status === 'due') return startSession(buildDueSession(index, state, node.id, now));
-    if (node.status === 'done' && hasOpen) {
-      if (!canStartNew(state.progress, now)) return go({ name: 'heartsEmpty' });
-      return startSession(buildLessonSession(index, state, node.id, now));
-    }
+    if (node.status === 'done' && hasOpen) return startSession(buildLessonSession(index, state, node.id, now));
     if (node.status === 'done') return startSession(buildLessonSession(index, state, node.id, now, 'replay'));
-    if (!canStartNew(state.progress, now)) return go({ name: 'heartsEmpty' });
     return startSession(buildLessonSession(index, state, node.id, now));
-  }, [index, state, startSession, go]);
+  }, [index, state, startSession]);
 
   const popupTest = useCallback((chapterId) => startSession(buildPopupSession(index, state, chapterId)), [index, state, startSession]);
   const reviewsOnly = useCallback(() => startSession(buildReviewSession(index, state)), [index, state, startSession]);
   const voluntary = useCallback(() => startSession(buildVoluntarySession(index, state)), [index, state, startSession]);
 
   /**
-   * Nach der Session: Abschluss → Wiedersehen (Figur mit Porträt) → Streak (einmal am Tag, groß bei Meilensteinen) → ∞ →
+   * Nach der Session: Abschluss → Wiedersehen (Figur mit Porträt) → Streak (einmal am Tag, groß bei Meilensteinen) → Ruhetag →
    * Tagesziel geschafft → Kapitel geschafft → zurück zum Pfad (mit Animation).
    */
   const finishSession = useCallback((result) => {
@@ -172,7 +167,7 @@ function Main() {
     if (result.reunion) q.push({ name: 'reunion', reunion: result.reunion });
     if (result.milestone) {
       q.push({ name: 'milestone', days: result.milestone });
-      q.push({ name: 'infinity', days: result.milestone });
+      q.push({ name: 'restDay', days: result.milestone });
     } else if (result.streakUp) {
       q.push({ name: 'milestone', days: result.streak, daily: true });
     }
@@ -225,8 +220,8 @@ function Main() {
     case 'goal':
       screen = <DailyGoal onNext={nextInQueue} />;
       break;
-    case 'infinity':
-      screen = <InfinityUnlocked days={route.days} onNext={nextInQueue} />;
+    case 'restDay':
+      screen = <RestDayEarned days={route.days} onNext={nextInQueue} />;
       break;
     case 'chapterDone':
       screen = <ChapterDone chapterId={route.chapterId} onNext={nextInQueue} />;
@@ -239,9 +234,6 @@ function Main() {
       break;
     case 'refresh':
       screen = <Refresh days={route.days} topics={route.topics} onDone={() => setRoute({ name: 'lesson', session: route.session, key: Date.now() })} />;
-      break;
-    case 'heartsEmpty':
-      screen = <HeartsEmpty onReviews={reviewsOnly} onPath={() => home()} />;
       break;
     default:
       screen = state.settings.viertel

@@ -1,11 +1,13 @@
 // Web Push: Das Handy meldet sich beim Push-Server an (api/push) und schickt ihm eine kleine
 // Zusammenfassung — Erinnerungszeit, Zeitzone, wann zuletzt geübt, Serie, wie viel fällig ist
-// und welche Leute aus dem Viertel du schon kennst. Keine Antworten, keine Texte aus den
-// Gesprächen. Der Server entscheidet damit, wann und was er schickt (src/engine/nudge.js).
+// welche Leute aus dem Viertel du schon kennst und zu welchen Uhrzeiten du meist übst. Keine
+// Antworten, keine Texte aus den Gesprächen, nicht dein Name. Der Server entscheidet damit, wann und was er schickt (src/engine/nudge.js).
 import { getItem, setItem } from '../engine/storage.js';
 import { contactsOf } from '../engine/world.js';
 import { dueCount } from '../engine/reminder.js';
 import { dayKey } from '../engine/dates.js';
+import { rhythmOf } from '../engine/rhythm.js';
+import { cleanName } from '../engine/name.js';
 import { INDEX } from '../content/index.js';
 import { WORLD } from './voice.js';
 
@@ -41,6 +43,8 @@ export function summarize(state, now = new Date()) {
     doneTodayDay: p.doneTodayDay || null,
     streak: p.streak || 0,
     due: dueCount(state, now),
+    rhythm: rhythmOf(state.cards, now),
+    hasName: !!cleanName(state.settings?.name), // der Name selbst bleibt hier, siehe sw.js
     people,
   };
 }
