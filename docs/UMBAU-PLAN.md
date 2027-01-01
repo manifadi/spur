@@ -10,6 +10,9 @@ aktualisiert und committet.
 
 ## Stand
 
+- **2027-01-01: Neue Richtung in [MASTERPLAN.md](MASTERPLAN.md)** (Fragensystem, Zeit und
+  Wiedersehen, Freundschaft, Push). Der gilt vor diesem Plan; hier bleiben Logbuch, Bilder und
+  Steckbriefe. Ersetzt: 4.1, 4.2, 5.1, 5.5. Zurückgestellt: 5.2, 5.3, 5.4.
 - **Zuletzt:** 2026-12-05. **Phase 0 und Phase 1 fertig** (Flohmarkt am Handy gespielt).
   Phase 1 im Überblick: Hör-Lektion an Orten mit
   Bildern (bisher Flohmarkt) im Duolingo-Radio-Aufbau: Szene oben randlos (`src/world/Scene.jsx`,
