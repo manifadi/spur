@@ -14,21 +14,21 @@ export function IntervalStep({ card, from, to, onNext }) {
     const row = rowRef.current;
     if (!row) return;
     const r = row.getBoundingClientRect();
-    const slot = 18 + (to * (r.width - 36)) / (INTERVALS.length - 1);
+    const slot = 15 + (to * (r.width - 30)) / (INTERVALS.length - 1);
     setDx(slot - r.width / 2);
     // Abstand hängt von der Displayhöhe ab: Karte fliegt genau in den Kreis der Stufe.
     const c = cardRef.current?.getBoundingClientRect();
-    if (c) setDy(r.top + 18 - (c.top + c.height / 2));
+    if (c) setDy(r.top + 15 - (c.top + c.height / 2));
   }, [to]);
   const days = INTERVALS[to];
-  const title = card.track === 'read' ? card.item.topic : card.question.prompt;
+  const title = card.kind === 'retell' ? card.item.topic : card.question.prompt;
   const same = from === to;
   return (
     <div className="screen">
       <div style={{ padding: 'calc(clamp(16px, 5dvh, 40px) + env(safe-area-inset-top)) var(--gutter-screen) 0', textAlign: 'center' }}>
         <span className="overline" style={{ color: 'var(--text-muted)' }}>Wiederholung richtig</span>
         <h2 style={{ font: 'var(--type-title)', margin: '6px 0 0', textWrap: 'pretty' }}>
-          {same ? 'Gut gemerkt — der größte Abstand hält.' : 'Gut gemerkt — der Abstand verdoppelt sich.'}
+          {same ? 'Gut gemerkt — der größte Abstand hält.' : to > from + 1 ? 'Nach so langer Zeit noch gewusst — der Abstand macht einen Sprung.' : 'Gut gemerkt — der Abstand wächst.'}
         </h2>
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'safe center', padding: '0 24px', minHeight: 0 }}>
@@ -50,12 +50,12 @@ export function IntervalStep({ card, from, to, onNext }) {
         <div style={{ flex: '0 1 140px', minHeight: 36 }} />
         <div ref={rowRef} style={{ width: '100%', display: 'flex', justifyContent: 'space-between' }} role="img" aria-label={`Intervall-Stufen, jetzt ${days} Tage`}>
           {INTERVALS.map((d, i) => (
-            <span key={d} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, width: 36 }}>
-              <span style={{ position: 'relative', width: 36, height: 36, borderRadius: '50%', background: 'var(--surface-locked)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span key={d} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, width: 30 }}>
+              <span style={{ position: 'relative', width: 30, height: 30, borderRadius: '50%', background: 'var(--surface-locked)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {i === from && !same && <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--spur-locked)', animation: 'spur-fadeout 300ms ease 1900ms both' }} />}
                 {i === to && (
                   <>
-                    <span className="rm-hide" style={{ position: 'absolute', inset: -8, borderRadius: '50%', border: '4px solid var(--spur-brand)', animation: 'spur-burst 700ms var(--ease-out) 2150ms both' }} />
+                    <span className="rm-hide" style={{ position: 'absolute', inset: -6, borderRadius: '50%', border: '4px solid var(--spur-brand)', animation: 'spur-burst 700ms var(--ease-out) 2150ms both' }} />
                     <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--spur-brand)', animation: 'spur-popin 420ms var(--ease-bounce) 2100ms both' }} />
                   </>
                 )}

@@ -9,7 +9,7 @@
 // main.jsx lädt diese Datei nur im Dev-Server; im Build (Vercel) fällt sie komplett weg.
 import { useState } from 'react';
 import App from '../App.jsx';
-import { CHAPTERS } from '../content/index.js';
+import { CHAPTERS, FACTS } from '../content/index.js';
 import { buildIndex } from '../engine/content.js';
 import { initialState, freshProgress, tick } from '../engine/game.js';
 import { addDays, dayKey } from '../engine/dates.js';
@@ -38,7 +38,7 @@ export const TEST_CHAPTERS = [
     lessons: [{ id: 'test-texte', title: 'Lesetexte', items: pick('l1-kraehen-t', 'l1-bienen-t', 'l1-oktopus-t') }],
   },
 ];
-const INDEX = buildIndex(TEST_CHAPTERS);
+const INDEX = buildIndex(TEST_CHAPTERS, FACTS);
 const KEY = 'test-state';
 
 /* ---- Szenarien ---------------------------------------------------------------- */

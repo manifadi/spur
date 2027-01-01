@@ -1,13 +1,16 @@
 // Prüft alle Kapitel auf Schemafehler: npm run check:content
-import { loadChapters } from './load-chapters.mjs';
+import { loadChapters, loadFacts } from './load-chapters.mjs';
 import { validateChapters, buildIndex } from '../src/engine/content.js';
+import { validateFacts } from '../src/engine/facts.js';
 import { gradeListen } from '../src/engine/answer.js';
 import { buildWorld, assetsOf, MOODS } from '../src/engine/world.js';
 import { readFileSync, existsSync } from 'node:fs';
 
 const chapters = loadChapters();
 const errors = validateChapters(chapters);
-const index = buildIndex(chapters);
+const facts = loadFacts();
+const index = buildIndex(chapters, facts);
+errors.push(...validateFacts(index, facts));
 // Jede Musterlösung muss von der eigenen Antwortprüfung als richtig erkannt werden.
 for (const card of index.cards.values()) {
   if (card.kind !== 'recall') continue;
@@ -46,6 +49,8 @@ for (const p of world.places) {
   if (p.scene && !p.scene.stand) errors.push(`Ort ${p.id}: scene.stand fehlt`);
   for (const f of assetsOf(world, p)) if (!existsSync(new URL(`../public/assets/${f}`, import.meta.url))) errors.push(`Ort ${p.id}: Bild fehlt: public/assets/${f}`);
 }
+const rich = [...index.byItem].filter(([id]) => index.withSatz.get(id).length >= 4).length;
+console.log(`Merksachen: ${[...index.cards.values()].filter((c) => !c.tell).length} · mit mehreren Formen: ${[...index.cards.values()].filter((c) => c.forms.length >= 4).length} · Gespräche und Texte aufgestockt: ${rich} von ${index.items.size}`);
 const count = (f) => [...index.cards.values()].filter(f).length;
 const felder = [...index.lessons.values()].filter((l) => l.lesson.type !== 'checkpoint');
 const words = (it) => (it.type === 'text' ? it.paragraphs.join(' ') : it.text || it.lines.map((l) => l.text).join(' ')).split(/\s+/).length;

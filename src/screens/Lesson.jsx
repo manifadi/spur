@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { Button } from '../ds/Button.jsx';
@@ -8,8 +8,9 @@ import { Mascot, Sheet } from '../ds/feedback.jsx';
 import { LessonHeader } from '../ds/progress.jsx';
 import { IntervalStep } from './IntervalStep.jsx';
 import { gradeKeyPoints, gradeListen, gradeMatch, gradeSequence } from '../engine/answer.js';
-import { commitAnswer, comesBack, isPartDone, lessonParts, markLessonDone } from '../engine/game.js';
-import { XP, INTERVALS, applyGrade } from '../engine/srs.js';
+import { commitAnswer, comesBack, isPartDone, lessonParts, markLessonDone, retryEntry } from '../engine/game.js';
+import { kindOf, viewOf } from '../engine/facts.js';
+import { XP, INTERVALS } from '../engine/srs.js';
 import { dayKey, daysBetween } from '../engine/dates.js';
 import { readSeconds, cardIdsOfItem } from '../engine/content.js';
 import { speakSegments, stopSpeaking } from '../lib/tts.js';
@@ -27,17 +28,19 @@ const body = { flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px var(--gu
 const lockBox = { display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface-sunken)', border: '2px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '12px 14px' };
 
 /** Bildschirm für die Teilübung selbst (nach Hören/Lesen des Originals). */
-function exercisePhase(card) {
-  return { recall: 'question', retell: 'read-recall', match: 'match', sequence: 'sequence' }[card.kind] || 'question';
+function exercisePhase(kind) {
+  return { recall: 'question', retell: 'read-recall' }[kind] || kind;
 }
 
-function firstPhase(entry, card, prev, prevCard) {
+function firstPhase(entries, pos, cards) {
+  const entry = entries[pos];
+  const card = cards.get(entry.cardId);
   // Neue Gespräche: erst nur zuhören, neue Texte: erst lesen. Danach die Übung.
   // Wiederholungen und weitere Übungen desselben Feldes starten direkt bei der Übung.
   if (entry.showSource) return card.track === 'read' ? 'read-text' : 'listen-audio';
-  // Fragen zu einer früheren Geschichte: bei jedem Wechsel der Geschichte erst ein Zwischenscreen.
-  if (entry.fromMemory && (!prev || !prev.fromMemory || prevCard?.item.id !== card.item.id)) return 'intro';
-  return exercisePhase(card);
+  // Fragen zu einer früheren Geschichte: beim ersten Mal in der Runde ein Zwischenscreen.
+  if (entry.fromMemory && !entries.slice(0, pos).some((e) => e.fromMemory && cards.get(e.cardId).item.id === card.item.id)) return 'intro';
+  return exercisePhase(kindOf(card, entry.form));
 }
 
 function daysSinceFirst(rec) {
@@ -93,7 +96,7 @@ function ExerciseTop({ entry, card, seenBefore }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
       <CardBadge entry={entry} card={card} seenBefore={seenBefore} />
-      {entry.feld && <FeldCounter feld={entry.feld} />}
+      {entry.feld ? <FeldCounter feld={entry.feld} /> : <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>{card.item.title}</span>}
     </div>
   );
 }
@@ -253,7 +256,9 @@ function DevHintInner({ ex, kind }) {
   const { dev } = useStore();
   if (!dev?.hints || !ex) return null;
   let lines;
-  if (kind === 'match') {
+  if (kind === 'tf') {
+    lines = [ex.correct ? 'Stimmt' : `Stimmt nicht: ${ex.solution}`];
+  } else if (kind === 'match') {
     lines = [`Richtig: ${ex.correct.join(' · ')}`, ex.correct.length > 1 ? `Teilweise: nur „${ex.correct[0]}“ wählen` : 'Falsch: etwas anderes wählen'];
   } else if (kind === 'sequence') {
     lines = [`Reihenfolge: ${ex.events.map((e, i) => `${i + 1}. ${e}`).join('  ')}`, 'Teilweise: die ersten zwei richtig, den Rest vertauschen'];
@@ -615,8 +620,7 @@ function StoryIntro({ entries, pos, card, rec, cards, onNext }) {
   const read = card.track === 'read';
   const lesson = card.lesson;
   const partN = lesson.items.indexOf(item) + 1;
-  let count = 0;
-  for (let i = pos; i < entries.length && cards.get(entries[i].cardId)?.item.id === item.id; i++) count++;
+  const count = entries.slice(pos).filter((e) => e.fromMemory && cards.get(e.cardId)?.item.id === item.id).length;
   const d = daysSinceFirst(rec);
   const when = !rec ? '' : d > 0 ? `${read ? 'gelesen' : 'gehört'} ${daysAgoText(d)}` : `heute ${read ? 'gelesen' : 'gehört'}`;
   const speakers = read ? [] : dialogSpeakers(item);
@@ -743,6 +747,7 @@ function RecallQuestion({ entry, card, answer, setAnswer, onCheck, onSkip, help,
       <div className="q-body" style={{ ...body, gap: 18 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
         <Asker card={card} mood={moodOf(graded)} />
+        {q.lead && <p className="q-hint">{q.lead}</p>}
         <DevHint ex={card.ex} kind="recall" />
         {!graded && help}
         <label className={`q-field${state}`}>
@@ -846,6 +851,7 @@ function MatchExercise({ entry, card, onCheck, help, sound, graded }) {
       <div className="q-body" style={{ ...body, gap: 18 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
         <Asker card={card} mood={moodOf(graded)} />
+        {ex.lead && <p className="q-hint">{ex.lead}</p>}
         {multi && <span className="quiz-need">Wähle {numWord(ex.correct.length)}</span>}
         {!graded && help}
         <DevHint ex={ex} kind="match" />
@@ -862,6 +868,34 @@ function MatchExercise({ entry, card, onCheck, help, sound, graded }) {
         </div>
       </div>
       <div className="lesson-cta"><Button full disabled={!sel.length || !!graded} onClick={() => onCheck({ ...gradeMatch(sel, ex.correct), selected: sel })}>Prüfen</Button></div>
+    </>
+  );
+}
+
+/* ---- „Stimmt das?“: eine Aussage, zwei Kacheln (wie die Zwischenfragen beim Hören) ---- */
+function TrueFalseExercise({ entry, card, onCheck, help, sound, graded }) {
+  const ex = card.ex;
+  const [sel, setSel] = useState(null);
+  const picked = graded ? graded.selected : sel;
+  const mark = (o) => (!graded ? (picked === o ? 'sel' : '') : o === ex.correct ? 'right' : picked === o ? 'wrong' : 'dim');
+  return (
+    <>
+      <div className="q-body" style={{ ...body, gap: 18 }}>
+        <ExerciseTop entry={entry} card={card} seenBefore={entry.mode !== 'new'} />
+        <Asker card={{ track: card.track, question: { prompt: 'Stimmt das?' } }} mood={moodOf(graded)} />
+        <p className="quiz-statement">{ex.statement}</p>
+        {!graded && help}
+        <DevHint ex={ex} kind="tf" />
+        <div className="quiz-tf q-grid-tf" role="radiogroup" aria-label="Stimmt das?">
+          {[true, false].map((o) => (
+            <button key={String(o)} type="button" role="radio" aria-checked={picked === o} aria-label={o ? 'Stimmt' : 'Stimmt nicht'}
+              className={`tile quiz-tf-btn ${o ? 'yes' : 'no'} ${mark(o)}`} disabled={!!graded} onClick={() => { setSel(o); if (sound) sounds.select(); }}>
+              <Icon name={o ? 'check' : 'x'} size={40} strokeWidth={3.4} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="lesson-cta"><Button full disabled={sel == null || !!graded} onClick={() => onCheck({ grade: sel === ex.correct ? 'good' : 'poor', hits: 0, total: 1, selected: sel })}>Prüfen</Button></div>
     </>
   );
 }
@@ -970,19 +1004,19 @@ function ReadRecall({ entry, card, rec, answer, setAnswer, onCompare }) {
   const item = card.item;
   const d = daysSinceFirst(rec);
   const n = item.keyPoints.length;
-  const meta = entry.mode === 'new' || entry.showSource ? `Gerade gelesen · ${n} Kernpunkte hinterlegt` : `Gelesen ${daysAgoText(d)} · ${n} Kernpunkte hinterlegt`;
+  const meta = card.tell ? `Gehört ${daysAgoText(d)} · ${n} Punkte zum Vergleichen` : entry.mode === 'new' || entry.showSource ? `Gerade gelesen · ${n} Kernpunkte hinterlegt` : `Gelesen ${daysAgoText(d)} · ${n} Kernpunkte hinterlegt`;
   return (
     <>
       <div style={{ ...body, gap: 18 }}>
         <ExerciseTop entry={entry} card={card} seenBefore={!entry.showSource && entry.mode !== 'new'} />
         <div className="stack kb-shrink" style={{ gap: 6 }}>
-          <span className="overline" style={{ color: 'var(--track-read-shade)' }}>Thema</span>
+          <span className="overline" style={{ color: 'var(--track-read-shade)' }}>{card.tell ? 'Erzähl mir' : 'Thema'}</span>
           <h2 style={{ font: 'var(--type-title)' }}>{item.topic}</h2>
           <p style={{ font: 'var(--type-body)', color: 'var(--text-muted)' }}>{meta}</p>
         </div>
         <DevHint ex={{}} kind="retell" />
-        <LockHint>Das Buch bleibt zu. Erzähl es frei.</LockHint>
-        <TextField value={answer} onChange={(e) => setAnswer(e.target.value)} rows={7} placeholder="Erzähl den Text so, wie du ihn jemandem erklären würdest …" hint="Reihenfolge ist egal." />
+        <LockHint>{card.tell ? 'Ohne Nachhören. Was weißt du noch?' : 'Das Buch bleibt zu. Erzähl es frei.'}</LockHint>
+        <TextField value={answer} onChange={(e) => setAnswer(e.target.value)} rows={7} placeholder={card.tell ? 'Worum ging es, und was war wichtig?' : 'Erzähl den Text so, wie du ihn jemandem erklären würdest …'} hint="Reihenfolge ist egal." />
       </div>
       <div className="lesson-cta"><Button full disabled={!answer.trim()} onClick={onCompare}>Mit Kernpunkten vergleichen</Button></div>
     </>
@@ -1038,7 +1072,8 @@ const PRAISE = ['Gemerkt!', 'Genau!', 'Sitzt!', 'Stark!', 'Richtig!'];
 const pickTitle = (list, seed) => { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; };
 const BADGE = { good: 'M5 12.5l4.5 4.5L19 7.5', partial: 'M6 12h12', poor: 'M7 7l10 10M17 7L7 17' };
 
-function FeedbackSheet({ entry, card, rec, result, combo, retryLater, onOverride, onNext }) {
+function FeedbackSheet({ entry, card, result, combo, retryLater, onOverride, onNext }) {
+  const { state, index } = useStore();
   const grade = gradeOf(result);
   const kind = card.kind;
   const ex = card.ex;
@@ -1062,8 +1097,11 @@ function FeedbackSheet({ entry, card, rec, result, combo, retryLater, onOverride
     if (grade !== 'good' && missing.length) { label = 'Fehlte noch:'; text = missing; }
   } else if (kind === 'sequence') {
     if (grade !== 'good') { label = 'So war es:'; text = ex.events; ordered = true; }
+  } else if (kind === 'tf') {
+    if (grade !== 'good' || !ex.correct) { label = 'Richtig ist:'; text = ex.solution; }
+    quote = ex.quote;
   } else if (kind === 'match') {
-    if (grade !== 'good') { label = 'Richtig war:'; text = ex.correct.join(' · '); }
+    if (grade !== 'good' || ex.solutionLabel) { label = ex.solutionLabel || 'Richtig war:'; text = ex.solution || ex.correct.join(' · '); }
     quote = ex.quote;
   } else {
     if (grade !== 'good') { label = grade === 'partial' ? 'Ganz richtig wäre:' : 'Richtig war:'; text = card.question.solution; }
@@ -1073,7 +1111,7 @@ function FeedbackSheet({ entry, card, rec, result, combo, retryLater, onOverride
   let next = null;
   if (retryLater) next = 'Die Frage kommt am Ende noch einmal.';
   else if (entry.mode === 'new' || entry.mode === 'review') {
-    const days = INTERVALS[applyGrade(rec, grade, new Date()).stage];
+    const days = INTERVALS[commitAnswer(index, state, entry, grade).events.newStage];
     next = `Nächstes Mal: ${days === 1 ? 'morgen' : `in ${days} Tagen`}`;
   }
   // Die Leiste deckt den unteren Teil ab: so viel Platz bekommt die Frage darüber zum Scrollen.
@@ -1144,8 +1182,10 @@ export function Lesson({ session, onFinish, onExit }) {
   const setEntries = (v) => { const nextList = typeof v === 'function' ? v(entriesRef.current) : v; entriesRef.current = nextList; setEntriesState(nextList); };
   const [pos, setPos] = useState(0);
   const entry = entries[pos];
-  const card = index.cards.get(entry.cardId);
-  const phaseAt = (list, i) => firstPhase(list[i], index.cards.get(list[i].cardId), list[i - 1], list[i - 1] && index.cards.get(list[i - 1].cardId));
+  const baseCard = index.cards.get(entry.cardId);
+  // Die Karte in der Form, in der diesmal gefragt wird; bleibt gleich, solange die Frage offen ist.
+  const card = useMemo(() => viewOf(index, baseCard, entry.form), [pos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const phaseAt = (list, i) => firstPhase(list, i, index.cards);
   const [phase, setPhase] = useState(() => phaseAt(session.entries, 0));
   // "Stelle anhören" benutzt: richtig zählt dann nur als teilweise (gelb).
   const [helped, setHelped] = useState(false);
@@ -1180,11 +1220,13 @@ export function Lesson({ session, onFinish, onExit }) {
       popup: state.progress.popups?.[lesson.chapter.id],
       xp: 0,
       answered: 0,
+      asked: 0,
     };
   }
 
   const s = state.settings;
   const rec = state.cards[entry.cardId];
+  const heardRec = index.byItem.get(baseCard.item.id).required.map((id) => state.cards[id]).find(Boolean);
   const tone = card.track;
   const progress = (pos + (phase === 'feedback' || phase === 'interval' ? 1 : 0)) / entries.length;
 
@@ -1216,7 +1258,7 @@ export function Lesson({ session, onFinish, onExit }) {
     update((cur) => commitAnswer(index, cur, entry, grade, now).state);
     const st = stats.current;
     st.xp += events.xp;
-    if (feldBefore.current && entry.feld) { feldBefore.current.xp += events.xp; feldBefore.current.answered += 1; }
+    if (feldBefore.current && entry.feld) { feldBefore.current.xp += events.xp; feldBefore.current.answered += 1; if (entry.mode === 'new') feldBefore.current.asked += 1; }
     // Zweite Versuche zählen nicht als eigene Karte in der Auswertung.
     if (entry.mode !== 'retry') { st.total += 1; st[grade] += 1; }
     const a = agg.current;
@@ -1273,9 +1315,9 @@ export function Lesson({ session, onFinish, onExit }) {
 
   const next = () => {
     const c = commit();
-    // Falsch beantwortet: Die Frage kommt am Ende der Runde noch einmal (ohne Intervall-Änderung).
-    if (c && c.grade === 'poor' && comesBack(entry, card)) {
-      setEntries((cur) => [...cur, { cardId: entry.cardId, mode: 'retry', showSource: false, ...(entry.feld ? { feld: entry.feld } : {}) }]);
+    // Falsch beantwortet: Sie kommt am Ende der Runde noch einmal, anders gefragt (ohne Intervall-Änderung).
+    if (c && c.grade === 'poor' && comesBack(entry, baseCard, rec)) {
+      setEntries((cur) => [...cur, retryEntry(index, c.after, entry)]);
     }
     if (c && entry.mode === 'review' && c.grade === 'good' && c.events.prevStage >= 0 && !intervalShown.current) {
       intervalShown.current = true;
@@ -1300,6 +1342,7 @@ export function Lesson({ session, onFinish, onExit }) {
         for (const [id, rec] of Object.entries(snap.cards)) { if (rec) cards[id] = rec; else delete cards[id]; }
         const p = { ...cur.progress, xp: Math.max(0, cur.progress.xp - snap.xp) };
         if (p.doneTodayDay === dayKey()) { p.doneToday = Math.max(0, p.doneToday - snap.answered); p.xpToday = Math.max(0, (p.xpToday || 0) - snap.xp); }
+        if (p.asked?.day === dayKey()) p.asked = { ...p.asked, n: Math.max(0, p.asked.n - snap.asked) };
         p.lessonsDone = { ...p.lessonsDone };
         if (snap.lessonDone) p.lessonsDone[session.lessonId] = snap.lessonDone; else delete p.lessonsDone[session.lessonId];
         p.chaptersDone = { ...p.chaptersDone };
@@ -1314,18 +1357,18 @@ export function Lesson({ session, onFinish, onExit }) {
 
   // "Nur hören/lesen": nach dem Original ist die Session vorbei.
   const sourceOnly = entry.mode === 'source';
-  const afterSource = () => (sourceOnly ? onExit() : setPhase(exercisePhase(card)));
-  const help = entry.fromMemory && card.track === 'listen'
+  const afterSource = () => (sourceOnly ? onExit() : setPhase(exercisePhase(card.kind)));
+  const help = entry.fromMemory && card.track === 'listen' && !card.tell
     ? <HelpListen key={`help-${pos}`} card={card} used={helped} onUse={() => setHelped(true)} />
     : null;
 
   // Nach dem Prüfen bleibt die Frage stehen (gesperrt, mit Markierung), die Ergebnis-Leiste fährt darüber.
   const graded = phase === 'feedback' ? result : null;
-  const qPhase = graded ? (card.kind === 'retell' ? 'keypoints' : exercisePhase(card)) : phase;
-  const retryLater = !!graded && gradeOf(graded) === 'poor' && comesBack(entry, card);
+  const qPhase = graded ? (card.kind === 'retell' ? 'keypoints' : exercisePhase(card.kind)) : phase;
+  const retryLater = !!graded && gradeOf(graded) === 'poor' && comesBack(entry, baseCard, rec);
   let view;
   if (qPhase === 'intro') {
-    view = <StoryIntro entries={entries} pos={pos} card={card} rec={rec} cards={index.cards} onNext={() => setPhase(exercisePhase(card))} />;
+    view = <StoryIntro entries={entries} pos={pos} card={baseCard} rec={rec || heardRec} cards={index.cards} onNext={() => setPhase(exercisePhase(card.kind))} />;
   } else if (qPhase === 'listen-audio') {
     view = <ListenOnly entry={entry} card={card} sourceOnly={sourceOnly} onNext={afterSource} />;
   } else if (qPhase === 'question') {
@@ -1334,12 +1377,14 @@ export function Lesson({ session, onFinish, onExit }) {
     view = <FollowUpExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
   } else if (qPhase === 'match') {
     view = <MatchExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
+  } else if (qPhase === 'tf') {
+    view = <TrueFalseExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
   } else if (qPhase === 'sequence') {
     view = <SequenceExercise key={entry.cardId + pos} entry={entry} card={card} onCheck={showFeedback} help={help} sound={s.sounds} graded={graded} />;
   } else if (qPhase === 'read-text') {
     view = <ReadText entry={entry} card={card} tts={s.tts} sourceOnly={sourceOnly} onClose={afterSource} />;
   } else if (qPhase === 'read-recall') {
-    view = <ReadRecall entry={entry} card={card} rec={rec} answer={answer} setAnswer={setAnswer} onCompare={() => { setChecks(card.item.keyPoints.map(() => false)); setPhase('keypoints'); }} />;
+    view = <ReadRecall entry={entry} card={card} rec={rec || heardRec} answer={answer} setAnswer={setAnswer} onCompare={() => { setChecks(card.item.keyPoints.map(() => false)); setPhase('keypoints'); }} />;
   } else if (qPhase === 'keypoints') {
     view = <KeyPoints entry={entry} card={card} answer={answer} checks={checks} setChecks={setChecks} onDone={keyPointsDone} graded={graded} />;
   } else if (qPhase === 'interval') {
@@ -1359,7 +1404,7 @@ export function Lesson({ session, onFinish, onExit }) {
       <div key={`${pos}-${qPhase}`} className={`phase-in${graded ? ' q-graded' : ''}`} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {view}
         {graded && (
-          <FeedbackSheet entry={entry} card={card} rec={rec} result={graded} combo={gradeOf(graded) === 'good' ? combo + 1 : 0}
+          <FeedbackSheet entry={entry} card={card} result={graded} combo={gradeOf(graded) === 'good' ? combo + 1 : 0}
             retryLater={retryLater}
             onOverride={() => setResult((r) => ({ ...r, override: !r.override }))} onNext={next} />
         )}

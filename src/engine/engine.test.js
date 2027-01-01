@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadChapters } from '../../scripts/load-chapters.mjs';
+import { loadChapters, loadFacts } from '../../scripts/load-chapters.mjs';
 import { buildIndex, pathChapters } from './content.js';
 import { applyGrade, nextStage, INTERVALS } from './srs.js';
 import { gradeListen, gradeKeyPoints, normalize } from './answer.js';
@@ -11,22 +11,30 @@ import {
   schedulePopup, pickPopup, buildPopupSession, hydrate, markLessonDone, lessonParts, isPartDone, buildPartSession,
 } from './game.js';
 import { gradeMatch, gradeSequence } from './answer.js';
-import { seedOptionalCards, groupByItem, buildReviewSession } from './game.js';
+import { buildReviewSession } from './game.js';
 
-const index = buildIndex(loadChapters());
+const index = buildIndex(loadChapters(), loadFacts());
 const at = (s) => new Date(s);
 
-test('Intervalle: gut → eine Stufe weiter, kaum etwas → Stufe 0, neu startet bei -1', () => {
-  assert.deepEqual(INTERVALS, [1, 2, 4, 8, 16, 30, 60]);
+test('Intervalle: gut → eine Stufe weiter, kaum etwas → zwei zurück, die echte Pause zählt', () => {
+  assert.deepEqual(INTERVALS, [1, 2, 4, 8, 16, 30, 60, 120, 240]);
   assert.equal(nextStage(-1, 'good'), 0);
   assert.equal(nextStage(3, 'good'), 4);
-  assert.equal(nextStage(6, 'good'), 6);
-  assert.equal(nextStage(4, 'poor'), 0);
+  assert.equal(nextStage(8, 'good'), 8);
+  assert.equal(nextStage(4, 'poor'), 2);
+  assert.equal(nextStage(1, 'poor'), 0);
+  assert.equal(nextStage(2, 'good', 180), 8); // nach 180 Tagen noch gewusst → 240
+  assert.equal(nextStage(2, 'good', 5), 3);
+  assert.equal(nextStage(5, 'poor', 180), 3);
   assert.equal(nextStage(4, 'partial'), 4);
   const now = at('2026-09-23T10:00:00');
   const r1 = applyGrade(null, 'good', now);
   assert.equal(r1.stage, 0);
   assert.equal(r1.due, '2026-09-24');
+  const long = applyGrade({ ...r1, stage: 2, last: '2026-03-20T10:00:00.000Z' }, 'good', now);
+  assert.equal(long.due, addDays('2026-09-23', 240));
+  // Noch nie gefragt, aber vor 40 Tagen gehört und gewusst
+  assert.equal(applyGrade(null, 'good', now, { since: '2026-08-14' }).due, addDays('2026-09-23', 60));
   const r2 = applyGrade({ ...r1, stage: 2 }, 'good', now);
   assert.equal(r2.due, addDays('2026-09-23', 8));
 });
@@ -35,7 +43,7 @@ test('Freiwilliges Üben verschiebt nichts – außer bei "kaum etwas"', () => {
   const now = at('2026-09-23T10:00:00');
   const rec = { stage: 3, due: '2026-10-01', first: 'x', last: 'x', reps: 3, lapses: 0, history: [] };
   assert.equal(applyGrade(rec, 'good', now, { reschedule: false }).stage, 3);
-  assert.equal(applyGrade(rec, 'poor', now, { reschedule: false }).stage, 0);
+  assert.equal(applyGrade(rec, 'poor', now, { reschedule: false }).stage, 1);
 });
 
 test('Antwortprüfung: Umlaute, Tippfehler, Mehrfach-Details', () => {
@@ -72,9 +80,9 @@ test('Level-Session spielt genau einen Teil: Original zuerst, Zähler "Teil X ·
   assert.equal(session.entries[0].showSource, true);
   assert.ok(session.entries.slice(1).every((e) => !e.showSource));
   assert.ok(session.entries.every((e) => e.cardId.startsWith('z1-umzug-d:')));
-  // 4 Fragen + die optionale Wiedersehen-Frage als letzte
-  assert.deepEqual(session.entries.map((e) => e.feld), [1, 2, 3, 4, 5].map((n) => ({ n, of: 5, part: 1, parts: 3 })));
-  assert.equal(session.entries.at(-1).cardId, 'z1-umzug-d:w1');
+  // 4 Fragen; Wiedersehen und weitere Merksachen kommen erst Tage später
+  assert.deepEqual(session.entries.map((e) => e.feld), [1, 2, 3, 4].map((n) => ({ n, of: 4, part: 1, parts: 3 })));
+  assert.ok(session.entries.every((e) => e.form));
 });
 
 test('Ringsegment = Teil: Teil geschafft füllt ein Segment, Level erst nach allen Teilen fertig', () => {
@@ -113,7 +121,7 @@ test('Nicht geschaffter Teil startet komplett neu; Gemeistertes läuft als Übun
   s = commitAnswer(index, s, { cardId: p1.cardIds[1], mode: 'new' }, 'poor', now).state;
   const again = buildLessonSession(index, s, 'z1-buero', now);
   assert.equal(again.part, 1);
-  assert.equal(again.entries.filter((e) => e.feld).length, p1.cardIds.length);
+  assert.equal(again.entries.filter((e) => e.feld).length, p1.required.length);
   assert.equal(again.entries[0].showSource, true);
   assert.equal(again.entries[0].mode, 'practice');
   assert.equal(again.entries[1].mode, 'new');
@@ -180,6 +188,11 @@ test('Herzen sind abgeschafft: alte Spielstände verlieren nur die Herz-Felder',
 test('Falsches kommt am Ende der Runde wieder, aber nicht endlos und nicht im Kurztest', () => {
   const q = index.cards.get('z1-umzug-d:q1');
   const retell = [...index.cards.values()].find((c) => c.kind === 'retell');
+  // Keine andere Form mehr frisch: in der Wiederholung kein zweiter Versuch, neu schon.
+  const now = at('2026-09-23T10:00:00');
+  const used = { stage: 1, last: '2026-09-20T10:00:00Z', forms: Object.fromEntries(q.forms.map((k) => [k, '2026-09-20'])) };
+  assert.equal(comesBack({ mode: 'review', form: 'tf' }, q, used, now), false);
+  assert.equal(comesBack({ mode: 'new', form: 'tf' }, q, used, now), true);
   for (const mode of ['new', 'review', 'practice', 'replay']) assert.equal(comesBack({ mode }, q), true, mode);
   for (const mode of ['retry', 'popup', 'source']) assert.equal(comesBack({ mode }, q), false, mode);
   assert.equal(comesBack({ mode: 'new' }, retell), true);
@@ -251,7 +264,7 @@ test('Lektion fertig → nächster Knoten current, Karten werden fällig und ers
   const d2 = at('2026-09-24T10:00:00');
   path = buildPath(index, s, d2);
   assert.equal(path[0].nodes[0].status, 'due');
-  assert.equal(dueCardIds(index, s, d2).length, index.lessons.get('z1-buero').cardIds.length);
+  assert.equal(dueCardIds(index, s, d2).length, 8); // alles fällig, aber höchstens 8 am Tag
   const due = buildDueSession(index, s, 'z1-buero', d2);
   assert.ok(due.entries.every((e) => e.mode === 'review' && !e.showSource));
   // Neue Lektion mischt fällige Wiederholungen ein (Interleaving)
@@ -300,9 +313,9 @@ test('Erledigter Teil frei gewählt: alles, nur Fragen (aus dem Gedächtnis), nu
 
   const quiz = buildPartSession(index, s, lessonId, 2, 'quiz', now);
   assert.equal(quiz.kind, 'quiz');
-  assert.deepEqual(quiz.entries.map((e) => e.cardId), parts[1].cardIds);
+  assert.deepEqual(quiz.entries.map((e) => e.cardId), parts[1].required);
   assert.ok(quiz.entries.every((e) => e.fromMemory && !e.showSource));
-  assert.deepEqual(quiz.entries.map((e) => e.mode), parts[1].cardIds.map((id) => (id.endsWith('q1') ? 'review' : 'practice')));
+  assert.deepEqual(quiz.entries.map((e) => e.mode), parts[1].required.map((id) => (id.endsWith('q1') ? 'review' : 'practice')));
 
   const src = buildPartSession(index, s, lessonId, 2, 'source', now);
   assert.equal(src.entries.length, 1);
@@ -320,43 +333,4 @@ test('Wiedersehen-Fragen: optional, zählen nicht für "Teil geschafft"', () => 
   const info = index.lessons.get('z1-buero');
   assert.ok(info.cardIds.includes('z1-kaffeekueche-d:w1'));
   assert.ok(!info.requiredIds.includes('z1-kaffeekueche-d:w1'));
-});
-
-test('Neue Wiedersehen-Fragen in geschafften Teilen werden verteilt fällig, offene Teile bleiben unberührt', () => {
-  const d1 = at('2026-09-01T10:00:00');
-  let s = initialState();
-  // Alle Pflichtfragen von z1-buero gemeistert (wie vor der Einführung der Wiedersehen-Fragen)
-  for (const id of index.lessons.get('z1-buero').requiredIds) s = commitAnswer(index, s, { cardId: id, mode: 'new' }, 'good', d1).state;
-  // Von z1-umzug nur Teil 1 halb
-  s = commitAnswer(index, s, { cardId: 'z1-umzug-d:q1', mode: 'new' }, 'good', d1).state;
-  const now = at('2026-10-17T09:00:00');
-  const seeded = seedOptionalCards(index, s, now);
-  const w = ['z1-kaffeekueche-d:w1', 'z1-buero-d2:w1', 'z1-feierabend-d:w1'];
-  assert.ok(w.every((id) => seeded.cards[id] && seeded.cards[id].stage === 0));
-  // höchstens 2 pro Tag: zwei heute, eine morgen
-  assert.deepEqual(w.map((id) => seeded.cards[id].due).sort(), ['2026-10-17', '2026-10-17', '2026-10-18']);
-  assert.equal(seeded.cards['z1-umzug-d:w1'], undefined);
-  // Das Level bleibt geschafft, der Teil geht nicht wieder auf
-  assert.equal(isLessonComplete(index, seeded, 'z1-buero'), true);
-  assert.equal(lessonSegments(index, seeded, 'z1-buero').done, 3);
-  // Kein zweites Mal
-  assert.equal(seedOptionalCards(index, seeded, now), seeded);
-  // Die fälligen erscheinen als Wiederholung mit Zwischenscreen ("aus dem Gedächtnis")
-  const session = buildReviewSession(index, seeded, now);
-  assert.ok(session.entries.some((e) => e.cardId === 'z1-kaffeekueche-d:w1' && e.mode === 'review' && e.fromMemory));
-});
-
-test('Wiederholungen bündeln die Fragen einer Geschichte (ein Zwischenscreen pro Geschichte)', () => {
-  const ids = ['z1-umzug-d:q2', 'z1-paket-d:m1', 'z1-umzug-d:q1', 'z1-paket-d:q1', 'z1-umzug-d:w1'];
-  assert.deepEqual(groupByItem(index, ids), [['z1-umzug-d:q1', 'z1-umzug-d:q2', 'z1-umzug-d:w1'], ['z1-paket-d:q1', 'z1-paket-d:m1']]);
-  const d1 = at('2026-09-23T10:00:00');
-  let s = initialState();
-  for (const id of index.lessons.get('z1-buero').cardIds) s = commitAnswer(index, s, { cardId: id, mode: 'new' }, 'good', d1).state;
-  const due = buildDueSession(index, s, 'z1-buero', at('2026-09-24T10:00:00'));
-  const items = due.entries.map((e) => index.cards.get(e.cardId).item.id);
-  // Jede Geschichte kommt genau einmal als zusammenhängender Block
-  const blocks = items.filter((id, i) => id !== items[i - 1]);
-  assert.equal(new Set(blocks).size, blocks.length);
-  // Runden bleiben kurz: ganze Geschichten, höchstens etwa 10 Fragen (13 fällig → 2 Geschichten)
-  assert.ok(due.entries.length <= 10 && due.entries.length >= 8);
 });

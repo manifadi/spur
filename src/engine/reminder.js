@@ -7,7 +7,8 @@ const WORDS = ['', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', '
 
 export function dueCount(state, now = new Date()) {
   const today = dayKey(now);
-  return Object.values(state?.cards || {}).filter((r) => r.stage >= 0 && r.due <= today).length;
+  // Höchstens 8 am Tag (engine/plan.js). Ohne Inhalte gerechnet, damit der Service Worker klein bleibt.
+  return Math.min(8, Object.values(state?.cards || {}).filter((r) => r.stage >= 0 && r.due <= today).length);
 }
 
 export function reminderDue(state, lastReminderDay, now = new Date()) {

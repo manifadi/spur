@@ -1,5 +1,7 @@
 import { addDays, dayKey, daysBetween } from './dates.js';
 import { applyGrade, isDue, XP } from './srs.js';
+import { freshForms, knownForms, markForm, pickForm } from './facts.js';
+import { MAX_PER_DAY, arrange, askedToday, heardDay, planToday } from './plan.js';
 import { itemTrack, pathChapters, pathLessons, trackSequence } from './content.js';
 
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 150, 200, 365];
@@ -9,22 +11,8 @@ export const MAX_REST_DAYS = 3;
 const REVIEWS_PER_LESSON = 3;
 const CHECKPOINT_SIZE = 6;
 const PRACTICE_SIZE = 5;
-/** Nachträglich hinzugekommene Wiedersehen-Fragen in geschafften Teilen: so viele pro Tag fällig. */
-const SEED_PER_DAY = 2;
-/** Eine Wiederholungsrunde bleibt kurz (ganze Geschichten, etwa so viele Fragen). Der Rest kommt in der nächsten Runde. */
-const ROUND_SIZE = 10;
-
-/** Ganze Gruppen (Geschichten) aufnehmen, bis die Runde voll ist; die erste immer. */
-function takeGroups(groups, max) {
-  const out = [];
-  let n = 0;
-  for (const g of groups) {
-    if (out.length && n + g.length > max) break;
-    out.push(g);
-    n += g.length;
-  }
-  return out;
-}
+/** So viele Fragen, wenn ein geschaffter Teil noch einmal gespielt wird. */
+const REPLAY_SIZE = 4;
 
 /* ------------------------------------------------------------------------ */
 /* Zustand                                                                   */
@@ -38,7 +26,7 @@ export function freshProgress() {
   return {
     xp: 0, streak: 0, longestStreak: 0, lastActiveDay: null, practicedDays: [],
     restDays: 0, restedDays: [],
-    doneToday: 0, doneTodayDay: null, xpToday: 0,
+    doneToday: 0, doneTodayDay: null, xpToday: 0, asked: { day: null, n: 0 },
     lessonsDone: {}, chaptersDone: {},
     pendingStreakBroken: null, worldStage: 1,
     popups: {}, lastPopupDay: null,
@@ -63,32 +51,6 @@ export function migrateCards(cards, renames = {}) {
     if (to && !cards[to]) { out[to] = rec; changed = true; } else out[id] = rec;
   }
   return changed ? out : cards;
-}
-
-/**
- * Nachträglich hinzugekommene optionale Fragen (Wiedersehen) in schon geschafften Teilen.
- * Solche Teile sollen nicht wieder aufgehen und samt Original neu gespielt werden. Die neuen
- * Fragen kommen stattdessen als fällige Wiederholungen dazu – wie ein Wiedersehen ein paar
- * Tage später –, verteilt auf die nächsten Tage (älteste Geschichten zuerst).
- */
-export function seedOptionalCards(index, state, now = new Date()) {
-  const today = dayKey(now);
-  const todo = [];
-  for (const lessonId of index.lessons.keys()) {
-    for (const part of lessonParts(index, lessonId)) {
-      const open = part.cardIds.filter((id) => index.cards.get(id).optional && !state.cards[id]);
-      if (!open.length || !part.required.length || !isPartDone(state, part)) continue;
-      const first = part.required.map((id) => state.cards[id]?.first).filter(Boolean).sort()[0] || now.toISOString();
-      for (const id of open) todo.push({ id, first });
-    }
-  }
-  if (!todo.length) return state;
-  todo.sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0));
-  const cards = { ...state.cards };
-  todo.forEach(({ id, first }, i) => {
-    cards[id] = { stage: 0, due: addDays(today, Math.floor(i / SEED_PER_DAY)), first, last: null, reps: 0, lapses: 0, history: [] };
-  });
-  return { ...state, cards };
 }
 
 /** Normalisiert geladenen Zustand und holt Zeitabhängiges nach (Tageswechsel, Streak-Lücke). */
@@ -158,12 +120,9 @@ export function memoryStats(index, state) {
 /* Pfad                                                                      */
 /* ------------------------------------------------------------------------ */
 
+/** Was heute dran ist (höchstens 8 am Tag, siehe plan.js), dringendste zuerst. */
 export function dueCardIds(index, state, now = new Date()) {
-  const today = dayKey(now);
-  return Object.entries(state.cards)
-    .filter(([id, r]) => index.cards.has(id) && r.stage >= 0 && isDue(r, today))
-    .sort((a, b) => (a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : a[1].stage - b[1].stage))
-    .map(([id]) => id);
+  return planToday(index, state, now);
 }
 
 export function daysSinceFirstSeen(state, cardIds, now = new Date()) {
@@ -220,7 +179,7 @@ export function lessonSegments(index, state, lessonId) {
  * Freigeschaltet ist immer genau die erste noch nicht erledigte Lektion.
  */
 export function buildPath(index, state, now = new Date()) {
-  const today = dayKey(now);
+  const plan = new Set(dueCardIds(index, state, now));
   const chapters = pathChapters(index, state.settings.track);
   // Je Spur ein eigener aktueller Knoten: Zuhören und Lesen schalten unabhängig frei.
   const currentFound = {};
@@ -232,7 +191,7 @@ export function buildPath(index, state, now = new Date()) {
       const done = isLessonComplete(index, state, lesson.id);
       let status;
       if (done) {
-        const due = info.cardIds.some((id) => { const r = state.cards[id]; return r && r.stage >= 0 && isDue(r, today); });
+        const due = info.cardIds.some((id) => plan.has(id));
         status = due ? 'due' : 'done';
       } else if (!currentFound[info.track]) { status = 'current'; currentFound[info.track] = true; } else status = 'locked';
       let label = lesson.title;
@@ -261,7 +220,8 @@ export function hasAnyProgress(state) {
 /* ------------------------------------------------------------------------ */
 /* Sessions                                                                  */
 /* ------------------------------------------------------------------------ */
-// Entry: { cardId, mode: 'new'|'review'|'practice'|'replay'|'source', showSource, fromMemory? }
+// Entry: { cardId, form, mode: 'new'|'review'|'practice'|'replay'|'source', showSource, fromMemory? }
+//  form     in welcher Form gefragt wird (facts.js), beim Zusammenstellen der Runde gewählt
 //  new      neue Karte, zählt fürs Scheduling
 //  review   fällige Wiederholung — nie mit Originaltext
 //  retry    falsch beantwortete Frage, am Ende der Runde noch einmal (nur protokolliert)
@@ -274,57 +234,72 @@ export function hasAnyProgress(state) {
 //  (zählt wie teilweise).
 
 /**
- * Kommt eine falsch beantwortete Frage am Ende der Runde noch einmal? Ja, außer beim zweiten
- * Versuch selbst und im Kurztest. Lange Nacherzählungen nur, wenn der Text neu ist.
+ * Kommt eine falsch beantwortete Frage am Ende der Runde noch einmal? Ja, wenn es dafür eine
+ * andere Form gibt, die 30 Tage nicht dran war; bei neuen Gesprächen immer (sonst wäre der Teil
+ * nicht zu schaffen). Nie beim zweiten Versuch selbst und im Kurztest.
  */
-export function comesBack(entry, card) {
-  if (!['new', 'review', 'practice', 'replay'].includes(entry.mode)) return false;
-  return card.kind !== 'retell' || entry.mode === 'new';
+export function comesBack(entry, card, rec = null, now = new Date()) {
+  if (entry.mode === 'new') return true;
+  if (!['review', 'practice', 'replay'].includes(entry.mode)) return false;
+  return freshForms(rec, card, dayKey(now)).some((k) => k !== (entry.form || card.forms[0]));
 }
 
-/** Verzahnt zwei Listen abwechselnd (Interleaving der Spuren). */
-export function interleave(a, b) {
-  const out = [];
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if (a[i] !== undefined) out.push(a[i]);
-    if (b[i] !== undefined) out.push(b[i]);
+/** Wählt für jede Frage der Runde die Form: 30 Tage nicht dieselbe, nie zweimal dieselbe hintereinander. */
+function withForms(index, state, entries, now, rng = Math.random) {
+  const today = dayKey(now);
+  let best = null;
+  // Manche Karten haben nur noch eine frische Form: ein paar Anläufe, bis keine doppelt kommt.
+  for (let t = 0; t < 12 && !(best && best.twins === 0); t++) {
+    let prev = null;
+    let twins = 0;
+    const list = entries.map((e) => {
+      if (e.mode === 'source') return e;
+      const form = pickForm(index.cards.get(e.cardId), state.cards[e.cardId], today, { prev, rng });
+      if (form === prev) twins += 1;
+      prev = form;
+      return { ...e, form };
+    });
+    if (!best || twins < best.twins) best = { list, twins };
   }
-  return out;
+  return best.list;
 }
 
-/**
- * Fragen derselben Geschichte (desselben Teils) hintereinander: in der Reihenfolge, in der
- * die Teile zuerst vorkommen, innerhalb eines Teils in Fragenreihenfolge. So kommt der
- * Zwischenscreen "Prüfen wir, was du noch … weißt" einmal pro Geschichte, nicht vor jeder Frage.
- * @returns {string[][]} Gruppen von Karten-IDs
- */
-export function groupByItem(index, ids) {
-  const groups = new Map();
-  for (const id of ids) {
-    const key = index.cards.get(id).item.id;
-    (groups.get(key) || groups.set(key, []).get(key)).push(id);
-  }
-  return [...groups.values()].map((g) => g.sort((a, b) => index.cards.get(a).qIndex - index.cards.get(b).qIndex));
+/** Zweiter Versuch am Ende der Runde: dieselbe Merksache in anderer, leichterer Form. */
+export function retryEntry(index, state, entry, now = new Date(), rng = Math.random) {
+  const card = index.cards.get(entry.cardId);
+  const form = pickForm(card, state.cards[entry.cardId], dayKey(now), { avoid: entry.form, easier: true, rng });
+  return { cardId: entry.cardId, mode: 'retry', form, showSource: false, ...(entry.feld ? { feld: entry.feld } : {}) };
 }
 
-/** Zuhören und Lesen im Wechsel, aber immer ganze Geschichten am Stück. */
-function byTrack(index, ids) {
-  const listen = ids.filter((id) => index.cards.get(id).track === 'listen');
-  const read = ids.filter((id) => index.cards.get(id).track === 'read');
-  return interleave(groupByItem(index, listen), groupByItem(index, read)).flat();
-}
-
-function reviewEntry(state, id, today) {
+function reviewEntry(state, id, today, planned = false) {
   const r = state.cards[id];
-  return { cardId: id, mode: r && r.stage >= 0 && isDue(r, today) ? 'review' : 'practice', showSource: false, fromMemory: true };
+  const review = planned || !r || (r.stage >= 0 && isDue(r, today));
+  return { cardId: id, mode: review ? 'review' : 'practice', showSource: false, fromMemory: true };
+}
+
+/** Karten, die man schon kennt, am längsten nicht gefragte zuerst; zuerst die mit einer frischen Form. */
+function restful(index, state, ids, today) {
+  const key = (id) => {
+    const r = state.cards[id];
+    return (freshForms(r, index.cards.get(id), today).length ? '0' : '1') + (r?.last || '');
+  };
+  return [...ids].map((id) => [key(id), id]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([, id]) => id);
+}
+
+/** Fragen für einen Teil, den man schon kennt: bevorzugt andere als beim letzten Mal. */
+function partCards(index, state, part, today, n = REPLAY_SIZE) {
+  const pool = part.cardIds.filter((id) => !index.cards.get(id).ex.followUp && !index.cards.get(id).tell);
+  const chosen = new Set(restful(index, state, pool, today).slice(0, n));
+  return part.cardIds.filter((id) => chosen.has(id));
 }
 
 /**
  * Feld-Session für genau einen Teil: erst das Original (Gespräch hören / Text lesen),
- * dann alle Fragen dieses Teils. Gespielt wird der erste noch offene Teil; wer einen
+ * dann die Pflichtfragen dieses Teils (Wiedersehen und weitere Merksachen kommen Tage später
+ * von selbst dazu). Gespielt wird der erste noch offene Teil; wer einen
  * Teil nicht schafft, macht ihn beim nächsten Mal komplett neu (bereits gemeisterte
  * Fragen laufen dann als "practice" mit, ohne die Intervalle zu verschieben).
- * Danach folgen bis zu 3 fällige Wiederholungen (bevorzugt aus der anderen Spur).
+ * Dazwischen kommen bis zu 3 Fragen aus dem heutigen Plan, nie zwei Themen zu lange am Stück.
  * Jede Feld-Übung trägt { feld: { n, of, part, parts } } für "Teil 2 von 4 · Frage 1 von 3".
  */
 export function buildLessonSession(index, state, lessonId, now = new Date(), mode = 'new', partN = null) {
@@ -335,18 +310,20 @@ export function buildLessonSession(index, state, lessonId, now = new Date(), mod
   const part = (partN && parts.find((p) => p.n === partN))
     || (replay ? leastRecentPart(state, parts) : nextOpenPart(index, state, lessonId))
     || parts[0];
-  const feld = part.cardIds.map((id, i) => ({
+  const ids = replay ? partCards(index, state, part, today) : part.required;
+  const feld = ids.map((id, i) => ({
     cardId: id,
     mode: replay ? 'replay' : isMastered(state.cards[id]) ? 'practice' : 'new',
     showSource: i === 0,
-    feld: { n: i + 1, of: part.cardIds.length, part: part.n, parts: parts.length },
+    feld: { n: i + 1, of: ids.length, part: part.n, parts: parts.length },
   }));
-  const otherTrack = info.track === 'listen' ? 'read' : 'listen';
-  const due = replay ? [] : dueCardIds(index, state, now).filter((id) => !info.cardIds.includes(id));
-  const picked = [...due.filter((id) => index.cards.get(id).track === otherTrack), ...due.filter((id) => index.cards.get(id).track !== otherTrack)]
-    .slice(0, REVIEWS_PER_LESSON);
-  const reviews = groupByItem(index, picked).flat().map((id) => reviewEntry(state, id, today));
-  return { kind: replay ? 'replay' : 'lesson', lessonId, part: part.n, parts: parts.length, entries: [...feld, ...reviews] };
+  const fresh = feld.filter((e) => e.mode === 'new').length;
+  const room = Math.max(0, MAX_PER_DAY - askedToday(state.progress, today) - fresh);
+  const due = replay ? [] : dueCardIds(index, state, now).filter((id) => !part.cardIds.includes(id)).slice(0, Math.min(REVIEWS_PER_LESSON, room));
+  const reviews = arrange(index, due).map((id) => reviewEntry(state, id, today, true));
+  // Zwei Fragen zum Neuen, dann Älteres dazwischen, dann der Rest: „Ich frage später nach“.
+  const mixed = [...feld.slice(0, 2), ...reviews.slice(0, 2), ...feld.slice(2), ...reviews.slice(2)];
+  return { kind: replay ? 'replay' : 'lesson', lessonId, part: part.n, parts: parts.length, entries: withForms(index, state, mixed, now) };
 }
 
 /**
@@ -360,12 +337,13 @@ export function buildPartSession(index, state, lessonId, partN, mode, now = new 
   const today = dayKey(now);
   const parts = lessonParts(index, lessonId);
   const part = parts.find((p) => p.n === partN) || parts[0];
-  const feld = (i) => ({ n: i + 1, of: part.cardIds.length, part: part.n, parts: parts.length });
+  const ids = mode === 'source' ? part.cardIds.slice(0, 1) : partCards(index, state, part, today);
+  const feld = (i) => ({ n: i + 1, of: ids.length, part: part.n, parts: parts.length });
   if (mode === 'source') {
-    return { kind: 'source', lessonId, part: part.n, parts: parts.length, entries: [{ cardId: part.cardIds[0], mode: 'source', showSource: true, feld: feld(0) }] };
+    return { kind: 'source', lessonId, part: part.n, parts: parts.length, entries: [{ cardId: ids[0], mode: 'source', showSource: true, feld: feld(0) }] };
   }
-  const entries = part.cardIds.map((id, i) => ({ ...reviewEntry(state, id, today), feld: feld(i) }));
-  return { kind: 'quiz', lessonId, part: part.n, parts: parts.length, entries };
+  const entries = ids.map((id, i) => ({ ...reviewEntry(state, id, today), feld: feld(i) }));
+  return { kind: 'quiz', lessonId, part: part.n, parts: parts.length, entries: withForms(index, state, entries, now) };
 }
 
 /** Für "Nochmal hören/lesen": der Teil, der am längsten nicht mehr dran war. */
@@ -378,24 +356,21 @@ function cardIdsOfItemIn(info, item) {
   return info.cardIds.filter((id) => id.startsWith(item.id + ':'));
 }
 
-/** Fällige Wiederholung eines Knotens, gemischt mit ein, zwei fälligen Karten der anderen Spur. */
+/** Was an einem Knoten heute dran ist, gemischt mit ein, zwei Fragen zu anderen Leuten. */
 export function buildDueSession(index, state, lessonId, now = new Date()) {
   const info = index.lessons.get(lessonId);
   const today = dayKey(now);
   const due = dueCardIds(index, state, now);
   const own = due.filter((id) => info.cardIds.includes(id));
-  // Ein, zwei fällige Karten der anderen Spur, als ganze Geschichte zwischen die eigenen Teile.
-  const other = groupByItem(index, due.filter((id) => !info.cardIds.includes(id) && index.cards.get(id).track !== info.track).slice(0, 2));
-  const ownGroups = takeGroups(groupByItem(index, own), ROUND_SIZE - other.flat().length);
-  const entries = [...ownGroups.slice(0, 1), ...interleave(other, ownGroups.slice(1))].flat().map((id) => reviewEntry(state, id, today));
-  return { kind: 'due', lessonId, entries };
+  const other = due.filter((id) => !info.cardIds.includes(id)).slice(0, 2);
+  const entries = arrange(index, [...own, ...other]).map((id) => reviewEntry(state, id, today, true));
+  return { kind: 'due', lessonId, entries: withForms(index, state, entries, now) };
 }
 
-function seenCards(index, state, filter = () => true) {
-  return Object.entries(state.cards)
-    .filter(([id, r]) => index.cards.has(id) && r.stage >= 0 && filter(id))
-    .sort((a, b) => (a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : a[1].stage - b[1].stage))
-    .map(([id]) => id);
+/** Alles schon Gefragte für freiwilliges Üben, am längsten nicht gefragte zuerst. */
+function seenCards(index, state, today, filter = () => true) {
+  const ids = Object.entries(state.cards).filter(([id, r]) => index.cards.has(id) && r.stage >= 0 && filter(id)).map(([id]) => id);
+  return restful(index, state, ids, today);
 }
 
 /** Checkpoint: gemischte Wiederholung aus allem, was bis hier gelernt wurde. */
@@ -404,27 +379,26 @@ export function buildCheckpointSession(index, state, lessonId, now = new Date())
   // Checkpoint wiederholt nur die eigene Spur, alles bis hierher.
   const order = trackSequence(index, state.settings.track, lessonId);
   const upto = new Set(order.slice(0, order.indexOf(lessonId)));
-  const ids = seenCards(index, state, (id) => upto.has(index.cards.get(id).lesson.id)).slice(0, CHECKPOINT_SIZE * 2);
-  const entries = byTrack(index, ids).slice(0, CHECKPOINT_SIZE).map((id) => reviewEntry(state, id, today));
-  return { kind: 'checkpoint', lessonId, entries };
+  const ids = seenCards(index, state, today, (id) => upto.has(index.cards.get(id).lesson.id)).slice(0, CHECKPOINT_SIZE);
+  const entries = arrange(index, ids).map((id) => reviewEntry(state, id, today));
+  return { kind: 'checkpoint', lessonId, entries: withForms(index, state, entries, now) };
 }
 
-/** "Nur Wiederholungen üben": alle fälligen Karten; ist nichts fällig, freiwillig die nächsten. */
+/** "Nur Wiederholungen üben": der heutige Plan; ist nichts dran, freiwillig ein paar andere. */
 export function buildReviewSession(index, state, now = new Date()) {
   const today = dayKey(now);
-  let ids = dueCardIds(index, state, now);
-  if (!ids.length) ids = seenCards(index, state).slice(0, PRACTICE_SIZE);
-  const listen = groupByItem(index, ids.filter((id) => index.cards.get(id).track === 'listen'));
-  const read = groupByItem(index, ids.filter((id) => index.cards.get(id).track === 'read'));
-  const entries = takeGroups(interleave(listen, read), ROUND_SIZE + 2).flat().map((id) => reviewEntry(state, id, today));
-  return { kind: 'reviews', lessonId: null, entries };
+  const due = dueCardIds(index, state, now);
+  if (!due.length) return { ...buildVoluntarySession(index, state, now), kind: 'reviews' };
+  const entries = arrange(index, due).map((id) => reviewEntry(state, id, today, true));
+  return { kind: 'reviews', lessonId: null, entries: withForms(index, state, entries, now) };
 }
 
 /** "Freiwillige Runde": ein paar bereits gelernte Karten, ohne Zwang. */
 export function buildVoluntarySession(index, state, now = new Date()) {
   const today = dayKey(now);
-  const ids = byTrack(index, seenCards(index, state).slice(0, PRACTICE_SIZE * 2)).slice(0, PRACTICE_SIZE);
-  return { kind: 'voluntary', lessonId: null, entries: ids.map((id) => reviewEntry(state, id, today)) };
+  const ids = seenCards(index, state, today, (id) => !index.cards.get(id).ex.followUp && index.cards.get(id).kind !== 'retell').slice(0, PRACTICE_SIZE);
+  const entries = arrange(index, ids).map((id) => ({ ...reviewEntry(state, id, today), mode: 'practice' }));
+  return { kind: 'voluntary', lessonId: null, entries: withForms(index, state, entries, now) };
 }
 
 /* ------------------------------------------------------------------------ */
@@ -441,17 +415,23 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
   let cards = state.cards;
   let p = { ...state.progress };
   const rec = cards[entry.cardId];
+  const card = index.cards.get(entry.cardId);
+  const form = entry.form || card.forms[0];
   events.prevStage = rec ? rec.stage : -1;
 
   if (entry.mode === 'retry' || entry.mode === 'popup') {
     // Zweiter Versuch im Feld / Kurztest aus dem Pop-up: nur protokollieren, Intervalle bleiben.
-    if (rec) cards = { ...cards, [entry.cardId]: { ...rec, history: [...(rec.history || []), { at: now.toISOString(), g: grade, m: entry.mode }].slice(-20) } };
+    if (rec) cards = { ...cards, [entry.cardId]: markForm({ ...rec, history: [...(rec.history || []), { at: now.toISOString(), g: grade, m: entry.mode }].slice(-20) }, card, form, today) };
     events.newStage = rec ? rec.stage : null;
   } else if (entry.mode !== 'replay') {
     const reschedule = entry.mode === 'new' || entry.mode === 'review';
-    const next = applyGrade(rec, grade, now, { reschedule });
-    cards = { ...cards, [entry.cardId]: next };
+    const since = rec || !card.optional ? null : heardDay(index, state, card.item.id);
+    const next = applyGrade(rec, grade, now, { reschedule, since });
+    cards = { ...cards, [entry.cardId]: markForm({ ...next, forms: knownForms(rec, card) }, card, form, today) };
     events.newStage = next.stage;
+    if (reschedule) p.asked = { day: today, n: askedToday(p, today) + 1 };
+  } else if (rec) {
+    cards = { ...cards, [entry.cardId]: markForm(rec, card, form, today) };
   }
 
   // Pop-up-Kurztest: kleine Bonus-Federn, sonst keinerlei Einfluss (kein Streak, kein Tagesziel).
@@ -488,7 +468,6 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
   let next = { ...state, cards, progress: p };
 
   // Lektion & Kapitel abschließen
-  const card = index.cards.get(entry.cardId);
   if (entry.mode === 'new' || entry.mode === 'retry') {
     const lid = card.lesson.id;
     if (!next.progress.lessonsDone[lid] && isLessonComplete(index, next, lid)) {
@@ -557,11 +536,13 @@ function hasPopupPool(index, state, chapterId) {
 }
 
 /** Kurzer Test: 3 zufällige Übungen aus dem gesamten Fragenpool der Geschichte. */
-export function buildPopupSession(index, state, chapterId, rng = Math.random) {
-  const pool = popupPool(index, state, chapterId);
+export function buildPopupSession(index, state, chapterId, rng = Math.random, now = new Date()) {
+  const all = popupPool(index, state, chapterId);
+  const rested = all.filter((id) => freshForms(state.cards[id], index.cards.get(id), dayKey(now)).length);
+  const pool = rested.length >= 3 ? rested : all;
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const entries = groupByItem(index, pool.slice(0, 3)).flat().map((id, i, a) => ({ cardId: id, mode: 'popup', showSource: false, fromMemory: true, feld: { n: i + 1, of: a.length } }));
-  return { kind: 'popup', lessonId: null, chapterId, entries };
+  const entries = arrange(index, pool.slice(0, 3)).map((id, i, a) => ({ cardId: id, mode: 'popup', showSource: false, fromMemory: true, feld: { n: i + 1, of: a.length } }));
+  return { kind: 'popup', lessonId: null, chapterId, entries: withForms(index, state, entries, now, rng) };
 }
 
 /** Nächste Lektion nach `lessonId` im Pfad (für die "… ist freigeschaltet"-Meldung). */
@@ -584,6 +565,11 @@ export function chapterNumber(index, state, chapterId) {
 /** Ab wann welche Karten wieder fällig sind (für "Die nächsten Karten werden morgen fällig"). */
 export function nextDueDay(index, state, now = new Date()) {
   const today = dayKey(now);
+  // Was heute nicht mehr drankam, wartet morgen.
+  const t = new Date(now);
+  t.setDate(t.getDate() + 1);
+  const tomorrow = planToday(index, { ...state }, t).length;
+  if (tomorrow) return { day: addDays(today, 1), count: tomorrow, inDays: 1 };
   const days = Object.entries(state.cards).filter(([id, r]) => index.cards.has(id) && r.stage >= 0 && r.due > today).map(([, r]) => r.due).sort();
   if (!days.length) return null;
   const day = days[0];

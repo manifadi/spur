@@ -11,6 +11,7 @@
     "assets": "node scripts/import-assets.mjs",
     "test": "node --test src/engine/*.test.js",
     "check:content": "node scripts/check-content.mjs",
+    "simulate": "node scripts/simulate.mjs",
     "audio": "node scripts/audio.mjs",
     "assets:scene": "node scripts/scene-assets.mjs"
   },
