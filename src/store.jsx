@@ -5,6 +5,7 @@ import { INDEX } from './content/index.js';
 import MIGRATIONS from './content/migrations.json';
 import { checkReminder } from './lib/reminders.js';
 import { syncPush } from './lib/push.js';
+import { backupSoon, syncBackup } from './lib/backup.js';
 
 const Ctx = createContext(null);
 
@@ -52,6 +53,7 @@ export function StoreProvider({ children, index = INDEX, storageKey, dev = null,
     latest.current = state;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => saveState(state, storageKey), 150);
+    if (!dev) backupSoon(() => latest.current);
     return undefined;
   }, [state]);
 
@@ -59,7 +61,7 @@ export function StoreProvider({ children, index = INDEX, storageKey, dev = null,
     const flush = () => {
       if (latest.current) saveState(latest.current, storageKey);
       if (document.visibilityState === 'visible') setState((s) => (s ? tick(s) : s));
-      else if (latest.current && !dev) syncPush(latest.current); // nach dem Üben: Push-Server weiß Bescheid
+      else if (latest.current && !dev) { syncPush(latest.current); syncBackup(latest.current); } // nach dem Üben: Push-Server weiß Bescheid, Stand gesichert
     };
     document.addEventListener('visibilitychange', flush);
     window.addEventListener('pagehide', flush);
@@ -98,8 +100,18 @@ export function StoreProvider({ children, index = INDEX, storageKey, dev = null,
     setState((s) => ({ ...initialState(), onboarded: true, settings: s.settings, progress: freshProgress() }));
   }, []);
 
+  /** Ganzen Stand austauschen (Sicherung zurückholen). Gibt den bisherigen zurück, fürs Rückgängigmachen. */
+  const replaceState = useCallback((next) => {
+    const before = latest.current;
+    const ready = hydrate(next, new Date(), MIGRATIONS.renames); // wirft eher, als etwas halb zu übernehmen
+    latest.current = ready;
+    setState(ready);
+    saveState(ready, storageKey);
+    return before;
+  }, []);
+
   if (!state) return children(null);
-  return <Ctx.Provider value={{ state, index, update, setSettings, resetProgress, dev }}>{children(state)}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, index, update, setSettings, resetProgress, replaceState, dev }}>{children(state)}</Ctx.Provider>;
 }
 
 export function useStore() {

@@ -5,6 +5,7 @@ import { Switch } from '../ds/core.jsx';
 import { Mascot, SpeechBubble } from '../ds/feedback.jsx';
 import { Icon } from '../ds/Icon.jsx';
 import { ProgressBar } from '../ds/progress.jsx';
+import { RestoreSheet } from './Backup.jsx';
 import { MiroRig } from '../world/MiroRig.jsx';
 import { requestNotificationPermission, registerBackgroundReminder, notificationsSupported } from '../lib/reminders.js';
 import { sounds } from '../lib/sound.js';
@@ -60,6 +61,7 @@ export function Onboarding({ onDone }) {
   const [goal, setGoal] = useState(3);
   const [reminder, setReminder] = useState(null);
   const [note, setNote] = useState(null);
+  const [restore, setRestore] = useState(false);
   const tap = () => { if (state.settings.sounds) sounds.select(); };
 
   const toggleReminder = async (on) => {
@@ -97,6 +99,7 @@ export function Onboarding({ onDone }) {
           </div>
           <div style={{ width: '100%', ...rise(800) }}>
             <Button full onClick={() => { tap(); setStep(1); }}>Los geht’s</Button>
+            <Button variant="ghost" size="md" full style={{ marginTop: 8 }} onClick={() => { tap(); setRestore(true); }}>Ich war schon einmal hier</Button>
           </div>
         </div>
       )}
@@ -166,6 +169,7 @@ export function Onboarding({ onDone }) {
           </div>
         </div>
       )}
+      <RestoreSheet open={restore} onClose={() => setRestore(false)} onDone={() => { setRestore(false); onDone(null); }} />
     </div>
   );
 }

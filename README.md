@@ -340,9 +340,18 @@ Unabhängig vom Pfad-Scheduling (`src/engine/game.js`, `schedulePopup` / `pickPo
 ## Daten & Datenschutz
 
 - Alles liegt in IndexedDB auf dem Gerät (Fallback: localStorage). Schrift (Nunito), Icons
-  (Lucide) und Vorlese-Audios sind mitgebündelt. Einzige Ausnahme sind die Push-Erinnerungen (siehe unten), und
-  der Service Worker cacht alles für die Offline-Nutzung.
+  (Lucide) und Vorlese-Audios sind mitgebündelt. Ausnahmen sind die Push-Erinnerungen und die Sicherung (beide freiwillig, siehe unten).
+  Der Service Worker cacht alles für die Offline-Nutzung.
 - „Fortschritt zurücksetzen“ löscht Karten, Intervalle, Federn und Streak. Die Einstellungen bleiben.
+- **Sicherung** (freiwillig, Profil → „Sicherung“): Der Stand wird am Gerät gepackt und mit AES-GCM
+  verschlüsselt (`src/engine/backup.js`). Schlüssel und Ablage-Nummer entstehen beide aus dem
+  20-stelligen Code (95 Bit Zufall, ein Prüfzeichen). Der Server (`api/backup.js`, Regeln in
+  `src/engine/vault.js`, Upstash Redis) kennt nur Nummer und Block, nie Code oder Inhalt. Der Name
+  wird vorher entfernt. Er hebt neben der aktuellen eine ältere Fassung auf (höchstens wöchentlich
+  getauscht) und löscht beides zwei Jahre nach der letzten Sicherung oder beim Ausschalten.
+  Überschrieben wird nur die Fassung, die das Gerät zuletzt gesehen hat; sonst fragt die App.
+  Ohne Code ist die Sicherung nicht lesbar. Daneben gibt es eine unverschlüsselte Datei zum
+  Speichern und Laden. Im Dev-Server liegt die Ablage im Arbeitsspeicher (`vite.config.js`).
 - Erinnerungen kommen per **Web Push** (`api/push/[action].js`, Logik in `src/engine/nudge.js`):
   Das Handy schickt dem Push-Server eine kleine Zusammenfassung (Erinnerungszeit, Zeitzone, zuletzt
   geübt, übliche Übungszeiten, Serie, fällige Karten, Namen/Orte der bekannten Leute — keine

@@ -8,6 +8,8 @@ import { notificationsSupported, requestNotificationPermission, registerBackgrou
 import { ttsSupported } from '../lib/tts.js';
 import { cleanName, withName } from '../engine/name.js';
 import { rhythmOf } from '../engine/rhythm.js';
+import { useBackup } from '../lib/backup.js';
+import { BackupSheet, RestoreSheet, when } from './Backup.jsx';
 import { enablePush, disablePush, testPush, pushSupported } from '../lib/push.js';
 
 const TIMES = [
@@ -48,7 +50,11 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
   useEffect(() => { if (open) { setView(start); setGoal(s.dailyGoal); setName(s.name || ''); setPermNote(null); } }, [open, start]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Direkt als Unterseite geöffnet (Profil-Tab): Zurück schließt das Sheet.
+  const backedUp = useBackup();
   const back = () => (start === 'main' ? setView('main') : onClose());
+
+  if (view === 'backup') return <BackupSheet open={open} onClose={back} onRestore={() => setView('restore')} />;
+  if (view === 'restore') return <RestoreSheet open={open} onClose={() => setView('backup')} onDone={() => setView('backup')} />;
 
   if (view === 'goal') {
     return (
@@ -132,7 +138,7 @@ export function SettingsSheet({ open, onClose, start = 'main' }) {
     return (
       <Sheet open={open} contentKey={view} title="Wirklich zurücksetzen?" onClose={back}>
         <p style={{ font: 'var(--type-body-l)', color: 'var(--text-ink)', marginTop: -8 }}>
-          {streak > 1 ? `Alle Karten, ihre Intervalle und dein Streak von ${streak} Tagen verschwinden.` : 'Alle Karten und ihre Intervalle verschwinden.'} Der Pfad fängt wieder bei Kapitel 1 an.
+          {streak > 1 ? `Alle Karten, ihre Intervalle und dein Streak von ${streak} Tagen verschwinden.` : 'Alle Karten und ihre Intervalle verschwinden.'} Der Pfad fängt wieder bei Kapitel 1 an.{backedUp ? ' Auch deine Sicherung beginnt dann neu.' : ''}
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--state-wrong-soft)', borderRadius: 'var(--radius-md)', padding: '14px 16px' }}>
           <span style={{ color: 'var(--spur-coral-shade)', display: 'inline-flex' }}><Icon name="alert-triangle" /></span>
@@ -160,6 +166,7 @@ export function ProfileBody({ onView }) {
   const setView = onView;
   const trackLabel = TRACKS.find((t) => t.v === s.track)?.title;
   const p = state.progress;
+  const backup = useBackup();
   const learned = Object.keys(state.cards || {}).length;
   return (
       <div className="stack" style={{ gap: 18 }}>
@@ -169,7 +176,7 @@ export function ProfileBody({ onView }) {
           </span>
           <span className="stack" style={{ gap: 2 }}>
             <span style={{ font: 'var(--weight-black) 24px/1.15 var(--font-display)', color: 'var(--text-ink)' }}>{s.name || 'Du'}</span>
-            <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>Alles bleibt auf diesem Gerät</span>
+            <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>{backup ? `Gesichert: ${when(backup.at)}` : 'Liegt nur auf diesem Gerät'}</span>
           </span>
         </div>
 
@@ -210,6 +217,10 @@ export function ProfileBody({ onView }) {
         <section className="stack" style={{ gap: 10 }}>
           <h3 style={groupTitle}>App</h3>
           <div style={box}>
+            <button type="button" style={boxRow} onClick={() => setView('backup')}>
+              <span style={rowLabel}>Sicherung</span>
+              <span style={{ ...rowValue, ...(backup?.problem && { color: 'var(--spur-coral-shade)' }) }}>{backup?.problem === 'anderes' ? 'Bitte ansehen' : backup?.problem ? 'Wartet' : backup ? 'An' : 'Aus'}<Icon name="chevron-right" /></span>
+            </button>
             {ttsSupported() && (
               <div style={{ ...boxRow, cursor: 'default' }}>
                 <span style={rowLabel}>Miro liest vor</span>

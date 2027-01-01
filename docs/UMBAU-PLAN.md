@@ -10,6 +10,11 @@ aktualisiert und committet.
 
 ## Stand
 
+- **2027-01-01, nachts: Masterplan Phase 3 fertig.** Verschlüsselte Sicherung mit Code
+  (`engine/backup.js`, `engine/vault.js`, `lib/backup.js`, `api/backup.js`) und Datei zum Speichern
+  und Laden (`screens/Backup.jsx`). Im Browser getestet: alles gelöscht, Code eingegeben, Stand
+  identisch. Am Handy noch offen: Sicherung einschalten (Profil → „Sicherung“) und Code notieren.
+  Nächster Schritt: Phase 4 (Zeit und Wiedersehen, Probelauf mit Emre).
 - **2027-01-01, abends: Masterplan Phase 2 fertig.** Merksachen statt Fragen (`facts.js`, Inhalte in
   `src/content/facts/`), Tagesplan mit höchstens 8 Fragen (`plan.js`), 9 Abstände bis 240 Tage
   (`srs.js`), alle 102 Gespräche und Texte aufgestockt, Simulator (`npm run simulate`).

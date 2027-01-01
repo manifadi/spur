@@ -57,7 +57,7 @@ Verhalten, das du im Alltag brauchst, und holen später deine echten Leute dazu 
 | Push kommt selten | GitHub startet den Takt nur 3–5-mal am Tag statt 48-mal, das Zeitfenster ist 90 Minuten | 1.2 |
 | Figuren ohne Leben | Jedes Gespräch steht für sich, Wiedersehen kennt die vergangene Zeit nicht | 4 |
 | Halbes Jahr Pause bricht alles | Abstände enden bei 60 Tagen, danach ist alles gleichzeitig fällig | 2.3, 4.3 |
-| Stand kann verloren gehen | Liegt nur auf dem Handy, ohne Sicherung | 3 |
+| Stand kann verloren gehen | Lag nur auf dem Handy, ohne Sicherung | 3 (fertig) |
 | Leon ist dein „Enkel“, Oma Ilse deine „Großmutter“ | Fehler in `world.json` | 1.4 |
 
 ---
@@ -246,8 +246,12 @@ Formen hintereinander.
 
 ### Phase 3 · Sicherung (1 Sitzung)
 
-- [ ] **3.1 Automatische Sicherung**, am Handy verschlüsselt, mit Wiederherstellungs-Code.
-- [ ] **3.2 Export und Import als Datei** in den Einstellungen.
+- [x] **3.1 Automatische Sicherung**, am Handy verschlüsselt, mit Wiederherstellungs-Code.
+  *Stand 1.1.2027:* Einschalten unter Profil → „Sicherung“. Gesichert wird beim Verlassen der App
+  und nach 20 Sekunden Ruhe. Der Name bleibt am Handy. Zurückholen dort oder beim ersten Start
+  über „Ich war schon einmal hier“. Üben zwei Geräte mit einem Code, fragt SPUR, welcher Stand gilt.
+- [x] **3.2 Export und Import als Datei** in den Einstellungen.
+  *Stand 1.1.2027:* Im selben Blatt. Die Datei ist lesbar und enthält deinen Namen.
 
 *Fertig, wenn* du die App löschst, neu installierst und mit dem Code alles wieder da ist.
 
