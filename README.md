@@ -37,6 +37,7 @@ npm run build          # Produktions-Build nach dist/
 npm run preview        # Build lokal ansehen (mit Service Worker)
 npm test               # Tests der Spaced-Repetition- und Spiel-Logik
 npm run check:content  # Inhalte prüfen (Schema + jede Musterlösung wird erkannt)
+npm run simulate       # 365 Tage mit verschiedenen Nutzern durchspielen, prüft die Regeln des Fragensystems
 npm run assets:scene   # Figuren/Orte aus design-assets/raw/ freistellen → WebP (nur Mac, siehe design-assets/STIL.md)
 ```
 
@@ -149,10 +150,10 @@ Datei, liest die Gerätestimme.
 
 | Prinzip | Umsetzung |
 |---|---|
-| Spaced Repetition (Ebbinghaus) | Intervalle 1 · 2 · 4 · 8 · 16 · 30 · 60 Tage. Gut erinnert → eine Stufe weiter, teilweise → Stufe bleibt, kaum etwas → Stufe 0. Neue Karten starten bei Stufe −1 (sofort fällig). `src/engine/srs.js` |
+| Spaced Repetition (Ebbinghaus) | Intervalle 1 · 2 · 4 · 8 · 16 · 30 · 60 · 120 · 240 Tage. Gut erinnert → eine Stufe weiter (nach einer langen Pause zählt die echte Pause), teilweise → Stufe bleibt, kaum etwas → zwei Stufen zurück. Neue Karten starten bei Stufe −1 (sofort fällig). `src/engine/srs.js` |
 | Retrieval Practice | Fällige Wiederholungen zeigen nie den Originaltext, nur Frage bzw. Thema. Erst nach der Antwort kommt das Original als Gedächtnisstütze. Wer bei einer Hör-Frage die passende Stelle nachhört, bekommt höchstens „richtig mit Hilfe“ (zählt wie teilweise). |
 | Desirable Difficulty (Bjork) | Kapitel werden länger und dichter: von 3 Details in 2 Sätzen bis zu 6 Details in Gesprächen mit mehreren Personen, von 3 bis zu 6 Kernpunkten. Ab Kapitel 3 gemischte Checkpoints. |
-| Interleaving | Neue Lektionen mischen bis zu 3 fällige Karten der anderen Spur ein. Folgefragen zu einem Gespräch kommen erst später in der Session („Ich frage später nach“). Bei „Beides“ wechseln sich die Kapitel ab. Gemischt wird nach ganzen Geschichten: Die Fragen zu einem Gespräch kommen am Stück, mit einem Zwischenscreen pro Geschichte. |
+| Interleaving | Neue Lektionen mischen bis zu 3 fällige Karten der anderen Spur ein. Folgefragen zu einem Gespräch kommen erst später in der Session („Ich frage später nach“). Bei „Beides“ wechseln sich die Kapitel ab. In Wiederholungen kommen höchstens zwei Fragen am Stück zu derselben Person; über der Frage steht, um wen es geht. |
 | Transfer in den Alltag | Zu jedem Gespräch gibt es eine **Wiedersehen**-Frage: „Eine Woche später triffst du Emre. Was fragst du ihn?“ Nur eine Antwort greift auf, was er wirklich erzählt hat, die anderen sind falsch erinnerte Details („Riemen“ statt „Nadel“). Als eigene Karte kommt sie Tage später wieder, also genau dann, wenn man die Person im echten Leben wiedersehen würde. |
 
 Antwortprüfung beim Zuhören: Groß-/Kleinschreibung und Umlaute werden normalisiert. Ein
@@ -231,34 +232,27 @@ gebracht hat.
 
 **Wiedersehen-Fragen** (`detail_match` mit `followUp: true`, id `w1`, immer die letzte Frage eines
 Gesprächs): Die Person (`meet`) erscheint als Porträt, die Antworten sind Sprechblasen. Sie sind
-optional: Für „Teil geschafft“ zählen sie nicht mit, damit ein falsch getipptes Wiedersehen kein
-Level blockiert. Bei Spielständen von vor ihrer Einführung gehen schon geschaffte Teile deshalb
-nicht wieder auf: Beim Start werden ihre Wiedersehen-Fragen zu fälligen Wiederholungen, höchstens
-zwei pro Tag, älteste Geschichten zuerst (`seedOptionalCards` in `src/engine/game.js`).
+optional und kommen frühestens zwei Tage nach dem Gespräch.
 
-**Wiederholungsrunden** bleiben kurz: ganze Geschichten, insgesamt etwa 10 Fragen. Was übrig ist,
-bleibt fällig und kommt in der nächsten Runde. Die große Intervall-Animation („der Abstand
-verdoppelt sich“) gibt es nur bei der ersten richtigen Wiederholung einer Runde, danach steht
-„Nächstes Mal: in 8 Tagen“ direkt im Feedback.
+**Merksachen:** Gemerkt wird eine Sache („Thomas kam erst um zehn“), nicht eine Frage. Jede
+Merksache lässt sich in mehreren Formen abfragen: Stimmt das?, Auswahl, Lücke, Was passt nicht?,
+Wer war’s?, frei antworten, Satz ergänzen. Dieselbe Form kommt frühestens nach 30 Tagen wieder,
+nie zweimal direkt hintereinander; wer sicher ist, bekommt schwerere (`src/engine/facts.js`).
+Die Angaben stehen in `src/content/facts/<kapitel>.json`:
 
-**Beim Antworten:** Enter prüft eine Freitext-Antwort (Umschalt+Enter für eine neue Zeile).
-„Weiß ich nicht mehr“ zählt wie „kaum etwas“, ohne dass man Unsinn tippen muss. Der Hinweis „Der
-Originaltext bleibt aus“ steht nur bei der ersten Freitext-Frage einer Runde.
+```jsonc
+{ "z6-beispiel-d": [
+  { "id": "q1", "g": "kern" /* | "detail" | "beiwerk" */,   // bestehende Frage aus dem Kapitel
+    "satz": "Tamara zieht {nach Graz}.", "falsch": ["nach Wien", "nach Linz", "nach Wels"] },
+  { "id": "f1", "g": "detail", "satz": "…{…}…", "falsch": ["…", "…", "…"],   // neue Merksache
+    "frage": "…?", "antworten": [["…"]], "zitat": "wörtlich aus dem Text",
+    "wer": ["Wer …?", "Name"], "ueberholtDurch": "anderes-gespraech-d:q2" }
+] }
+```
 
-Ein Teil ist geschafft, wenn alle seine Fragen gemeistert sind, also mindestens teilweise
-richtig beantwortet. Ist eine Frage daneben, kommt am Ende der Runde ein zweiter Versuch. Er
-ändert kein Intervall. Klappt auch der nicht, wird der Teil beim nächsten
-Mal komplett neu gespielt, samt Original. Schon gemeisterte Fragen laufen dabei nur als Übung
-mit. Erst wenn alle Teile geschafft sind, ist das Level fertig und das nächste schaltet frei.
-Jede Frage hat ihren eigenen Spaced-Repetition-Verlauf.
-
-| Typ | Übung | Anteil |
-|---|---|---|
-| `recall_text` mit `answers` | Freitext, automatisch geprüft | Großteil (Kernmechanik) |
-| `recall_text` ohne `answers` (id `retell`) | Text frei nacherzählen, Selbstbewertung über `keyPoints` | jeder Lesetext |
-| `sequence_events` | 3–4 Ereignisse in die richtige Reihenfolge tippen | gelegentlich |
-| `detail_match` | Antwort-Chips, eine oder mehrere richtig | gelegentlich |
-| `detail_match` mit `followUp` | Wiedersehen: Worauf sprichst du die Person an? | eine pro Gespräch (optional) |
+**Tagesplan** (`src/engine/plan.js`): höchstens 8 Fragen am Tag, Kern vor Detail vor Beiwerk. Was
+übrig ist, wartet; Beiwerk, das über 90 Tage wartet, wird still abgelegt. Überholte Merksachen
+werden nicht mehr gefragt. `npm run simulate` prüft das über 365 Tage mit fünf Nutzertypen.
 
 Am Knoten zeigt ein **Segment-Ring** den Stand: ein Bogen pro Teil. Geschaffte Teile sind voll
 in der Spurfarbe, offene grau. Nach einem geschafften Teil füllt sich das Segment auf dem

@@ -7,7 +7,7 @@
 // Checkpoint. Über das 🧪-Menü springt man direkt in jede Situation.
 //
 // main.jsx lädt diese Datei nur im Dev-Server; im Build (Vercel) fällt sie komplett weg.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import App from '../App.jsx';
 import { CHAPTERS, FACTS } from '../content/index.js';
 import { buildIndex } from '../engine/content.js';
@@ -67,7 +67,23 @@ function learned(s, lessonIds, due, { except = [] } = {}) {
 
 const ALL_LEVELS = ['test-gespraeche', 'test-flohmarkt', 'test-streit', 'test-texte'];
 
+/** Runde, in der jede Frageform einmal vorkommt (docs/MASTERPLAN.md 4.1). */
+function allForms() {
+  const cards = [...INDEX.cards.values()];
+  const used = new Set();
+  const entries = ['tf', 'choice', 'cloze', 'write', 'odd', 'who', 'recall', 'first', 'next', 'last', 'order', 'meet', 'retell'].map((form) => {
+    const fits = (c) => c.forms.includes(form) && !used.has(c.id) && !(form === 'retell' && !c.tell);
+    const card = cards.find((c) => fits(c) && !entriesOf(used, c.item.id)) || cards.find(fits);
+    if (card) used.add(card.id);
+    return card && { cardId: card.id, mode: 'review', form, showSource: false, fromMemory: true };
+  }).filter(Boolean);
+  return { kind: 'reviews', lessonId: null, entries };
+}
+const entriesOf = (used, itemId) => [...used].some((id) => INDEX.cards.get(id).item.id === itemId);
+
 const SCENARIOS = [
+  { id: 'formen', title: 'Alle Frageformen', desc: 'Eine Runde mit jeder Form: Stimmt das?, Auswahl, Lücke, Satz ergänzen, Was passt nicht?, Wer war’s?, frei antworten, Reihenfolge, Wiedersehen, Erzähl mir.',
+    make: () => learned(fresh(), ALL_LEVELS, 0), session: allForms },
   { id: 'neu', title: 'Neu anfangen', desc: 'Nichts gelernt. Hören mit Zwischenfragen, alle Fragetypen, richtig/teilweise/falsch, zweiter Versuch, Teil-Ring.',
     make: () => fresh() },
   { id: 'faellig', title: 'Alles fällig', desc: 'Alle Level erledigt und heute fällig: Zwischenscreen „Prüfen wir …“, „Stelle anhören“ (gelb), Intervall-Schritt nach richtiger Wiederholung.',
@@ -118,6 +134,7 @@ function DevPanel({ restart }) {
   const apply = (sc) => {
     // Der eingetragene Name bleibt, damit sich die Anrede in jeder Situation testen lässt.
     update((cur) => { const s = tick(sc.make()); return { ...s, settings: { ...s.settings, name: cur.settings.name } }; });
+    dev.first.current = sc.session ? sc.session() : null;
     setOpen(false);
     restart();
   };
@@ -154,8 +171,9 @@ function DevPanel({ restart }) {
 
 export function TestApp() {
   const [hints, setHints] = useState(() => { try { return localStorage.getItem('spur-test-hints') !== '0'; } catch { return true; } });
+  const first = useRef(null);
   const toggle = (v) => { setHints(v); try { localStorage.setItem('spur-test-hints', v ? '1' : '0'); } catch { /* egal */ } };
   return (
-    <App index={INDEX} storageKey={KEY} dev={{ hints, setHints: toggle }} initial={fresh} DevPanel={DevPanel} />
+    <App index={INDEX} storageKey={KEY} dev={{ hints, setHints: toggle, first }} initial={fresh} DevPanel={DevPanel} />
   );
 }

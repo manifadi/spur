@@ -208,13 +208,14 @@ Aufwand in Sitzungen. Neue Screens kommen **zuerst in Figma** und werden dort ab
 
 - [x] **1.1 Antworten neu mischen**, bei jedem Auftritt, auch Zwischenfragen und Reihenfolgen.
   Innerhalb eines Versuchs bleibt die Anordnung stehen.
-- [ ] **1.2 Push zuverlässig machen.** Takt alle 15 Minuten über Upstash QStash (gratis: 1.000
+- [x] **1.2 Push zuverlässig machen.** Takt alle 15 Minuten über Upstash QStash (gratis: 1.000
   Nachrichten am Tag, wir brauchen 96). Verpasste Fenster werden bis zu 3 Stunden nachgeholt.
   GitHub bleibt als Reserve; es schaltet Zeitpläne nach 60 Tagen ohne Aktivität ab.
   *Braucht dich:* QStash in Vercel bestätigen.
   *Stand 1.1.2027:* Code fertig (Nachholen bis 3 Stunden, dynamische Zeiten, Server legt den
   QStash-Zeitplan selbst an). QStash ist im Gratis-Tarif angelegt (Frankfurt) und mit dem
-  Projekt verbunden. Ob der Takt läuft, zeigt `/api/push/status`.
+  Projekt verbunden. Der erste automatische Weckruf kam am 1.1.2027 um 14:45. Ob der Takt
+  läuft, zeigt `/api/push/status`.
 - [x] **1.3 Herzen entfernen.** Falsches kommt am Ende der Runde noch einmal. Die Belohnung
   „unendlich Herzen“ bei Serien-Meilensteinen wird durch Federn und einen Ruhetag ersetzt.
 - [x] **1.4 Beziehungen korrigieren:** Leon wird Oma Ilses Enkel und dein Cousin. Alle 37 prüfen.
@@ -224,18 +225,24 @@ jeweils mindestens 2 Mitteilungen ankommen.
 
 ### Phase 2 · Das neue Fragensystem (3–4 Sitzungen)
 
-- [ ] **2.1 Datenmodell Merksachen** mit Gewicht, Frageformen, falschen Antworten und „überholt
+- [x] **2.1 Datenmodell Merksachen** mit Gewicht, Frageformen, falschen Antworten und „überholt
   durch“. Bestehende Fragen werden übernommen, dein Verlauf wandert mit.
-- [ ] **2.2 Auswahl** nach den Regeln in 4.2, dazu neue Formen: Wer war’s?, Was passt nicht?,
+- [x] **2.2 Auswahl** nach den Regeln in 4.2, dazu neue Formen: Wer war’s?, Was passt nicht?,
   Erzähl mir.
-- [ ] **2.3 Abstände** nach 4.3.
-- [ ] **2.4 Bestand aufstocken**: alle 69 Gespräche und 33 Texte auf 6–10 Merksachen, zusammen
+- [x] **2.3 Abstände** nach 4.3.
+- [x] **2.4 Bestand aufstocken**: alle 69 Gespräche und 33 Texte auf 6–10 Merksachen, zusammen
   rund 800. Neue Aufnahmen sind dafür nicht nötig. Reihenfolge: zuerst, was bei dir bald fällig ist.
-- [ ] **2.5 Simulator**: spielt 365 Tage mit verschiedenen Nutzern durch (täglich, lückenhaft,
+- [x] **2.5 Simulator**: spielt 365 Tage mit verschiedenen Nutzern durch (täglich, lückenhaft,
   halbes Jahr weg) und prüft die Regeln automatisch.
 
 *Fertig, wenn* der Simulator keine gleiche Frage in gleicher Form innerhalb von 30 Tagen findet,
 kein Tag mehr als 8 Fragen hat und dein bisheriger Fortschritt vollständig da ist.
+
+*Stand 1.1.2027:* Fertig. 806 Merksachen in je mindestens vier Formen (dazu je Gespräch ein Wiedersehen und je Gespräch oder
+Text eine Nacherzählung). Simulator: 5 Nutzertypen × 3 Durchläufe × 365 Tage ohne Regelverstoß.
+Zwei bewusste Ausnahmen: Nacherzählen eines neuen Textes darf man in derselben Runde ein zweites
+Mal versuchen, und bei sehr vergesslichen Nutzern stehen selten (2–4× im Jahr) zwei gleiche
+Formen hintereinander.
 
 ### Phase 3 · Sicherung (1 Sitzung)
 

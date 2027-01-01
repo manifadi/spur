@@ -115,8 +115,9 @@ function startRoute(index, state) {
 }
 
 function Main() {
-  const { state, index, update } = useStore();
-  const [route, setRoute] = useState(() => startRoute(index, state));
+  const { state, index, update, dev } = useStore();
+  // dev.first: Runde, mit der das Testlevel direkt startet.
+  const [route, setRoute] = useState(() => (dev?.first?.current ? { name: 'lesson', session: dev.first.current, key: 1 } : startRoute(index, state)));
   const [queue, setQueue] = useState([]);
 
   const home = useCallback((extra = {}) => setRoute({ name: 'home', ...extra }), []);

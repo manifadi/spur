@@ -32,14 +32,18 @@ function exercisePhase(kind) {
   return { recall: 'question', retell: 'read-recall' }[kind] || kind;
 }
 
+const INTRO_FROM = 3;
+
 function firstPhase(entries, pos, cards) {
   const entry = entries[pos];
   const card = cards.get(entry.cardId);
   // Neue Gespräche: erst nur zuhören, neue Texte: erst lesen. Danach die Übung.
   // Wiederholungen und weitere Übungen desselben Feldes starten direkt bei der Übung.
   if (entry.showSource) return card.track === 'read' ? 'read-text' : 'listen-audio';
-  // Fragen zu einer früheren Geschichte: beim ersten Mal in der Runde ein Zwischenscreen.
-  if (entry.fromMemory && !entries.slice(0, pos).some((e) => e.fromMemory && cards.get(e.cardId).item.id === card.item.id)) return 'intro';
+  // Mehrere Fragen zu derselben früheren Geschichte: einmal ein Zwischenscreen.
+  // In gemischten Runden (ein, zwei Fragen je Geschichte) steht stattdessen über der Frage, um wen es geht.
+  const same = (e) => e.fromMemory && cards.get(e.cardId).item.id === card.item.id;
+  if (entry.fromMemory && !entries.slice(0, pos).some(same) && entries.filter(same).length >= INTRO_FROM) return 'intro';
   return exercisePhase(kindOf(card, entry.form));
 }
 
@@ -91,12 +95,20 @@ function FeldCounter({ feld, style }) {
   );
 }
 
-/** Badge links, Zähler "Teil X · Frage Y von Z" rechts. */
+/** "Paul und Aylin · Die Reiseplanung"; bei „Wer war’s?“ nur der Titel, sonst wäre die Antwort verraten. */
+function aboutWhom(card) {
+  const names = card.track === 'read' || card.form === 'who' ? [] : dialogSpeakers(card.item).map((s) => s.name);
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names.at(-1)}` : names[0];
+  // Beim Nacherzählen steht der Titel schon groß darunter.
+  return [who, card.kind !== 'retell' && card.item.title].filter(Boolean).join(' · ');
+}
+
+/** Badge links, Zähler "Teil X · Frage Y von Z" rechts. Ohne Zähler: darunter, um welche Geschichte es geht. */
 function ExerciseTop({ entry, card, seenBefore }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
       <CardBadge entry={entry} card={card} seenBefore={seenBefore} />
-      {entry.feld ? <FeldCounter feld={entry.feld} /> : <span style={{ font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>{card.item.title}</span>}
+      {entry.feld ? <FeldCounter feld={entry.feld} /> : <span style={{ flexBasis: '100%', font: 'var(--type-label)', fontWeight: 700, color: 'var(--text-muted)' }}>{aboutWhom(card)}</span>}
     </div>
   );
 }
