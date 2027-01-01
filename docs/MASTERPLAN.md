@@ -213,7 +213,8 @@ Aufwand in Sitzungen. Neue Screens kommen **zuerst in Figma** und werden dort ab
   GitHub bleibt als Reserve; es schaltet Zeitpläne nach 60 Tagen ohne Aktivität ab.
   *Braucht dich:* QStash in Vercel bestätigen.
   *Stand 1.1.2027:* Code fertig (Nachholen bis 3 Stunden, dynamische Zeiten, Server legt den
-  QStash-Zeitplan selbst an). Offen ist nur die Bestätigung, danach `/api/push/status` prüfen.
+  QStash-Zeitplan selbst an). QStash ist im Gratis-Tarif angelegt (Frankfurt) und mit dem
+  Projekt verbunden. Ob der Takt läuft, zeigt `/api/push/status`.
 - [x] **1.3 Herzen entfernen.** Falsches kommt am Ende der Runde noch einmal. Die Belohnung
   „unendlich Herzen“ bei Serien-Meilensteinen wird durch Federn und einen Ruhetag ersetzt.
 - [x] **1.4 Beziehungen korrigieren:** Leon wird Oma Ilses Enkel und dein Cousin. Alle 37 prüfen.
