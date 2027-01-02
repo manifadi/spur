@@ -5,6 +5,10 @@ const modules = import.meta.glob('./chapters/*.json', { eager: true, import: 'de
 // Merksachen je Gespräch/Text (mehr Fragen, mehrere Formen), siehe src/engine/facts.js.
 const facts = import.meta.glob('./facts/*.json', { eager: true, import: 'default' });
 
+// Lebensstränge der engen Freunde, siehe src/engine/leben.js.
+const leben = import.meta.glob('./leben/*.json', { eager: true, import: 'default' });
+
 export const CHAPTERS = Object.values(modules);
 export const FACTS = Object.assign({}, ...Object.values(facts));
-export const INDEX = buildIndex(CHAPTERS, FACTS);
+export const LEBEN = Object.values(leben);
+export const INDEX = buildIndex(CHAPTERS, FACTS, LEBEN);

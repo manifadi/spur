@@ -10,3 +10,5 @@ const load = (sub) => {
 export const loadChapters = () => load('chapters');
 /** Merksachen aller Kapitel: { gesprächId: [...] } */
 export const loadFacts = () => Object.assign({}, ...load('facts'));
+/** Lebensstränge der engen Freunde, eine Datei je Figur. */
+export const loadLeben = () => load('leben');

@@ -1,0 +1,157 @@
+{
+  "figur": "emre",
+  "gruesse": {
+    "gleich": [{ "id": "t-g-gleich-1", "text": "Du schon wieder? Schön!" }, { "id": "t-g-gleich-2", "text": "Na, hast du was vergessen?" }],
+    "tage": [{ "id": "t-g-tage-1", "text": "Hey {name}! Setz dich her." }, { "id": "t-g-tage-2", "text": "Ah, da bist du ja!" }],
+    "wochen": [{ "id": "t-g-wochen-1", "text": "Da bist du ja! Bei mir war was los." }, { "id": "t-g-wochen-2", "text": "Hey, lang nicht gesehen! Wo warst du denn?" }],
+    "monate": [{ "id": "t-g-monate-1", "text": "Mensch, {name}, wir haben uns ewig nicht gesehen!" }],
+    "halbjahr": [{ "id": "t-g-halbjahr-1", "text": "Oh. Hallo. Du … dich hab ich lang nicht gesehen. Komm, setz dich. Ich freu mich ja doch." }],
+    "jahr": [{ "id": "t-g-jahr-1", "text": "Moment. Bist du das wirklich? Ich hätte dich fast nicht erkannt!" }]
+  },
+  "reaktionen": {
+    "treffer": [{ "id": "t-r-treffer-1", "text": "Dass du dir das gemerkt hast!" }, { "id": "t-r-treffer-2", "text": "Ha, du hast wirklich zugehört!" }],
+    "allgemein": [{ "id": "t-r-allgemein-1", "text": "Gut, gut. Und sonst? Weißt du noch, was ich vorhatte?" }],
+    "unklar": [{ "id": "t-r-unklar-1", "text": "Hm, da komm ich nicht mit." }],
+    "nichts": [{ "id": "t-r-nichts-1", "text": "Macht nichts, ich erzähl’s dir einfach." }]
+  },
+  "plaudern": [
+    { "id": "t-p-1", "text": "Bei mir ist nichts Neues. Ich steh hier, trink meinen Kaffee und tu so, als würde ich arbeiten." },
+    { "id": "t-p-2", "text": "Heute war schon jemand da, der wollte einen Regenschirm gegen einen Toaster tauschen. Ich hab Nein gesagt. Glaub ich." }
+  ],
+  "themen": [
+    { "id": "plattenspieler", "woerter": ["plattenspieler", "schallplatten", "platten", "nadel"], "merkt": "q1-flohmarkt-d:q3",
+      "danach": "Ach, der Plattenspieler! Läuft immer noch. Meine Nachbarn kennen inzwischen jede Platte.",
+      "tipp": { "frage": "Läuft dein Plattenspieler noch?", "falsch": ["Spielst du noch Klavier?", "Ist dein Radio repariert?"] },
+      "beispiele": ["was macht der plattenspieler", "läuft der Plattenspieler", "hast du neue platten", "ist die nadel gekommen"] }
+  ],
+  "straenge": [
+    { "id": "test-reise", "titel": "Die Reise", "stationen": [
+      { "id": "test-reise-1", "nach": 0, "titel": "Ein Flug",
+        "zeilen": [
+          { "who": "Emre", "text": "Ich hab’s gemacht. Ich hab einen Flug gebucht. Nach Lissabon, neun Tage." },
+          { "who": "Emre", "text": "Und zwar mit meiner Schwester Elif. Wir waren seit zwölf Jahren nicht mehr gemeinsam weg." },
+          { "who": "Emre", "text": "Sie will jeden Tag ans Meer. Ich will Fliesen anschauen. Das wird noch lustig." }
+        ],
+        "kurz": "Ich hab einen Flug nach Lissabon gebucht, gemeinsam mit meiner Schwester Elif.",
+        "merksachen": [
+          { "id": "wohin", "g": "kern", "kurz": true, "satz": "Emre fliegt nach {Lissabon}.", "falsch": ["Porto", "Madrid", "Barcelona", "Athen"], "frage": "Wohin fliegt Emre?", "antworten": [["Lissabon"]], "zitat": "„Nach Lissabon, neun Tage.“" },
+          { "id": "wer", "g": "kern", "kurz": true, "satz": "Emre verreist mit {seiner Schwester}.", "falsch": ["seiner Mutter", "Sophie", "einem Kollegen", "seinem Bruder"], "frage": "Mit wem verreist Emre?", "antworten": [["Schwester", "Elif"]], "zitat": "„Und zwar mit meiner Schwester Elif.“" },
+          { "id": "was", "g": "detail", "satz": "Emre will auf der Reise {Fliesen} anschauen.", "falsch": ["Kirchen", "Trödelmärkte", "Straßenbahnen", "Schiffe"], "frage": "Was will Emre sich auf der Reise anschauen?", "antworten": [["Fliesen", "Fliese"]], "zitat": "„Ich will Fliesen anschauen.“" }
+        ] },
+      { "id": "test-reise-2", "nach": 9, "titel": "Kofferchaos",
+        "zeilen": [
+          { "who": "Emre", "text": "Morgen geht’s los, und Elif hat zwei Koffer. Zwei! Für neun Tage." },
+          { "who": "Emre", "text": "Ich hab einen Rucksack. Und darin sind vor allem Kopfschmerztabletten und ein Reiseführer von 1998." },
+          { "who": "Emre", "text": "Der Nachbar gießt meine Tomaten. Hoffentlich nicht zu viel." }
+        ],
+        "kurz": "Vor dem Abflug hatte Elif zwei Koffer und ich nur einen Rucksack.",
+        "merksachen": [
+          { "id": "koffer", "g": "kern", "kurz": true, "satz": "Elif nimmt {zwei Koffer} mit.", "falsch": ["einen Rucksack", "nur eine Handtasche", "vier Koffer", "gar kein Gepäck"], "frage": "Wie viel Gepäck nimmt Elif mit?", "antworten": [["zwei Koffer", "2 Koffer"]], "zitat": "„Elif hat zwei Koffer.“" },
+          { "id": "buch", "g": "beiwerk", "satz": "Emres Reiseführer ist von {1998}.", "falsch": ["1974", "2008", "1989", "2019"], "frage": "Von wann ist Emres Reiseführer?", "antworten": [["1998", "98"]], "zitat": "„ein Reiseführer von 1998“" },
+          { "id": "tomaten", "g": "detail", "satz": "Während der Reise gießt {der Nachbar} Emres Tomaten.", "falsch": ["Sophie", "seine Mutter", "niemand", "Elif"], "frage": "Wer gießt Emres Tomaten?", "antworten": [["Nachbar"]], "zitat": "„Der Nachbar gießt meine Tomaten.“" }
+        ],
+        "fragbar": { "woerter": ["koffer", "packen", "gepackt", "abflug"], "merkt": "test-reise-1:wohin", "danach": "Der Rucksack steht noch gepackt im Flur. Ich trau mich nicht ran.",
+          "frueh": "Gepackt? Ich hab noch nicht einmal den Rucksack gefunden.",
+          "tipp": { "frage": "Hast du schon gepackt?", "falsch": ["Hast du schon gestrichen?", "Hast du den Hund schon?"] },
+          "beispiele": ["hast du schon gepackt", "sind die koffer fertig", "wann ist der abflug", "musst du noch packen"] } },
+      { "id": "test-reise-3", "nach": 19, "titel": "Wieder da",
+        "zeilen": [
+          { "who": "Emre", "text": "Ich bin wieder da, und ich hab Sonnenbrand auf den Ohren. Nur auf den Ohren." },
+          { "who": "Emre", "text": "Am dritten Tag haben wir uns verlaufen und sind in einer winzigen Werkstatt gelandet. Ein alter Mann bemalt dort Fliesen, seit fünfzig Jahren." },
+          { "who": "Emre", "text": "Elif hat ihm zwei Stunden zugeschaut. Ans Meer wollte sie danach nicht mehr." }
+        ],
+        "extra": [
+          { "who": "Emre", "text": "Und weil du fragst: Er hat Elif angeboten, dass sie im Herbst bei ihm lernen darf. Das weiß noch nicht einmal unsere Mutter." }
+        ],
+        "kurz": "Aus Lissabon bin ich mit Sonnenbrand zurück. Wir haben dort einen alten Mann gefunden, der Fliesen bemalt.",
+        "merksachen": [
+          { "id": "mann", "g": "kern", "kurz": true, "satz": "In Lissabon haben die beiden einen Mann getroffen, der {Fliesen bemalt}.", "falsch": ["Gitarren baut", "Fische verkauft", "Koffer repariert", "Straßenbahn fährt"], "frage": "Was macht der alte Mann in Lissabon?", "antworten": [["Fliesen"]], "zitat": "„Ein alter Mann bemalt dort Fliesen“" },
+          { "id": "brand", "g": "detail", "satz": "Emre hat Sonnenbrand {auf den Ohren}.", "falsch": ["auf der Nase", "am Rücken", "auf den Füßen", "im Nacken"], "frage": "Wo hat Emre Sonnenbrand?", "antworten": [["Ohren", "Ohr"]], "zitat": "„Sonnenbrand auf den Ohren“" },
+          { "id": "stunden", "g": "detail", "satz": "Elif hat dem Mann {zwei Stunden} zugeschaut.", "falsch": ["fünf Minuten", "einen ganzen Tag", "eine halbe Stunde", "drei Tage"], "frage": "Wie lange hat Elif zugeschaut?", "antworten": [["zwei Stunden", "2 Stunden"]], "zitat": "„Elif hat ihm zwei Stunden zugeschaut.“" }
+        ],
+        "fragbar": { "seit": "test-reise-1", "woerter": ["reise", "urlaub", "verreist", "portugal", "flug", "schwester", "elif", "weggeflogen"], "genau": ["lissabon"], "merkt": "test-reise-1:wohin",
+          "verwechslung": [
+            { "woerter": ["porto"], "antwort": "Porto? Lissabon! Aber lieb, dass du fragst." },
+            { "woerter": ["madrid", "barcelona", "spanien"], "antwort": "Spanien? Ein Stück weiter links! In Lissabon waren wir." },
+            { "woerter": ["sophie", "mutter", "bruder"], "antwort": "Nein, mit meiner Schwester! Aber das mit dem Urlaub stimmt." }
+          ],
+          "frueh": "Dauert noch ein bisschen! Ich streich schon die Tage im Kalender durch.",
+          "danach": "Lissabon! Ich träum immer noch davon.",
+          "tipp": { "frage": "Wie war’s in Lissabon?", "falsch": ["Wie war die Prüfung?", "Ist das neue Auto da?", "Wie war das Konzert?"] },
+          "beispiele": ["hey wie war lissabon", "und, wie war der urlaub mit deiner schwester", "erzähl von der reise", "bist du gut aus portugal zurück", "wie war dein flug"] } },
+      { "id": "test-reise-4", "nach": 33, "titel": "Ein Paket",
+        "zeilen": [
+          { "who": "Emre", "text": "Heute kam ein Paket aus Lissabon. Ohne Absender, nur ein Stempel." },
+          { "who": "Emre", "text": "Drin waren elf Fliesen. Blau und weiß. Und die zwölfte fehlt, da war nur ein leeres Fach." },
+          { "who": "Emre", "text": "Zusammen ergeben sie ein Schiff. Ohne Segel." }
+        ],
+        "kurz": "Aus Lissabon kam ein Paket mit elf bemalten Fliesen. Eine hat gefehlt.",
+        "merksachen": [
+          { "id": "paket", "g": "kern", "kurz": true, "satz": "In dem Paket waren {Fliesen}.", "falsch": ["Briefe", "Muscheln", "Teller", "Fotos"], "frage": "Was war in dem Paket?", "antworten": [["Fliesen", "Fliese"]], "zitat": "„Drin waren elf Fliesen.“" },
+          { "id": "zahl", "g": "detail", "kurz": true, "satz": "In dem Paket waren {elf} Fliesen.", "falsch": ["zwölf", "sieben", "zwanzig", "drei"], "frage": "Wie viele Fliesen waren im Paket?", "antworten": [["elf", "11"]], "zitat": "„Drin waren elf Fliesen.“" },
+          { "id": "bild", "g": "detail", "satz": "Die Fliesen ergeben zusammen {ein Schiff}.", "falsch": ["einen Fisch", "ein Haus", "einen Vogel", "eine Brücke"], "frage": "Was ergeben die Fliesen zusammen?", "antworten": [["Schiff", "Segelschiff", "Boot"]], "zitat": "„Zusammen ergeben sie ein Schiff.“" }
+        ],
+        "fragbar": { "woerter": ["fliesen", "fliese", "werkstatt", "bemalt"], "merkt": "test-reise-3:mann", "danach": "Die Fliesen liegen bei mir am Küchentisch. Essen muss ich jetzt am Sofa.",
+          "tipp": { "frage": "Hast du noch was von dem Fliesenmaler gehört?", "falsch": ["Hast du den Zahnarzt erreicht?", "Ist das Fahrrad wieder da?"] },
+          "beispiele": ["was ist mit den fliesen", "hast du noch was von dem mann mit den fliesen gehört", "und die fliesen", "warst du nochmal in der werkstatt"] } },
+      { "id": "test-reise-5", "nach": 60, "titel": "Die zwölfte Fliese",
+        "zeilen": [
+          { "who": "Emre", "text": "Elif ist umgezogen. Nach Lissabon. Sie lernt jetzt wirklich bei dem alten Mann." },
+          { "who": "Emre", "text": "Und gestern hat sie mir die zwölfte Fliese gebracht. Die mit dem Segel. Die hat sie selbst gemalt." },
+          { "who": "Emre", "text": "Ein bisschen schief ist es schon, das Segel. Ich find’s perfekt." }
+        ],
+        "kurz": "Elif ist nach Lissabon gezogen und lernt dort das Bemalen. Die fehlende Fliese hat sie selbst gemalt.",
+        "merksachen": [
+          { "id": "umzug", "g": "kern", "kurz": true, "satz": "Elif wohnt jetzt {in Lissabon}.", "falsch": ["bei Emre", "in Porto", "bei ihrer Mutter", "am Flohmarkt"], "frage": "Wo wohnt Elif jetzt?", "antworten": [["Lissabon", "Portugal"]], "zitat": "„Elif ist umgezogen. Nach Lissabon.“" },
+          { "id": "segel", "g": "detail", "satz": "Auf der zwölften Fliese ist {das Segel}.", "falsch": ["der Anker", "die Sonne", "ein Name", "der Mast"], "frage": "Was ist auf der zwölften Fliese?", "antworten": [["Segel"]], "zitat": "„Die mit dem Segel.“" },
+          { "id": "selbst", "g": "kern", "kurz": true, "satz": "Die fehlende Fliese hat {Elif} gemalt.", "falsch": ["der alte Mann", "Emre", "ein Nachbar", "die Mutter"], "frage": "Wer hat die fehlende Fliese gemalt?", "antworten": [["Elif", "Schwester"]], "zitat": "„Die hat sie selbst gemalt.“" }
+        ],
+        "fragbar": { "woerter": ["paket", "zwölfte", "fehlende"], "merkt": "test-reise-4:paket", "danach": "Das Schiff hängt jetzt in der Küche. Mit Segel.",
+          "tipp": { "frage": "Hast du die fehlende Fliese gefunden?", "falsch": ["Hast du deinen Schlüssel gefunden?", "Ist die Katze wieder da?"] },
+          "beispiele": ["hast du die zwölfte fliese", "von wem war das paket", "fehlt die eine fliese noch, die fehlende", "was war mit dem paket"] } }
+    ] },
+    { "id": "test-balkon", "titel": "Der Balkon", "stationen": [
+      { "id": "test-balkon-1", "nach": 0, "titel": "Besuch am Balkon",
+        "zeilen": [
+          { "who": "Emre", "text": "Auf meinem Balkon wohnt jemand. Eine Taube. Sie heißt jetzt Helga." },
+          { "who": "Emre", "text": "Sie baut ein Nest. In meinem guten Blumentopf. Ich darf nicht mehr raus, sie schaut dann so." }
+        ],
+        "kurz": "Auf meinem Balkon baut eine Taube ihr Nest. Sie heißt Helga.",
+        "merksachen": [
+          { "id": "tier", "g": "kern", "kurz": true, "satz": "Auf Emres Balkon nistet {eine Taube}.", "falsch": ["eine Amsel", "ein Eichhörnchen", "eine Krähe", "ein Spatz"], "frage": "Wer wohnt auf Emres Balkon?", "antworten": [["Taube", "Helga"]], "zitat": "„Eine Taube.“" },
+          { "id": "name", "g": "detail", "kurz": true, "satz": "Emres Taube heißt {Helga}.", "falsch": ["Gerda", "Olga", "Herta", "Elif"], "frage": "Wie heißt Emres Taube?", "antworten": [["Helga"]], "zitat": "„Sie heißt jetzt Helga.“" },
+          { "id": "topf", "g": "beiwerk", "satz": "Die Taube nistet {im Blumentopf}.", "falsch": ["in einem Schuh", "unter dem Dach", "auf dem Grill", "im Wäschekorb"], "frage": "Worin baut die Taube ihr Nest?", "antworten": [["Blumentopf", "Topf"]], "zitat": "„In meinem guten Blumentopf.“" }
+        ] },
+      { "id": "test-balkon-2", "nach": 18, "titel": "Zwei Neue",
+        "zeilen": [
+          { "who": "Emre", "text": "Helga hat Nachwuchs! Zwei Stück. Sie sehen aus wie zerknüllte Socken." },
+          { "who": "Emre", "text": "Ich stell meinen Wecker auf lautlos, damit sie schlafen können. Ich bin zweimal zu spät gekommen." }
+        ],
+        "kurz": "Helga hat zwei Junge bekommen.",
+        "merksachen": [
+          { "id": "junge", "g": "kern", "kurz": true, "satz": "Die Taube hat {zwei} Junge.", "falsch": ["drei", "fünf", "keine", "acht"], "frage": "Wie viele Junge hat Helga?", "antworten": [["zwei", "2"]], "zitat": "„Zwei Stück.“" },
+          { "id": "socken", "g": "beiwerk", "satz": "Emre findet, die Jungen sehen aus wie {zerknüllte Socken}.", "falsch": ["alte Handschuhe", "kleine Drachen", "Kartoffeln", "Staubwedel"], "frage": "Wie sehen die Jungen laut Emre aus?", "antworten": [["Socken", "Socke"]], "zitat": "„Sie sehen aus wie zerknüllte Socken.“" },
+          { "id": "wecker", "g": "detail", "satz": "Wegen der Tauben ist Emre {zu spät} gekommen.", "falsch": ["zu früh", "gar nicht", "mit dem Rad", "barfuß"], "frage": "Was ist Emre wegen der Tauben zweimal passiert?", "antworten": [["zu spät", "verschlafen", "spät"]], "zitat": "„Ich bin zweimal zu spät gekommen.“" }
+        ],
+        "fragbar": { "woerter": ["taube", "tauben", "helga", "balkon", "nest"], "merkt": "test-balkon-1:tier",
+          "verwechslung": [{ "woerter": ["amsel", "krähe", "spatz"], "antwort": "Eine Taube, bitte! Helga wäre beleidigt." }],
+          "frueh": "Helga? Sitzt und schaut. Sonst noch nichts.", "danach": "Helga geht’s bestens. Sie hat inzwischen den zweiten Topf übernommen.",
+          "tipp": { "frage": "Wie geht’s der Taube auf deinem Balkon?", "falsch": ["Wie geht’s deinem Hund?", "Ist der Zaun fertig?"] },
+          "beispiele": ["wie gehts helga", "wohnt die taube noch bei dir", "ist das nest fertig", "was macht dein balkon"] } },
+      { "id": "test-balkon-3", "nach": 45, "titel": "Ausgeflogen",
+        "zeilen": [
+          { "who": "Emre", "text": "Der Balkon ist leer. Alle drei ausgeflogen, am Sonntag in der Früh." },
+          { "who": "Emre", "text": "Ich hab’s genossen, ungefähr zehn Minuten. Dann war’s mir zu still. Ich hab einen zweiten Topf rausgestellt." }
+        ],
+        "kurz": "Helga und die Kleinen sind ausgeflogen. Jetzt ist es mir zu still.",
+        "merksachen": [
+          { "id": "weg", "g": "kern", "kurz": true, "satz": "Die Tauben sind {ausgeflogen}.", "falsch": ["zu Sophie gezogen", "noch immer da", "im Tierheim", "krank geworden"], "frage": "Was ist mit Helga und den Jungen?", "antworten": [["ausgeflogen", "weg", "fort", "weggeflogen"]], "zitat": "„Alle drei ausgeflogen“" },
+          { "id": "wann", "g": "detail", "satz": "Die Tauben sind {am Sonntag} weggeflogen.", "falsch": ["am Montag", "am Freitag", "zu Mittag", "in der Nacht"], "frage": "An welchem Tag sind die Tauben weggeflogen?", "antworten": [["Sonntag"]], "zitat": "„am Sonntag in der Früh“" },
+          { "id": "topf", "g": "detail", "satz": "Emre hat {einen zweiten Topf} auf den Balkon gestellt.", "falsch": ["ein Vogelhaus", "einen Sessel", "einen Zaun", "eine Kamera"], "frage": "Was hat Emre auf den Balkon gestellt?", "antworten": [["Topf", "Blumentopf"]], "zitat": "„Ich hab einen zweiten Topf rausgestellt.“" }
+        ],
+        "fragbar": { "woerter": ["jungen", "junge", "nachwuchs", "küken", "taube", "tauben", "helga", "balkon"], "merkt": "test-balkon-2:junge", "danach": "Gestern saß wieder eine am Geländer. Ich sag nicht, dass ich gewunken hab.",
+          "tipp": { "frage": "Was machen Helgas Junge?", "falsch": ["Was macht dein Garten?", "Wie läuft der Tanzkurs?"] },
+          "beispiele": ["wie gehts den jungen tauben", "sind die küken schon groß", "was macht helga", "und der nachwuchs am balkon"] } }
+    ] }
+  ]
+}

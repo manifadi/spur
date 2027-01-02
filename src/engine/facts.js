@@ -108,7 +108,8 @@ export function pickForm(card, rec, today, { prev = null, next = null, avoid = n
   return (fresh.length ? fresh : list).map((k) => [score(k), k]).sort((a, b) => a[0] - b[0])[0][1];
 }
 
-function sample(list, n, rng) {
+/** n zufällige Einträge in zufälliger Reihenfolge. */
+export function sample(list, n, rng) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a.slice(0, n);

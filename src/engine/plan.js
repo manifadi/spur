@@ -23,7 +23,7 @@ export function isShelved(card, rec, today) {
 /** Überholt: Das Gespräch mit der neueren Merksache ("Emre wohnt jetzt …") hast du schon gehört. */
 export function isSuperseded(index, state, card) {
   const next = card.fact?.ueberholtDurch && index.cards.get(card.fact.ueberholtDurch);
-  return !!next && !!heardDay(index, state, next.item.id);
+  return !!next && !!knownSince(index, state, next);
 }
 
 /** Heute schon gestellte Fragen (neue und Wiederholungen, ohne zweite Versuche). */
@@ -44,6 +44,22 @@ export function heardDay(index, state, itemId) {
   return first ? dayKey(new Date(first)) : null;
 }
 
+/** Wie eine Station aus dem Leben einer Figur gehört wurde: { tag, wie: 'voll'|'kurz' } oder null. */
+export function stationHeard(state, item) {
+  const { figur, strang } = item.station;
+  return state.leben?.[figur]?.straenge?.[strang]?.gehoert?.[item.id] || null;
+}
+
+/**
+ * Tag, seit dem du die Merksache kennen kannst. Wer eine Station nur in der Kurzfassung gehört
+ * hat, kennt nur, was darin vorkommt (`kurz: true` an der Merksache).
+ */
+export function knownSince(index, state, card) {
+  if (!card.item.station) return heardDay(index, state, card.item.id);
+  const h = stationHeard(state, card.item);
+  return h && (h.wie === 'voll' || card.fact?.kurz) ? h.tag : null;
+}
+
 const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
 
 /** Alle Karten, die heute drankommen könnten, mit Dringlichkeit. */
@@ -60,8 +76,8 @@ function candidates(index, state, today) {
       urgency = Math.min(2, daysBetween(rec.due, today) / INTERVALS[rec.stage]);
     } else {
       if (!card.optional) continue;
-      if (!heard.has(card.item.id)) heard.set(card.item.id, heardDay(index, state, card.item.id));
-      const since = heard.get(card.item.id);
+      if (!card.item.station && !heard.has(card.item.id)) heard.set(card.item.id, heardDay(index, state, card.item.id));
+      const since = card.item.station ? knownSince(index, state, card) : heard.get(card.item.id);
       const wait = card.tell ? WAIT.tell : card.ex.followUp ? WAIT.meet : WAIT.extra;
       const age = since ? daysBetween(since, today) - wait : -1;
       if (age < 0) continue;

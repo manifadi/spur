@@ -64,7 +64,11 @@ export function lessonTrack(lesson, chapter) {
 
 const TELL_POINTS = 5;
 
-export function buildIndex(chapters, facts = {}) {
+/**
+ * leben: Lebensstränge der engen Freunde (src/content/leben/*.json, siehe src/engine/leben.js).
+ * Ihre Stationen sind Gespräche wie alle anderen, stehen aber in keinem Kapitel und damit nicht im Pfad.
+ */
+export function buildIndex(chapters, facts = {}, leben = []) {
   const sorted = [...chapters].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const lessons = new Map();
   const cards = new Map();
@@ -72,51 +76,61 @@ export function buildIndex(chapters, facts = {}) {
   const byItem = new Map(); // Gespräch → { all, required } Karten-IDs
   const withSatz = new Map(); // Gespräch → Karten-IDs mit Aussagesatz
   const people = new Map(); // Kapitel → Namen für „Wer war’s?“
+  const addItem = (item, lesson, chapter, own, cardIds = [], requiredIds = []) => {
+    items.set(item.id, { item, lesson, chapter });
+    const track = itemTrack(item);
+    (item.subExercises || []).forEach((ex, qi) => {
+      const id = `${item.id}:${ex.id}`;
+      const optional = !!ex.followUp;
+      const fact = own.find((f) => f.id === ex.id) || null;
+      // "question" bleibt als Alias für die Übung (prompt/answers/solution/quote).
+      cards.set(id, { id, track, item, ex, question: ex, kind: exerciseKind(ex), qIndex: qi, lesson, chapter, optional, fact });
+      cardIds.push(id);
+      if (!optional) requiredIds.push(id);
+    });
+    const fixed = new Set((item.subExercises || []).map((ex) => ex.id));
+    const add = (id, card) => { cards.set(id, { id, track, item, question: card.ex, lesson, chapter, optional: true, extra: true, fact: null, ...card }); cardIds.push(id); };
+    own.filter((f) => !fixed.has(f.id)).forEach((f, i) => add(`${item.id}:${f.id}`, {
+      ex: { id: f.id, type: 'recall_text', prompt: f.frage, answers: f.antworten, solution: fill(f.satz, splitSatz(f.satz).slot), quote: f.zitat },
+      kind: 'recall', qIndex: fixed.size + i, fact: f,
+    }));
+    const ids = cardIds.filter((id) => cards.get(id).item === item);
+    const satz = ids.filter((id) => cards.get(id).fact?.satz);
+    withSatz.set(item.id, satz);
+    // „Erzähl mir“: freies Erzählen auch bei Gesprächen, verglichen mit den wichtigsten Aussagen.
+    if (item.type === 'dialog' && satz.length >= 4) {
+      const main = satz.map((id) => cards.get(id).fact).filter((f) => f.g !== 'beiwerk').sort((a, b) => (a.g === 'kern' ? 0 : 1) - (b.g === 'kern' ? 0 : 1)).slice(0, TELL_POINTS);
+      add(`${item.id}:tell`, { ex: { id: 'tell', type: 'recall_text' }, kind: 'retell', qIndex: 99, tell: main.map((f) => fill(f.satz, splitSatz(f.satz).slot)) });
+      ids.push(`${item.id}:tell`);
+    }
+    for (const id of ids) {
+      const c = cards.get(id);
+      // Stationen: vielleicht nur kurz gehört, also nie mit anderen Aussagen daraus vergleichen.
+      c.forms = formsOf(c, item.station ? [] : satz.filter((x) => x !== id));
+      if (c.fact?.wer) (people.get(chapter.id) || people.set(chapter.id, new Set()).get(chapter.id)).add(c.fact.wer[1]);
+    }
+    byItem.set(item.id, { all: ids, required: ids.filter((id) => !cards.get(id).optional) });
+  };
   for (const chapter of sorted) {
     for (const lesson of chapter.lessons) {
       const cardIds = [];
       const requiredIds = [];
-      for (const item of lesson.items || []) {
-        items.set(item.id, { item, lesson, chapter });
-        const track = itemTrack(item);
-        (item.subExercises || []).forEach((ex, qi) => {
-          const id = `${item.id}:${ex.id}`;
-          const optional = !!ex.followUp;
-          const fact = (facts[item.id] || []).find((f) => f.id === ex.id) || null;
-          // "question" bleibt als Alias für die Übung (prompt/answers/solution/quote).
-          cards.set(id, { id, track, item, ex, question: ex, kind: exerciseKind(ex), qIndex: qi, lesson, chapter, optional, fact });
-          cardIds.push(id);
-          if (!optional) requiredIds.push(id);
-        });
-        const own = new Set((item.subExercises || []).map((ex) => ex.id));
-        const add = (id, card) => { cards.set(id, { id, track, item, question: card.ex, lesson, chapter, optional: true, extra: true, fact: null, ...card }); cardIds.push(id); };
-        const extras = (facts[item.id] || []).filter((f) => !own.has(f.id));
-        extras.forEach((f, i) => add(`${item.id}:${f.id}`, {
-          ex: { id: f.id, type: 'recall_text', prompt: f.frage, answers: f.antworten, solution: fill(f.satz, splitSatz(f.satz).slot), quote: f.zitat },
-          kind: 'recall', qIndex: own.size + i, fact: f,
-        }));
-        const ids = cardIds.filter((id) => cards.get(id).item === item);
-        const satz = ids.filter((id) => cards.get(id).fact?.satz);
-        withSatz.set(item.id, satz);
-        // „Erzähl mir“: freies Erzählen auch bei Gesprächen, verglichen mit den wichtigsten Aussagen.
-        if (item.type === 'dialog' && satz.length >= 4) {
-          const main = satz.map((id) => cards.get(id).fact).filter((f) => f.g !== 'beiwerk').sort((a, b) => (a.g === 'kern' ? 0 : 1) - (b.g === 'kern' ? 0 : 1)).slice(0, TELL_POINTS);
-          add(`${item.id}:tell`, { ex: { id: 'tell', type: 'recall_text' }, kind: 'retell', qIndex: 99, tell: main.map((f) => fill(f.satz, splitSatz(f.satz).slot)) });
-          ids.push(`${item.id}:tell`);
-        }
-        for (const id of ids) {
-          const c = cards.get(id);
-          c.forms = formsOf(c, satz.filter((x) => x !== id));
-          if (c.fact?.wer) (people.get(chapter.id) || people.set(chapter.id, new Set()).get(chapter.id)).add(c.fact.wer[1]);
-        }
-        byItem.set(item.id, { all: ids, required: ids.filter((id) => !cards.get(id).optional) });
-      }
+      for (const item of lesson.items || []) addItem(item, lesson, chapter, facts[item.id] || [], cardIds, requiredIds);
       // requiredIds: ohne die optionalen "Wiedersehen"-Fragen (zählen nicht für "geschafft").
       lessons.set(lesson.id, { lesson, chapter, cardIds, requiredIds, track: lessonTrack(lesson, chapter) });
     }
   }
+  for (const figur of leben) {
+    const home = { id: `leben-${figur.figur}`, title: 'Wiedersehen', track: 'listen', lessons: [] };
+    for (const strang of figur.straenge) {
+      for (const st of strang.stationen) {
+        addItem({ id: st.id, type: 'dialog', title: st.titel, characterId: figur.figur, lines: st.zeilen, subExercises: [], worldRefs: {},
+          station: { figur: figur.figur, strang: strang.id } }, home, home, st.merksachen);
+      }
+    }
+  }
   for (const [id, set] of people) people.set(id, [...set]);
-  return { chapters: sorted, lessons, cards, items, byItem, withSatz, people };
+  return { chapters: sorted, lessons, cards, items, byItem, withSatz, people, leben: new Map(leben.map((f) => [f.figur, f])) };
 }
 
 /**

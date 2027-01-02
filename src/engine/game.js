@@ -1,7 +1,7 @@
 import { addDays, dayKey, daysBetween } from './dates.js';
 import { applyGrade, isDue, XP } from './srs.js';
 import { freshForms, knownForms, markForm, pickForm } from './facts.js';
-import { MAX_PER_DAY, arrange, askedToday, heardDay, planToday } from './plan.js';
+import { MAX_PER_DAY, arrange, askedToday, knownSince, planToday } from './plan.js';
 import { itemTrack, pathChapters, pathLessons, trackSequence } from './content.js';
 
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 150, 200, 365];
@@ -36,7 +36,7 @@ export function freshProgress() {
 export const STATE_VERSION = 2;
 
 export function initialState() {
-  return { version: STATE_VERSION, onboarded: false, settings: defaultSettings(), progress: freshProgress(), cards: {} };
+  return { version: STATE_VERSION, onboarded: false, settings: defaultSettings(), progress: freshProgress(), cards: {}, leben: {} };
 }
 
 /**
@@ -429,7 +429,7 @@ export function commitAnswer(index, state, entry, grade, now = new Date()) {
     events.newStage = rec ? rec.stage : null;
   } else if (entry.mode !== 'replay') {
     const reschedule = entry.mode === 'new' || entry.mode === 'review';
-    const since = rec || !card.optional ? null : heardDay(index, state, card.item.id);
+    const since = rec || !card.optional ? null : knownSince(index, state, card);
     const next = applyGrade(rec, grade, now, { reschedule, since });
     cards = { ...cards, [entry.cardId]: markForm({ ...next, forms: knownForms(rec, card) }, card, form, today) };
     events.newStage = next.stage;

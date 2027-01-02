@@ -1,9 +1,9 @@
 // npm run simulate: 365 Tage mit verschiedenen Nutzern, prüft die Regeln des Fragensystems.
-import { loadChapters, loadFacts } from './load-chapters.mjs';
+import { loadChapters, loadFacts, loadLeben } from './load-chapters.mjs';
 import { buildIndex } from '../src/engine/content.js';
 import { USERS, simulate } from '../src/engine/simulate.js';
 
-const index = buildIndex(loadChapters(), loadFacts());
+const index = buildIndex(loadChapters(), loadFacts(), loadLeben());
 let bad = 0;
 for (const [name, user] of Object.entries(USERS)) {
   for (const seed of [1, 2, 3]) {

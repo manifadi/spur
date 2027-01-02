@@ -1,7 +1,8 @@
 // Prüft alle Kapitel auf Schemafehler: npm run check:content
-import { loadChapters, loadFacts } from './load-chapters.mjs';
+import { loadChapters, loadFacts, loadLeben } from './load-chapters.mjs';
 import { validateChapters, buildIndex } from '../src/engine/content.js';
 import { validateFacts } from '../src/engine/facts.js';
+import { validateLeben } from '../src/engine/leben.js';
 import { gradeListen } from '../src/engine/answer.js';
 import { buildWorld, assetsOf, MOODS } from '../src/engine/world.js';
 import { readFileSync, existsSync } from 'node:fs';
@@ -9,8 +10,9 @@ import { readFileSync, existsSync } from 'node:fs';
 const chapters = loadChapters();
 const errors = validateChapters(chapters);
 const facts = loadFacts();
-const index = buildIndex(chapters, facts);
-errors.push(...validateFacts(index, facts));
+const leben = loadLeben();
+const index = buildIndex(chapters, facts, leben);
+errors.push(...validateFacts(index, facts), ...validateLeben(index, leben));
 // Jede Musterlösung muss von der eigenen Antwortprüfung als richtig erkannt werden.
 for (const card of index.cards.values()) {
   if (card.kind !== 'recall') continue;
