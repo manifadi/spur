@@ -10,6 +10,11 @@ aktualisiert und committet.
 
 ## Stand
 
+- **2027-01-02: Masterplan Phase 4, erster Teil.** Logik für Lebensstränge, Pausen und Rückfragen
+  (`engine/leben.js`, `engine/rueckfrage.js`) mit Tests, Testgeschichte `src/dev/leben-test.json`. In der App
+  ist davon noch nichts zu sehen. Figma Reihe 11 („Zeit 1–11“) und Emres grober Verlauf
+  (`docs/figuren/emre.md`) warten auf Manuels OK. Nächster Schritt danach: Screens bauen,
+  Zeitmaschine ins Testlevel, dann Emres Inhalt und Stimmen.
 - **2027-01-01, nachts: Masterplan Phase 3 fertig.** Verschlüsselte Sicherung mit Code
   (`engine/backup.js`, `engine/vault.js`, `lib/backup.js`, `api/backup.js`) und Datei zum Speichern
   und Laden (`screens/Backup.jsx`). Im Browser getestet: alles gelöscht, Code eingegeben, Stand

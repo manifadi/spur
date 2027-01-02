@@ -258,12 +258,20 @@ Formen hintereinander.
 ### Phase 4 · Zeit und Wiedersehen, Probelauf mit Emre (4 Sitzungen)
 
 - [ ] **4.1 Figma**: Wiedersehen, Rückfrage mit Tipp-Knopf, Catch-up, Rückkehr nach langer Pause.
-- [ ] **4.2 Strang-Logik** mit Tests: Stationen, echte Zeit, Kurzfassungen, überholte Merksachen.
-- [ ] **4.3 Pausen-Logik** nach der Tabelle in 4.5.
-- [ ] **4.4 Rückfragen verstehen** über Stichwörter, mit Verwechslung und Tipp-Knopf.
+  *Stand 2.1.2027:* 11 Screens in Reihe 11 („Zeit 1–11“), warten auf Freigabe. Noch zu richten: Miro
+  fehlt auf „Zeit 10“, auf „Zeit 11“ sind noch Herzen, „Zeit 7“ und „Zeit 10“ bekommen die große Szene.
+- [x] **4.2 Strang-Logik** mit Tests: Stationen, echte Zeit, Kurzfassungen, überholte Merksachen.
+  *Stand 2.1.2027:* `src/engine/leben.js`. Wer etwas nur kurz gehört hat, wird auch nur danach gefragt.
+- [x] **4.3 Pausen-Logik** nach der Tabelle in 4.5. Grenzen: 1, 7, 35, 120, 365 Tage. Höchstens eine
+  Person am Tag. Die Anzeige dazu kommt mit den Screens.
+- [x] **4.4 Rückfragen verstehen** über Stichwörter, mit Verwechslung und Tipp-Knopf.
+  *Stand 2.1.2027:* `src/engine/rueckfrage.js`. Jedes Thema bringt Beispielsätze mit, die der
+  Inhalts-Check gegenprüft. Nicht Verstandenes wird am Gerät gesammelt.
 - [ ] **4.5 Inhalt Emre**: 2 Stränge mit je 5 Stationen, Begrüßungen für alle 6 Pausen, Stimmen.
-  *Braucht dich:* eine halbe Seite freigeben.
+  *Braucht dich:* eine halbe Seite freigeben ([figuren/emre.md](figuren/emre.md)).
 - [ ] **4.6 Zeitmaschine** im Testlevel: „2 Tage / 2 Wochen / halbes Jahr später“ auf Knopfdruck.
+  *Stand 2.1.2027:* Logik (`src/dev/zeitmaschine.js`) und eine eigene Testgeschichte sind da, die Knöpfe
+  kommen mit den Screens.
 
 *Fertig, wenn* du mit Emre alle sechs Pausen durchspielst und jede sich anders und echt anfühlt.
 **Hier halten wir an und entscheiden, ob es sich gut anfühlt, bevor wir Inhalt für alle bauen.**
